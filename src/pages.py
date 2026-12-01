@@ -161,8 +161,12 @@ def faq(items, title="Questions", h2="What engineering teams ask us"):
     return f'<section class="faq"><div class="wrap"><span class="k">{title}</span><h2 style="margin:12px 0 20px">{h2}</h2>{qs}</div></section>'
 
 PAGES = []
-def page(path, title, desc, cur, body, faqs=(), demos=(), cta_args=None, ctaband=True):
+def page(path, title, desc, cur, body, faqs=(), demos=(), cta_args=None, ctaband=True, bare=False):
     root = "../" * path.count("/") if path else ""
+    if bare:   # the vision page: its own light header and footer, no site nav, no scripts
+        out = head(title, desc, root, path, jsonld(faqs)) + G["DEFS"] + "__SPRITE__" + bare_top(root)
+        out += '\n<main id="main" tabindex="-1">\n' + body.replace("{R}", root) + "\n</main>\n" + bare_foot(root) + "\n</body>\n</html>\n"
+        PAGES.append((path, out)); return
     out = head(title, desc, root, path, jsonld(faqs)) + G["DEFS"] + "__SPRITE__" + nav(root, cur)
     out += '\n<main id="main" tabindex="-1">\n' + body.replace("{R}", root) + (faq(faqs) if faqs else "") + (cta(*(cta_args or ())) if ctaband else "") + "\n</main>\n" + footer(root)
     js = ["assets/js/site.js", "assets/js/play.js"] + (["assets/js/hw.js", "assets/js/lab-shell.js"] if demos else []) + [f"assets/js/lab-{d}.js" for d in demos]
@@ -590,88 +594,42 @@ def inference_page():
     page("inference/", "Inference optimisation | VitalOps", "VitalOps helps teams plan, tune and run open-weight models on their own hardware: capacity planning, inference optimisation, a GPU simulator for kernels, serving and monitoring, edge deployment and agent scheduling.", "inference", body, faqs=FAQ_HOME)
 
 # ───────────────────────── vision (the home page) ─────────────────────────
-# Every figure here is from the projects' own READMEs and result notes; keep them in step when those change.
+# Few words on purpose: the bet, Carnot by name only, and one line on what can be bought today.
+# cimo and scramjit are footer links, not sections; details of Carnot stay off this page.
 CIMO, SCRAMJIT = "https://www.cimo.dev", "https://www.scramjit.dev"
-WORK = [
- dict(k="cimo", name="cimo", tag="A C compiler written in pure Python", status="Released", st="ok", href=CIMO, gh="https://github.com/farizrahman4u/cimo",
-      d="cimo parses C, optimises it, encodes arm64, x86-64 or WebAssembly itself and loads the result into the running process. It needs no C compiler, LLVM or binary wheels, so native code runs anywhere Python does, including a browser tab. It is differential-tested against gcc on randomly generated programs.",
-      cap="Time against gcc -O3, scalar code, Linux arm64 (lower is better)",
-      rows=[("saxpy", "0.79×"), ("gemm", "0.89×"), ("jacobi2d", "1.04×"), ("conv3x3", "1.04×")],
-      chips=["arm64", "x86-64", "WebAssembly", "PTX"]),
- dict(k="scramjit", name="scramjit", tag="Python at native speed", status="Released", st="ok", href=SCRAMJIT, gh="https://github.com/farizrahman4u/scramjit",
-      d="scramjit turns a decorated Python function into C and compiles it through cimo, in pure Python. It keeps Python's semantics, down to floor division and <code>IndexError</code>, and about 3,000 differential tests compare each compiled function with CPython, bit for bit. Cadmium uses it in its drawing pipeline.",
-      cap="Gray-Scott reaction-diffusion, 256×256, arm64",
-      rows=[("CPython", "116 ms"), ("scramjit", "0.17 ms"), ("Numba", "0.17 ms"), ("Hand-written C, gcc -O3", "0.16 ms")],
-      chips=["CPython 3.12+", "Pyodide", "No LLVM"]),
- dict(k="carnot", name="Carnot", tag="A compiler that measures the machine", status="Research", st="rs", href="", gh="",
-      d="You write the math of an inference step and how exact the result must be. Carnot probes the hardware's bandwidths, rates and latencies, computes the fastest the step could possibly run, then generates kernels and checks each one against a literal reference. The gap to that floor is reported, so you know when to stop.",
-      cap="Qwen2.5 decode step, batch 64, one H100, dummy weights, one session",
-      rows=[("7B · Carnot", "7.00 ms"), ("7B · vLLM 0.34", "7.14 ms"), ("0.5B · Carnot", "1.54 ms"), ("0.5B · vLLM 0.34", "2.69 ms")],
-      chips=["NVIDIA", "Apple silicon", "Not yet public"]),
-]
+
+def bare_top(root):
+    return f"""<header class="vz-top"><a class="skip" href="#main">Skip to content</a><div class="wrap vz-top-in">
+  <a class="logo" href="{root or './'}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
+  <a class="vz-nav" href="{root}inference/">Inference</a>
+</div></header>"""
+
+def bare_foot(root):
+    return f"""<footer class="vz-foot"><div class="wrap vz-foot-in">
+  <nav aria-label="Links"><a href="{root}inference/">Inference</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
+  <p>© 2026 VitalOps Inc</p>
+</div></footer>"""
 
 def vision_page():
-    hero = f"""<section class="vz-hero"><div class="vz-grid" aria-hidden="true"></div><div class="wrap vz-hero-in">
-  <span class="k">VitalOps</span>
-  <h1>Software will be judged on whether it is <em>fast</em> and whether it is <em>correct</em>.</h1>
-  <p class="lede">Machines are starting to write most of the code, so writing it is becoming cheap. What stays valuable is code that runs as fast as the hardware allows and does exactly what it should. We build compilers for both, and we sell inference optimisation today.</p>
-  <div class="hero-cta"><a class="btn btn-p" href="#work">{ic("code")}See our work</a><a class="btn btn-s" href="{{R}}inference/">{ic("zap")}Inference optimisation</a></div>
-</div></section>"""
-
-    bet = f"""<section class="vz-bet" id="thesis"><div class="wrap">
-  {sec_head("The bet", "Speed and correctness, with evidence for both", "Agents write code faster than people can review it. Tests only cover the cases someone thought of, and a speed-up can change an answer without anyone noticing. Both problems grow with the amount of generated code, and both have the same fix: a reference to compare against, a measurement, and eventually a proof.")}
-  <div class="vz-two">
-    <div class="vz-pillar"><span class="vz-ic">{ic("gauge")}</span><h3>Fast means close to the machine's limit</h3><p>We measure the machine, work out the limit set by its memory bandwidth and compute rate, and report how far the code is from it. That number says more than a speed-up over last year's version.</p></div>
-    <div class="vz-pillar"><span class="vz-ic">{ic("badge-check")}</span><h3>Correct means checked, then proven</h3><p>Every faster version we produce is tested against a slow, literal one, bit for bit where the semantics require it. Next come proofs, which hold on every input, including the ones no test tried.</p></div>
+    # a curve that rises towards a limit and never crosses it
+    limit = """<svg class="vz-limit" viewBox="0 0 520 170" role="img" aria-label="A curve rising towards a limit it does not cross">
+  <line class="vz-lim" x1="8" y1="26" x2="512" y2="26"/><text x="512" y="13" text-anchor="end">the machine's limit</text>
+  <path class="vz-curve" pathLength="1" d="M8 156 C 96 62, 232 34, 512 30"/><circle class="vz-dot" cx="512" cy="30" r="3.5"/>
+</svg>"""
+    body = f"""<section class="vz"><div class="wrap">
+  <h1>Fast and correct.</h1>
+  <p class="vz-say">In five years, people will care about two things in software: that it is fast, and that it is correct. We build compilers for both.</p>
+  <div class="vz-carnot">
+    <div><h2 class="vz-label">Carnot <span>· in research</span></h2>
+      <p class="vz-big">A compiler for AI inference that starts from the physics of the machine.</p>
+      <p class="vz-note">If you run inference on your own GPUs, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p></div>
+    {limit}
   </div>
+  <p class="vz-today">Today we make open-weight models run faster and cheaper on your own hardware. <a class="vz-u" href="{{R}}inference/">Inference optimisation</a></p>
 </div></section>"""
-
-    def card(w):
-        rows = "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in w["rows"])
-        chips_ = "".join(f"<span>{c}</span>" for c in w["chips"])
-        links = (f'<a class="btn btn-p btn-sm" href="{w["href"]}" target="_blank" rel="noopener">{ic("play")}Live demo and docs</a>'
-                 f'<a class="btn btn-s btn-sm" href="{w["gh"]}" target="_blank" rel="noopener">{lg("github")}GitHub</a>') if w["href"] else ''
-        return f"""<article class="vz-card" id="{w["k"]}">
-  <div class="vz-card-h"><h3>{w["name"]}</h3><span class="vz-st {w["st"]}">{w["status"]}</span></div>
-  <p class="vz-tag">{w["tag"]}</p><p class="vz-d">{w["d"]}</p>
-  <figure class="vz-fig"><table>{rows}</table><figcaption>{w["cap"]}</figcaption></figure>
-  <div class="vz-chips">{chips_}</div><div class="vz-links">{links}</div>
-</article>"""
-    work = f"""<section class="vz-work" id="work"><div class="wrap">
-  {sec_head("Our work", "Three compilers, each checked against a reference", "Each one is checked against something slower and simpler that is known to be right: gcc, CPython, or the math computed directly.")}
-  <div class="vz-cards">{"".join(card(w) for w in WORK)}</div>
-</div></section>"""
-
-    layers = [("Carnot", "Math and a tolerance in, kernels out", "Chooses how to compute from the measured machine, including which precision fits the tolerance."),
-              ("scramjit", "Python in, C out", "Translates the loops you wrote exactly as Python would run them. You choose how to compute; it makes it native."),
-              ("cimo", "C in, machine code out", "Optimises and encodes for arm64, x86-64, WebAssembly and NVIDIA GPUs, inside the Python process.")]
-    ls = "".join(f'<li><b>{n}</b><span class="vz-io">{io}</span><p>{d}</p></li>' for n, io, d in layers)
-    stack = f"""<section class="vz-stack"><div class="wrap"><div class="vz-stack-grid">
-  <div>{sec_head("How it fits", "A stack you can install with pip", "Carnot and scramjit both emit C, and cimo turns it into machine code. Because the whole chain is Python, it runs where the code runs, measures that machine and compiles for it, on a laptop, in a browser tab or on a GPU server.")}</div>
-  <ol class="vz-layers">{ls}</ol>
-</div></div></section>"""
-
-    nxt = f"""<section class="vz-next"><div class="wrap"><div class="vz-next-in">
-  <span class="vz-st pl">Planned</span>
-  <h2>Proofs about compiled Python</h2>
-  <p>A small proof checker, written in Python, for properties of scramjit functions: bounds, overflow, loop invariants and contracts. Each assertion gets one of three answers: proven, checked at run time, or a counterexample.</p>
-</div></div></section>"""
-
-    steps = [("calendar", "Review", "A free 30-minute call on your model, hardware and target, and an estimate of the speed-up we expect."),
-             ("flask-conical", "Sprint", "Two weeks at a fixed fee, on your hardware. If we can't beat your current setup, you don't pay."),
-             ("server", "Run", "We run serving and monitoring for you and keep re-tuning as traffic changes, under an agreed SLO.")]
-    ss = "".join(f"<li><b>{ic(i)}{t}</b><span>{d}</span></li>" for i, t, d in steps)
-    today = f"""<section class="vz-today" id="today"><div class="wrap"><div class="vz-today-in">
-  <div><span class="k">Available today</span><h2>Inference optimisation for open-weight models</h2>
-    <p class="lede">We tune open-weight models on your own hardware, test every change against your evals, and report each speed-up next to its accuracy score.</p>
-    <div class="hero-cta"><a class="btn btn-p" href="{{R}}inference/">{ic("zap")}Inference optimisation</a><a class="btn btn-s" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a review</a></div>
-    <p class="vz-also"><a href="{{R}}lab/">Live demos {ic("arrow-up-right")}</a><a href="{{R}}oss/">The open-source vitalops CLI {ic("arrow-up-right")}</a></p></div>
-  <ol class="vz-steps">{ss}</ol>
-</div></div></section>"""
-
-    page("", "VitalOps · Fast, correct software",
-         "VitalOps builds compilers for software that is fast and correct: cimo, a C compiler in pure Python; scramjit, a Python JIT; and Carnot, a compiler that measures the machine. Today we sell inference optimisation for open-weight models.",
-         "home", hero + bet + work + stack + nxt + today, ctaband=False)
+    page("", "VitalOps · Fast and correct",
+         "VitalOps builds compilers for software that is fast and correct. Today we make open-weight models run faster and cheaper on your own hardware.",
+         "home", body, ctaband=False, bare=True)
 
 # ───────────────────────── other pages ─────────────────────────
 def lab_page():
