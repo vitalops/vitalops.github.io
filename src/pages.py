@@ -614,17 +614,22 @@ def vision_figs():
     their finished state; with reduced motion all three simply show that finished state."""
     # negative delays: on load every drawing is already in its finished state, then replays in its own slot
     d = lambda t: f' style="animation-delay:{t - 15:.2f}s"'
-    # 01 · a real machine is scanned; what the probes measure fills in an abstract machine
-    pins = "".join(f'<line x1="{x}" y1="30" x2="{x}" y2="38"/><line x1="{x}" y1="150" x2="{x}" y2="158"/>' for x in range(34, 107, 18))
-    pins += "".join(f'<line x1="6" y1="{y}" x2="14" y2="{y}"/><line x1="126" y1="{y}" x2="134" y2="{y}"/>' for y in range(58, 131, 18))
-    cells = "".join(f'<rect class="cell" x="{34 + 26 * i}" y="{58 + 26 * j}" width="20" height="20" rx="3"{d(0.3 + 1.5 * (30 + 26 * i) / 112)}/>' for i in range(3) for j in range(3))
-    rows = "".join(f'<text x="180" y="{79 + 20 * i}">{n}</text><rect class="trk" x="244" y="{73 + 20 * i}" width="38" height="5" rx="2.5"/>'
-                   f'<rect class="bar gx" x="244" y="{73 + 20 * i}" width="{w}" height="5" rx="2.5"{d(1.9 + 0.3 * i)}/>'
-                   for i, (n, w) in enumerate((("bandwidth", 34), ("compute", 26), ("latency", 15), ("capacity", 38))))
-    probe = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="A chip is scanned, and its measured bandwidth, compute rate, latency and capacity fill in an abstract machine">
-  <g class="ln">{pins}</g><rect class="chip" x="14" y="38" width="112" height="112" rx="10"/>{cells}
-  <line class="scan" x1="14" y1="26" x2="14" y2="162"/><line class="flow" x1="140" y1="94" x2="164" y2="94"/>
-  <rect class="card" x="170" y="34" width="122" height="120" rx="8"/><text class="hd" x="180" y="54">abstract machine</text>{rows}
+    # 01 · probes measure the machine; from the measurements Carnot infers its structure.
+    # Left: a pointer-chase probe, whose latency steps reveal each cache level. Right: the structure
+    # being built from it, one level at a time, with one hypothesis tried and dropped.
+    nodes1 = [("cores", 34), ("L1", 66), ("L2", 98), ("DRAM", 130)]
+    nds = "".join(f'<g class="fd"{d(0.8 + 0.45 * i)}><rect class="nd" x="190" y="{y}" width="76" height="18" rx="4"/><text class="hd" x="228" y="{y + 12.5}" text-anchor="middle">{n}</text></g>' for i, (n, y) in enumerate(nodes1))
+    egs = "".join(f'<rect class="eg gy" x="{228 - w / 2}" y="{y + 18}" width="{w}" height="14" rx="1"{d(1.05 + 0.45 * i)}/>' for i, ((_, y), w) in enumerate(zip(nodes1[:3], (7, 4.5, 2.5))))
+    steps1 = "".join(f'<text class="fd" x="{x}" y="{y}"{d(t)}>{n}</text>' for n, x, y, t in (("L1", 26, 131, 0.8), ("L2", 62, 105, 1.25), ("DRAM", 98, 63, 1.7)))
+    probe = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="A pointer-chase probe's latency rises in steps at each cache level, and from those steps Carnot builds the machine's memory hierarchy">
+  <text class="hd" x="14" y="22">probe · pointer chase</text>
+  <line class="axis" x1="20" y1="150" x2="142" y2="150"/><line class="axis" x1="20" y1="40" x2="20" y2="150"/>
+  <text x="22" y="38">latency</text><text x="142" y="166" text-anchor="end">footprint</text>
+  <path class="drw" pathLength="1" d="M22 138 H58 V112 H94 V70 H140"{d(0.2)}/>{steps1}
+  <line class="flow" x1="148" y1="94" x2="178" y2="94"/>
+  <text class="hd" x="190" y="22">structure</text>{egs}{nds}
+  <path class="rej" d="M266 75 C 290 92, 290 122, 266 139"{d(2.7)}/>
+  <text class="fd" x="228" y="172" text-anchor="middle"{d(3.3)}>lines · ways · in flight</text>
 </svg>"""
     # 02 · the solver takes the compute graph and the machine definition and lays the work onto the machine
     nodes = [(22, 42), (22, 82), (52, 62), (82, 42), (82, 82)]
@@ -643,8 +648,9 @@ def vision_figs():
   {lanes}{bl}<text x="280" y="160" text-anchor="end">time</text>
 </svg>"""
     # 03 · out comes an implementation written for that machine, and it runs there
-    code = [(0, 46, "tk2"), (10, 88, "tk"), (10, 64, "tk"), (20, 96, "tk2"), (20, 70, "tk"), (20, 82, "tk"), (10, 52, "tk2"), (0, 18, "tk")]
-    ls = "".join(f'<rect class="{c} gx" x="{26 + x}" y="{58 + 13 * i}" width="{w}" height="6" rx="2"{d(10.3 + 0.22 * i)}/>' for i, (x, w, c) in enumerate(code))
+    # flat instructions: an opcode, then its operands
+    code = [(26, 62), (30, 48), (22, 78), (26, 56), (30, 70), (22, 40), (26, 84), (30, 52)]
+    ls = "".join(f'<g class="gx"{d(10.3 + 0.22 * i)}><rect class="tk2" x="26" y="{58 + 13 * i}" width="{o}" height="6" rx="2"/><rect class="tk" x="{32 + o}" y="{58 + 13 * i}" width="{w}" height="6" rx="2"/></g>' for i, (o, w) in enumerate(code))
     cells3 = "".join(f'<rect class="cell" x="{208 + 24 * i}" y="{68 + 24 * j}" width="18" height="18" rx="3"{d(12.4 + 0.12 * (i + 3 * j))}/>' for i in range(3) for j in range(3))
     pins3 = "".join(f'<line x1="{x}" y1="52" x2="{x}" y2="58"/><line x1="{x}" y1="140" x2="{x}" y2="146"/>' for x in range(208, 271, 21))
     emit = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="Carnot emits native code for the machine, and the code runs on its units">
@@ -656,7 +662,7 @@ def vision_figs():
     return probe, solve, emit
 
 def vision_page():
-    steps = [("Probe the machine", "Small probes measure a real machine one property at a time: how fast it moves data, how fast it computes, how long each step waits. Together they give a definition of that machine Carnot can reason about."),
+    steps = [("Probe the machine", "Microbenchmarks measure a real machine: bandwidth at each level of the memory hierarchy, cache line sizes and associativity, how many requests stay in flight, the latency and issue rate of each instruction. From these, Carnot infers the machine's structure, its units, memories and the links between them, and the laws that relate them."),
              ("Solve", "A physics-based solver takes the machine definition and your compute graph, and works out how the work maps onto that machine: what runs where, when, and in what form."),
              ("Emit native code", "Carnot writes out an implementation made for that machine. Give it a different machine and it derives a different implementation from the same logic.")]
     lis = "".join(f'<li><figure class="vz-fig">{f}</figure><h3><i>0{i + 1}</i>{t}</h3><p>{p}</p></li>' for i, ((t, p), f) in enumerate(zip(steps, vision_figs())))
@@ -681,13 +687,13 @@ def vision_page():
     at(400, function() {{ c.remove(); }});
     q.forEach(function(e) {{ setTimeout(e[1], e[0]); }});
   }})();</script>
-  <p class="vz-say">In five years, people will only care about two things in software: that it is fast, and that it is correct. We build a compiler for both.</p>
+  <p class="vz-say">In five years, people will only care about two things in software: that it is fast, and that it is correct. We are building the compiler for both.</p>
   <div class="vz-carnot">
     <h2 class="vz-label">Carnot <span>· in research</span></h2>
     <p class="vz-big">A compiler for anything, against everything.</p>
     <p class="vz-sub">Carnot measures a machine, models its physics, and solves for the implementation of your logic that fits it.</p>
     <ol class="vz-steps3">{lis}</ol>
-    <p class="vz-note">Carnot's first target is AI inference on GPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
+    <p class="vz-note">Carnot's first target is AI inference, on GPUs and CPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
   </div>
   <p class="vz-today">Don't want to wait 5 years? Today we make open-weight models run faster and cheaper on your own hardware. <a class="vz-u" href="{{R}}inference/">Inference optimisation</a></p>
 </div></section>"""
