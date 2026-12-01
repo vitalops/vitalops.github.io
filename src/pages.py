@@ -676,7 +676,7 @@ def vision_page():
     at(400, function() {{ c.remove(); }});
     q.forEach(function(e) {{ setTimeout(e[1], e[0]); }});
   }})();</script>
-  <p class="vz-say">In five years, people will care about two things in software: that it is fast, and that it is correct. We build compilers for both.</p>
+  <p class="vz-say">In five years, people will only care about two things in software: that it is fast, and that it is correct. We build compilers for both.</p>
   <div class="vz-carnot">
     <h2 class="vz-label">Carnot <span>· in research</span></h2>
     <p class="vz-big">A compiler for anything, against everything.</p>
