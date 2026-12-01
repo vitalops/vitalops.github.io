@@ -601,7 +601,6 @@ CIMO, SCRAMJIT = "https://www.cimo.dev", "https://www.scramjit.dev"
 def bare_top(root):
     return f"""<header class="vz-top"><a class="skip" href="#main">Skip to content</a><div class="wrap vz-top-in">
   <a class="logo" href="{root or './'}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
-  <a class="vz-nav" href="{root}inference/">Inference</a>
 </div></header>"""
 
 def bare_foot(root):

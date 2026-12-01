@@ -336,8 +336,6 @@ body.nav-open{overflow:hidden}
 .vz-top .wrap,.vz .wrap,.vz-foot .wrap{max-width:1000px}
 .vz-top{padding:30px 0}
 .vz-top-in{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.vz-nav{font:500 14.5px/1 var(--font);color:var(--ink2);padding:8px 0}
-.vz-nav:hover{color:var(--ink)}
 .vz{padding:clamp(56px,13vh,150px) 0 clamp(64px,12vh,130px)}
 .vz h1{margin:0;font-size:clamp(46px,8.4vw,100px);line-height:1;font-weight:800;letter-spacing:-.045em;color:var(--ink)}
 .vz-say{margin:clamp(24px,4vh,36px) 0 0;max-width:29em;text-wrap:pretty;font-size:clamp(19px,2.1vw,24px);line-height:1.5;color:var(--ink2)}
