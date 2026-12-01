@@ -621,7 +621,7 @@ def vision_page():
     bet = f"""<section class="vz-bet" id="thesis"><div class="wrap">
   {sec_head("The bet", "Speed and correctness, with evidence for both", "Agents write code faster than people can review it. Tests only cover the cases someone thought of, and a speed-up can change an answer without anyone noticing. Both problems grow with the amount of generated code, and both have the same fix: a reference to compare against, a measurement, and eventually a proof.")}
   <div class="vz-two">
-    <div class="vz-pillar"><span class="vz-ic">{ic("gauge")}</span><h3>Fast means close to the machine's limit</h3><p>We measure the machine, compute the limit its own bandwidth and compute set, and report how far the code is from it. That number says more than a speed-up over last year's version.</p></div>
+    <div class="vz-pillar"><span class="vz-ic">{ic("gauge")}</span><h3>Fast means close to the machine's limit</h3><p>We measure the machine, work out the limit set by its memory bandwidth and compute rate, and report how far the code is from it. That number says more than a speed-up over last year's version.</p></div>
     <div class="vz-pillar"><span class="vz-ic">{ic("badge-check")}</span><h3>Correct means checked, then proven</h3><p>Every faster version we produce is tested against a slow, literal one, bit for bit where the semantics require it. Next come proofs, which hold on every input, including the ones no test tried.</p></div>
   </div>
 </div></section>"""
@@ -630,7 +630,7 @@ def vision_page():
         rows = "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in w["rows"])
         chips_ = "".join(f"<span>{c}</span>" for c in w["chips"])
         links = (f'<a class="btn btn-p btn-sm" href="{w["href"]}" target="_blank" rel="noopener">{ic("play")}Live demo and docs</a>'
-                 f'<a class="btn btn-s btn-sm" href="{w["gh"]}" target="_blank" rel="noopener">{lg("github")}GitHub</a>') if w["href"] else '<span class="vz-soon">In research, early results above</span>'
+                 f'<a class="btn btn-s btn-sm" href="{w["gh"]}" target="_blank" rel="noopener">{lg("github")}GitHub</a>') if w["href"] else ''
         return f"""<article class="vz-card" id="{w["k"]}">
   <div class="vz-card-h"><h3>{w["name"]}</h3><span class="vz-st {w["st"]}">{w["status"]}</span></div>
   <p class="vz-tag">{w["tag"]}</p><p class="vz-d">{w["d"]}</p>
@@ -638,11 +638,11 @@ def vision_page():
   <div class="vz-chips">{chips_}</div><div class="vz-links">{links}</div>
 </article>"""
     work = f"""<section class="vz-work" id="work"><div class="wrap">
-  {sec_head("Our work", "Three compilers, one discipline", "Each one is checked against something slower and simpler that is known to be right: gcc, CPython, or the math computed directly. The numbers below come from each project's own benchmarks, with their conditions.")}
+  {sec_head("Our work", "Three compilers, each checked against a reference", "Each one is checked against something slower and simpler that is known to be right: gcc, CPython, or the math computed directly.")}
   <div class="vz-cards">{"".join(card(w) for w in WORK)}</div>
 </div></section>"""
 
-    layers = [("Carnot", "Math and a tolerance in, kernels out", "Chooses how to compute from the measured machine: where to cut launches, how to tile, which precision fits the tolerance."),
+    layers = [("Carnot", "Math and a tolerance in, kernels out", "Chooses how to compute from the measured machine, including which precision fits the tolerance."),
               ("scramjit", "Python in, C out", "Translates the loops you wrote exactly as Python would run them. You choose how to compute; it makes it native."),
               ("cimo", "C in, machine code out", "Optimises and encodes for arm64, x86-64, WebAssembly and NVIDIA GPUs, inside the Python process.")]
     ls = "".join(f'<li><b>{n}</b><span class="vz-io">{io}</span><p>{d}</p></li>' for n, io, d in layers)
@@ -654,16 +654,16 @@ def vision_page():
     nxt = f"""<section class="vz-next"><div class="wrap"><div class="vz-next-in">
   <span class="vz-st pl">Planned</span>
   <h2>Proofs about compiled Python</h2>
-  <p>A small proof checker, written in Python, for properties of scramjit functions: bounds, overflow, loop invariants and contracts. Each assertion gets one of three answers: proven, checked at run time, or a counterexample. The first step reuses the range facts scramjit already computes to remove bounds checks.</p>
+  <p>A small proof checker, written in Python, for properties of scramjit functions: bounds, overflow, loop invariants and contracts. Each assertion gets one of three answers: proven, checked at run time, or a counterexample.</p>
 </div></div></section>"""
 
-    steps = [("calendar", "Review", "A free 30-minute call on your model, hardware and target, with an honest estimate."),
+    steps = [("calendar", "Review", "A free 30-minute call on your model, hardware and target, and an estimate of the speed-up we expect."),
              ("flask-conical", "Sprint", "Two weeks at a fixed fee, on your hardware. If we can't beat your current setup, you don't pay."),
              ("server", "Run", "We run serving and monitoring for you and keep re-tuning as traffic changes, under an agreed SLO.")]
     ss = "".join(f"<li><b>{ic(i)}{t}</b><span>{d}</span></li>" for i, t, d in steps)
     today = f"""<section class="vz-today" id="today"><div class="wrap"><div class="vz-today-in">
   <div><span class="k">Available today</span><h2>Inference optimisation for open-weight models</h2>
-    <p class="lede">The same discipline, applied to your models now. We tune open-weight models on your own hardware, test every change against your evals, and report each speed-up next to its accuracy score.</p>
+    <p class="lede">We tune open-weight models on your own hardware, test every change against your evals, and report each speed-up next to its accuracy score.</p>
     <div class="hero-cta"><a class="btn btn-p" href="{{R}}inference/">{ic("zap")}Inference optimisation</a><a class="btn btn-s" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a review</a></div>
     <p class="vz-also"><a href="{{R}}lab/">Live demos {ic("arrow-up-right")}</a><a href="{{R}}oss/">The open-source vitalops CLI {ic("arrow-up-right")}</a></p></div>
   <ol class="vz-steps">{ss}</ol>
