@@ -625,7 +625,7 @@ def vision_page():
       <p class="vz-note">If you run inference on your own GPUs, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p></div>
     {limit}
   </div>
-  <p class="vz-today">Today we make open-weight models run faster and cheaper on your own hardware. <a class="vz-u" href="{{R}}inference/">Inference optimisation</a></p>
+  <p class="vz-today">Don't want to wait 5 years? Today we make open-weight models run faster and cheaper on your own hardware. <a class="vz-u" href="{{R}}inference/">Inference optimisation</a></p>
 </div></section>"""
     page("", "VitalOps · Fast and correct",
          "VitalOps builds compilers for software that is fast and correct. Today we make open-weight models run faster and cheaper on your own hardware.",
