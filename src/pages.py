@@ -610,7 +610,7 @@ def bare_foot(root):
 </div></footer>"""
 
 def vision_figs():
-    """Carnot in three drawings. Each replays in its own third of a 15 s loop while the others hold
+    """Carnot in three drawings: probe the machine, solve, emit native code. Each replays in its own third of a 15 s loop while the others hold
     their finished state; with reduced motion all three simply show that finished state."""
     # negative delays: on load every drawing is already in its finished state, then replays in its own slot
     d = lambda t: f' style="animation-delay:{t - 15:.2f}s"'
@@ -626,34 +626,39 @@ def vision_figs():
   <line class="scan" x1="14" y1="26" x2="14" y2="162"/><line class="flow" x1="140" y1="94" x2="164" y2="94"/>
   <rect class="card" x="170" y="34" width="122" height="120" rx="8"/><text class="hd" x="180" y="54">abstract machine</text>{rows}
 </svg>"""
-    # 02 · the logic and the abstract machine give a limit, before any code exists
-    nodes = [(26, 56), (26, 112), (74, 84), (122, 56), (122, 112)]
+    # 02 · the solver takes the compute graph and the machine definition and lays the work onto the machine
+    nodes = [(22, 42), (22, 82), (52, 62), (82, 42), (82, 82)]
     edges = "".join(f'<line x1="{nodes[a][0]}" y1="{nodes[a][1]}" x2="{nodes[b][0]}" y2="{nodes[b][1]}"/>' for a, b in ((0, 2), (1, 2), (2, 3), (2, 4)))
-    dots = "".join(f'<circle class="node" cx="{x}" cy="{y}" r="6.5"{d(5 + 0.2 * i)}/>' for i, (x, y) in enumerate(nodes))
-    mini = "".join(f'<rect class="trk" x="180" y="{76 + 14 * i}" width="100" height="5" rx="2.5"/><rect class="bar" x="180" y="{76 + 14 * i}" width="{w}" height="5" rx="2.5"/>' for i, w in enumerate((78, 52, 92)))
-    bound = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="A graph of logic plus the abstract machine gives a limit on a time axis">
-  <text class="hd" x="14" y="26">your logic</text><g class="ln">{edges}</g>{dots}
-  <text class="plus" x="150" y="90" text-anchor="middle">+</text>
-  <rect class="card" x="170" y="42" width="120" height="78" rx="8"/><text class="hd" x="180" y="62">abstract machine</text>{mini}
-  <line class="axis" x1="14" y1="170" x2="290" y2="170"/><text x="290" y="184" text-anchor="end">time</text>
-  <rect class="best gx" x="14" y="148" width="150" height="10" rx="2"{d(6.4)}/>
-  <line class="lim gy" x1="164" y1="134" x2="164" y2="176"{d(7.2)}/><text class="hd fd" x="171" y="143"{d(7.5)}>limit</text>
+    dots = "".join(f'<circle class="node" cx="{x}" cy="{y}" r="5"{d(5.1 + 0.15 * i)}/>' for i, (x, y) in enumerate(nodes))
+    mini = "".join(f'<rect class="trk" x="22" y="{136 + 10 * i}" width="62" height="4" rx="2"/><rect class="bar" x="22" y="{136 + 10 * i}" width="{w}" height="4" rx="2"/>' for i, w in enumerate((50, 32, 58)))
+    lanes = "".join(f'<rect class="lane" x="134" y="{62 + 30 * i}" width="146" height="20" rx="3"/>' for i in range(3))
+    blocks = [(0, 134, 40, "blk"), (1, 134, 24, "blk3"), (2, 134, 54, "blk2"), (0, 176, 30, "blk2"), (1, 160, 50, "blk"), (2, 190, 36, "blk"),
+              (0, 208, 44, "blk"), (1, 212, 30, "blk2"), (2, 228, 50, "blk3"), (0, 254, 26, "blk3"), (1, 244, 36, "blk")]
+    bl = "".join(f'<rect class="{c} gx" x="{x}" y="{64 + 30 * l}" width="{w - 2}" height="16" rx="2"{d(5.9 + 0.17 * i)}/>' for i, (l, x, w, c) in enumerate(blocks))
+    solve = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="A compute graph and a machine definition go into a solver, which lays the work out across the machine's units over time">
+  <text class="hd" x="12" y="22">compute graph</text><g class="ln">{edges}</g>{dots}
+  <rect class="card" x="12" y="110" width="84" height="62" rx="7"/><text class="hd" x="22" y="126">machine</text>{mini}
+  <line class="flow" x1="100" y1="62" x2="120" y2="96"/><line class="flow" x1="100" y1="141" x2="120" y2="110"/>
+  <rect class="box" x="124" y="28" width="166" height="144" rx="9"/><text class="hd" x="134" y="48">solver</text>
+  {lanes}{bl}<text x="280" y="160" text-anchor="end">time</text>
 </svg>"""
-    # 03 · candidates are measured against the limit until the gap is gone
-    ends = (284, 248, 214, 187)
-    runs = "".join(f'<g class="gx"{d(10 + 0.7 * i)}><rect class="run" x="14" y="{36 + 24 * i}" width="150" height="10" rx="2"/><rect class="gap" x="164" y="{36 + 24 * i}" width="{e - 164}" height="10"/></g>' for i, e in enumerate(ends))
-    close = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="Candidate implementations run closer and closer to the limit until one reaches it">
-  <line class="axis" x1="14" y1="170" x2="290" y2="170"/><text x="290" y="184" text-anchor="end">time</text>
-  <text class="hd" x="164" y="14" text-anchor="middle">limit</text><text class="fd" x="224" y="30" text-anchor="middle"{d(10.4)}>gap</text>
-  {runs}<rect class="best gx" x="14" y="132" width="150" height="10" rx="2"{d(12.8)}/>
-  <line class="lim" x1="164" y1="20" x2="164" y2="176"/><circle class="hit fd" cx="164" cy="137" r="4"{d(13.4)}/><text class="hd fd" x="174" y="141"{d(13.5)}>at the limit</text>
+    # 03 · out comes an implementation written for that machine, and it runs there
+    code = [(0, 46, "tk2"), (10, 88, "tk"), (10, 64, "tk"), (20, 96, "tk2"), (20, 70, "tk"), (20, 82, "tk"), (10, 52, "tk2"), (0, 18, "tk")]
+    ls = "".join(f'<rect class="{c} gx" x="{26 + x}" y="{58 + 13 * i}" width="{w}" height="6" rx="2"{d(10.3 + 0.22 * i)}/>' for i, (x, w, c) in enumerate(code))
+    cells3 = "".join(f'<rect class="cell" x="{208 + 24 * i}" y="{68 + 24 * j}" width="18" height="18" rx="3"{d(12.4 + 0.12 * (i + 3 * j))}/>' for i in range(3) for j in range(3))
+    pins3 = "".join(f'<line x1="{x}" y1="52" x2="{x}" y2="58"/><line x1="{x}" y1="140" x2="{x}" y2="146"/>' for x in range(208, 271, 21))
+    emit = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="Carnot emits native code for the machine, and the code runs on its units">
+  <rect class="pane" x="14" y="28" width="160" height="144" rx="9"/><text class="dk" x="26" y="46">native code</text>{ls}
+  <line class="flow" x1="178" y1="100" x2="196" y2="100"/>
+  <g class="ln">{pins3}</g><rect class="chip" x="200" y="58" width="82" height="82" rx="8"/>{cells3}
+  <text class="hd fd" x="241" y="164" text-anchor="middle"{d(13.4)}>runs on the machine</text>
 </svg>"""
-    return probe, bound, close
+    return probe, solve, emit
 
 def vision_page():
-    steps = [("Probe the machine", "Carnot runs small probes on a real machine. Each one measures a single thing, such as how fast it moves data or how fast it computes. Together they make an abstract machine: a model of that hardware Carnot can reason about."),
-             ("Compute the limit", "From your logic and the abstract machine, Carnot works out the limit: the least time any implementation could take there. It does this before any code exists."),
-             ("Close the gap", "Carnot then generates implementations, runs them on the machine and measures each against the limit. One that reaches it is the best that machine can do. Until then, the gap says how much is left.")]
+    steps = [("Probe the machine", "Small probes measure a real machine one property at a time: how fast it moves data, how fast it computes, how long each step waits. Together they give a definition of that machine Carnot can reason about."),
+             ("Solve", "A physics-based solver takes the machine definition and your compute graph, and works out how the work maps onto that machine: what runs where, when, and in what form."),
+             ("Emit native code", "Carnot writes out an implementation made for that machine. Give it a different machine and it derives a different implementation from the same logic.")]
     lis = "".join(f'<li><figure class="vz-fig">{f}</figure><h3><i>0{i + 1}</i>{t}</h3><p>{p}</p></li>' for i, ((t, p), f) in enumerate(zip(steps, vision_figs())))
     body = f"""<section class="vz"><div class="wrap">
   <h1 class="vz-h1" aria-label="Fast and correct."><span aria-hidden="true"><span class="w1">Fast</span> <span class="w2">and</span> <span class="w3">correct.</span></span></h1>
@@ -676,11 +681,11 @@ def vision_page():
     at(400, function() {{ c.remove(); }});
     q.forEach(function(e) {{ setTimeout(e[1], e[0]); }});
   }})();</script>
-  <p class="vz-say">In five years, people will only care about two things in software: that it is fast, and that it is correct. We build compilers for both.</p>
+  <p class="vz-say">In five years, people will only care about two things in software: that it is fast, and that it is correct. We build a compiler for both.</p>
   <div class="vz-carnot">
     <h2 class="vz-label">Carnot <span>· in research</span></h2>
     <p class="vz-big">A compiler for anything, against everything.</p>
-    <p class="vz-sub">Give Carnot a piece of logic and a machine. It works out the fastest that logic could possibly run there, then searches for the implementation that does.</p>
+    <p class="vz-sub">Carnot measures a machine, models its physics, and solves for the implementation of your logic that fits it.</p>
     <ol class="vz-steps3">{lis}</ol>
     <p class="vz-note">Carnot's first target is AI inference on GPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
   </div>

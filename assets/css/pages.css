@@ -366,20 +366,22 @@ body.nav-open{overflow:hidden}
 .vz-f{display:block;width:100%;height:auto}
 .vz-f text{font:10px var(--mono);letter-spacing:.02em;fill:var(--ink3)}
 .vz-f .hd{fill:var(--ink2)}
-.vz-f .plus{font:500 17px var(--mono);fill:var(--ink3)}
 .vz-f .ln{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round}
 .vz-f .chip{fill:#fff;stroke:var(--ink);stroke-width:1.4}
 .vz-f .cell{fill:var(--brand100);stroke:var(--ink);stroke-width:1}
 .vz-f .card{fill:var(--bg);stroke:var(--line)}
 .vz-f .trk{fill:var(--line)}
-.vz-f .bar,.vz-f .best,.vz-f .hit{fill:var(--brand)}
+.vz-f .bar{fill:var(--brand)}
+.vz-f .box{fill:#fff;stroke:var(--ink);stroke-width:1.2}
+.vz-f .lane{fill:var(--bg)}
+.vz-f .blk{fill:var(--brand)}.vz-f .blk2{fill:var(--brand200)}.vz-f .blk3{fill:var(--ink)}
+.vz-f .pane{fill:#0b1020}
+.vz-f .tk{fill:#46557a}.vz-f .tk2{fill:var(--brand2)}
+.vz-f text.dk{fill:#8b96ad}
 .vz-f .scan{stroke:var(--brand);stroke-width:1.8;opacity:0}
 .vz-f .flow{fill:none;stroke:var(--brand);stroke-width:1.4;stroke-dasharray:3 4}
 .vz-f .node{fill:var(--ink);stroke:var(--ink);stroke-width:1.4}
 .vz-f .axis{stroke:var(--ink4);stroke-width:1}
-.vz-f .lim{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 4}
-.vz-f .run{fill:#cbd5e1}
-.vz-f .gap{fill:#f59e0b;opacity:.65}
 .vz-f .gx,.vz-f .gy{transform-box:fill-box}
 .vz-f .gx{transform-origin:left center}
 .vz-f .gy{transform-origin:center top}
