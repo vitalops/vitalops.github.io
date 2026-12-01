@@ -614,22 +614,47 @@ def vision_figs():
     their finished state; with reduced motion all three simply show that finished state."""
     # negative delays: on load every drawing is already in its finished state, then replays in its own slot
     d = lambda t: f' style="animation-delay:{t - 15:.2f}s"'
-    # 01 · probes measure the machine; from the measurements Carnot infers its structure.
-    # Left: a pointer-chase probe, whose latency steps reveal each cache level. Right: the structure
-    # being built from it, one level at a time, with one hypothesis tried and dropped.
-    nodes1 = [("cores", 34), ("L1", 66), ("L2", 98), ("DRAM", 130)]
-    nds = "".join(f'<g class="fd"{d(0.8 + 0.45 * i)}><rect class="nd" x="190" y="{y}" width="76" height="18" rx="4"/><text class="hd" x="228" y="{y + 12.5}" text-anchor="middle">{n}</text></g>' for i, (n, y) in enumerate(nodes1))
-    egs = "".join(f'<rect class="eg gy" x="{228 - w / 2}" y="{y + 18}" width="{w}" height="14" rx="1"{d(1.05 + 0.45 * i)}/>' for i, ((_, y), w) in enumerate(zip(nodes1[:3], (7, 4.5, 2.5))))
-    steps1 = "".join(f'<text class="fd" x="{x}" y="{y}"{d(t)}>{n}</text>' for n, x, y, t in (("L1", 26, 131, 0.8), ("L2", 62, 105, 1.25), ("DRAM", 98, 63, 1.7)))
-    probe = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="A pointer-chase probe's latency rises in steps at each cache level, and from those steps Carnot builds the machine's memory hierarchy">
-  <text class="hd" x="14" y="22">probe · pointer chase</text>
-  <line class="axis" x1="20" y1="150" x2="142" y2="150"/><line class="axis" x1="20" y1="40" x2="20" y2="150"/>
-  <text x="22" y="38">latency</text><text x="142" y="166" text-anchor="end">footprint</text>
-  <path class="drw" pathLength="1" d="M22 138 H58 V112 H94 V70 H140"{d(0.2)}/>{steps1}
-  <line class="flow" x1="148" y1="94" x2="178" y2="94"/>
-  <text class="hd" x="190" y="22">structure</text>{egs}{nds}
-  <path class="rej" d="M266 75 C 290 92, 290 122, 266 139"{d(2.7)}/>
-  <text class="fd" x="228" y="172" text-anchor="middle"{d(3.3)}>lines · ways · in flight</text>
+    # 01 · a real CPU die on the left; timed probes run out from one core and back, taking longer the further
+    # they go. Each probe that returns adds what it found to the abstract machine on the right.
+    pct = lambda t: f"{t / 15 * 100:.2f}"
+    cores = [(16, 36), (76, 36), (16, 82), (76, 82)]
+    die = ""
+    for i, (x, y) in enumerate(cores):
+        hit = lambda t: d(t) if i == 0 else ""
+        die += (f'<rect class="core" x="{x}" y="{y}" width="58" height="44" rx="4"/>'
+                f'<rect class="unit hit" x="{x + 4}" y="{y + 4}" width="22" height="16" rx="2"{d(3.7) if i else ""}/>'
+                f'<rect class="unit hit" x="{x + 30}" y="{y + 4}" width="24" height="16" rx="2"{hit(0.47)}/>'
+                f'<rect class="unit hit" x="{x + 4}" y="{y + 24}" width="50" height="16" rx="2"{hit(1.05)}/>')
+    die += (f'<rect class="unit hit" x="16" y="130" width="118" height="14" rx="2"{d(1.85)}/><rect class="unit hit" x="16" y="148" width="118" height="14" rx="2"{d(2.9)}/>'
+            '<text class="sm" x="31" y="50.5" text-anchor="middle">EX</text><text class="sm" x="58" y="50.5" text-anchor="middle">L1</text>'
+            '<text class="sm" x="45" y="70.5" text-anchor="middle">L2</text><text class="sm" x="75" y="139.5" text-anchor="middle">L3</text>'
+            '<text class="sm" x="75" y="157.5" text-anchor="middle">DRAM ctrl</text>')
+    # probes: (start, round trip in s, target centre); the origin is core 0's execution unit at (31, 48)
+    probes = [(0.3, 0.35, (58, 48)), (0.8, 0.5, (45, 68)), (1.5, 0.7, (75, 137)), (2.4, 1.0, (75, 155)),
+              (3.5, 0.4, (91, 48)), (3.5, 0.4, (31, 94)), (3.5, 0.4, (91, 94))]
+    css, dots = [], []
+    for i, (st, rt, (tx, ty)) in enumerate(probes):
+        dx, dy = tx - 31, ty - 48
+        a0, a1, a2, a3 = pct(st), pct(st + 0.02), pct(st + rt / 2), pct(st + rt)
+        css.append(f"@keyframes vz-pr{i}{{0%,{a0}%{{transform:translate(0,0);opacity:0}}{a1}%{{opacity:1}}{a2}%{{transform:translate({dx}px,{dy}px)}}{a3}%{{transform:translate(0,0);opacity:1}}{pct(st + rt + 0.1)}%,100%{{transform:translate(0,0);opacity:0}}}}"
+                   f".vz-f .pr{i}{{animation:vz-pr{i} 15s linear infinite}}")
+        dots.append(f'<circle class="probe pr{i}" cx="31" cy="48" r="2.6"/>')
+    style = "<style>@media (prefers-reduced-motion:no-preference){" + "".join(css) + "}</style>"
+    # the abstract machine, built from what came back
+    ab = f'<g class="fd"{d(0.25)}><rect class="nd" x="162" y="36" width="27" height="14" rx="3"/><text class="sm" x="175.5" y="45.5" text-anchor="middle">C</text></g>'
+    ab += f'<rect class="nd2 fd" x="162" y="56" width="27" height="9" rx="2"{d(0.65)}/><rect class="nd2 fd" x="162" y="71" width="27" height="9" rx="2"{d(1.3)}/>'
+    for i in range(1, 4):
+        x = 162 + 35 * i
+        ab += (f'<g class="fd"{d(3.9)}><rect class="nd" x="{x}" y="36" width="27" height="14" rx="3"/><text class="sm" x="{x + 13.5}" y="45.5" text-anchor="middle">C</text>'
+               f'<rect class="nd2" x="{x}" y="56" width="27" height="9" rx="2"/><rect class="nd2" x="{x}" y="71" width="27" height="9" rx="2"/></g>')
+    ab += f'<g class="fd"{d(2.2)}><rect class="nd" x="162" y="88" width="132" height="14" rx="3"/><text class="sm" x="228" y="97.5" text-anchor="middle">L3 · shared</text></g>'
+    ab += f'<g class="fd"{d(3.4)}><line class="link" x1="228" y1="102" x2="228" y2="116"/><rect class="nd" x="162" y="116" width="132" height="14" rx="3"/><text class="sm" x="228" y="125.5" text-anchor="middle">DRAM</text></g>'
+    ab += (f'<text class="fd nt" x="228" y="152" text-anchor="middle"{d(4.2)}>4 cores · 64 B lines</text>'
+           f'<text class="fd nt" x="228" y="165" text-anchor="middle"{d(4.4)}>shared L3</text>')
+    probe = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="Timed probes run from one core of a CPU to its caches, memory and other cores, and the abstract machine on the right is rebuilt from what they find">
+  {style}<text class="hd" x="12" y="22">real machine</text><text class="hd" x="162" y="22">abstract machine</text>
+  <rect class="chip" x="10" y="30" width="130" height="138" rx="6"/>{die}{"".join(dots)}
+  <line class="flow" x1="144" y1="99" x2="157" y2="99"/>{ab}
 </svg>"""
     # 02 · the solver takes the compute graph and the machine definition and lays the work onto the machine
     nodes = [(22, 42), (22, 82), (52, 62), (82, 42), (82, 82)]
@@ -662,7 +687,7 @@ def vision_figs():
     return probe, solve, emit
 
 def vision_page():
-    steps = [("Probe the machine", "Microbenchmarks measure a real machine: bandwidth at each level of the memory hierarchy, cache line sizes and associativity, how many requests stay in flight, the latency and issue rate of each instruction. From these, Carnot infers the machine's structure, its units, memories and the links between them, and the laws that relate them."),
+    steps = [("Probe the machine", "Microbenchmarks measure a real machine: its caches, bandwidths and instruction latencies. From them, Carnot rebuilds the machine's structure and the laws that govern it."),
              ("Solve", "A physics-based solver takes the machine definition and your compute graph, and works out how the work maps onto that machine: what runs where, when, and in what form."),
              ("Emit native code", "Carnot writes out an implementation made for that machine. Give it a different machine and it derives a different implementation from the same logic.")]
     lis = "".join(f'<li><figure class="vz-fig">{f}</figure><h3><i>0{i + 1}</i>{t}</h3><p>{p}</p></li>' for i, ((t, p), f) in enumerate(zip(steps, vision_figs())))
