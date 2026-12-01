@@ -609,6 +609,20 @@ def bare_foot(root):
   <p>© 2026 VitalOps Inc</p>
 </div></footer>"""
 
+def die_svg(hit, l3="", mem=""):
+    """The CPU die both drawings show: four cores (execution unit, L1, L2), a shared L3 and the memory
+    controller. hit(core, unit) and l3/mem give each part's animation delay, or "" for none."""
+    out = '<rect class="chip" x="10" y="30" width="130" height="138" rx="6"/>'
+    for i, (x, y) in enumerate([(16, 36), (76, 36), (16, 82), (76, 82)]):
+        out += (f'<rect class="core" x="{x}" y="{y}" width="58" height="44" rx="4"/>'
+                f'<rect class="unit hit" x="{x + 4}" y="{y + 4}" width="22" height="16" rx="2"{hit(i, "ex")}/>'
+                f'<rect class="unit hit" x="{x + 30}" y="{y + 4}" width="24" height="16" rx="2"{hit(i, "l1")}/>'
+                f'<rect class="unit hit" x="{x + 4}" y="{y + 24}" width="50" height="16" rx="2"{hit(i, "l2")}/>')
+    return out + (f'<rect class="unit hit" x="16" y="130" width="118" height="14" rx="2"{l3}/><rect class="unit hit" x="16" y="148" width="118" height="14" rx="2"{mem}/>'
+                  '<text class="sm" x="31" y="50.5" text-anchor="middle">EX</text><text class="sm" x="58" y="50.5" text-anchor="middle">L1</text>'
+                  '<text class="sm" x="45" y="70.5" text-anchor="middle">L2</text><text class="sm" x="75" y="139.5" text-anchor="middle">L3</text>'
+                  '<text class="sm" x="75" y="157.5" text-anchor="middle">DRAM ctrl</text>')
+
 def vision_figs():
     """Carnot in three drawings: probe the machine, solve, emit native code. Each replays in its own third of a 15 s loop while the others hold
     their finished state; with reduced motion all three simply show that finished state."""
@@ -617,18 +631,8 @@ def vision_figs():
     # 01 · a real CPU die on the left; timed probes run out from one core and back, taking longer the further
     # they go. Each probe that returns adds what it found to the abstract machine on the right.
     pct = lambda t: f"{t / 15 * 100:.2f}"
-    cores = [(16, 36), (76, 36), (16, 82), (76, 82)]
-    die = ""
-    for i, (x, y) in enumerate(cores):
-        hit = lambda t: d(t) if i == 0 else ""
-        die += (f'<rect class="core" x="{x}" y="{y}" width="58" height="44" rx="4"/>'
-                f'<rect class="unit hit" x="{x + 4}" y="{y + 4}" width="22" height="16" rx="2"{d(3.7) if i else ""}/>'
-                f'<rect class="unit hit" x="{x + 30}" y="{y + 4}" width="24" height="16" rx="2"{hit(0.47)}/>'
-                f'<rect class="unit hit" x="{x + 4}" y="{y + 24}" width="50" height="16" rx="2"{hit(1.05)}/>')
-    die += (f'<rect class="unit hit" x="16" y="130" width="118" height="14" rx="2"{d(1.85)}/><rect class="unit hit" x="16" y="148" width="118" height="14" rx="2"{d(2.9)}/>'
-            '<text class="sm" x="31" y="50.5" text-anchor="middle">EX</text><text class="sm" x="58" y="50.5" text-anchor="middle">L1</text>'
-            '<text class="sm" x="45" y="70.5" text-anchor="middle">L2</text><text class="sm" x="75" y="139.5" text-anchor="middle">L3</text>'
-            '<text class="sm" x="75" y="157.5" text-anchor="middle">DRAM ctrl</text>')
+    die = die_svg(lambda core, unit: (d(3.7) if unit == "ex" and core else d(0.47) if (core, unit) == (0, "l1") else d(1.05) if (core, unit) == (0, "l2") else ""),
+                  d(1.85), d(2.9))
     # probes: (start, round trip in s, target centre); the origin is core 0's execution unit at (31, 48)
     probes = [(0.3, 0.35, (58, 48)), (0.8, 0.5, (45, 68)), (1.5, 0.7, (75, 137)), (2.4, 1.0, (75, 155)),
               (3.5, 0.4, (91, 48)), (3.5, 0.4, (31, 94)), (3.5, 0.4, (91, 94))]
@@ -653,36 +657,46 @@ def vision_figs():
            f'<text class="fd nt" x="228" y="165" text-anchor="middle"{d(4.4)}>shared L3</text>')
     probe = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="Timed probes run from one core of a CPU to its caches, memory and other cores, and the abstract machine on the right is rebuilt from what they find">
   {style}<text class="hd" x="12" y="22">real machine</text><text class="hd" x="162" y="22">abstract machine</text>
-  <rect class="chip" x="10" y="30" width="130" height="138" rx="6"/>{die}{"".join(dots)}
+  {die}{"".join(dots)}
   <line class="flow" x1="144" y1="99" x2="157" y2="99"/>{ab}
 </svg>"""
-    # 02 · the solver takes the compute graph and the machine definition and lays the work onto the machine
-    nodes = [(22, 42), (22, 82), (52, 62), (82, 42), (82, 82)]
-    edges = "".join(f'<line x1="{nodes[a][0]}" y1="{nodes[a][1]}" x2="{nodes[b][0]}" y2="{nodes[b][1]}"/>' for a, b in ((0, 2), (1, 2), (2, 3), (2, 4)))
-    dots = "".join(f'<circle class="node" cx="{x}" cy="{y}" r="5"{d(5.1 + 0.15 * i)}/>' for i, (x, y) in enumerate(nodes))
-    mini = "".join(f'<rect class="trk" x="22" y="{136 + 10 * i}" width="62" height="4" rx="2"/><rect class="bar" x="22" y="{136 + 10 * i}" width="{w}" height="4" rx="2"/>' for i, w in enumerate((50, 32, 58)))
-    lanes = "".join(f'<rect class="lane" x="134" y="{62 + 30 * i}" width="146" height="20" rx="3"/>' for i in range(3))
-    blocks = [(0, 134, 40, "blk"), (1, 134, 24, "blk3"), (2, 134, 54, "blk2"), (0, 176, 30, "blk2"), (1, 160, 50, "blk"), (2, 190, 36, "blk"),
-              (0, 208, 44, "blk"), (1, 212, 30, "blk2"), (2, 228, 50, "blk3"), (0, 254, 26, "blk3"), (1, 244, 36, "blk")]
-    bl = "".join(f'<rect class="{c} gx" x="{x}" y="{64 + 30 * l}" width="{w - 2}" height="16" rx="2"{d(5.9 + 0.17 * i)}/>' for i, (l, x, w, c) in enumerate(blocks))
-    solve = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="A compute graph and a machine definition go into a solver, which lays the work out across the machine's units over time">
-  <text class="hd" x="12" y="22">compute graph</text><g class="ln">{edges}</g>{dots}
-  <rect class="card" x="12" y="110" width="84" height="62" rx="7"/><text class="hd" x="22" y="126">machine</text>{mini}
-  <line class="flow" x1="100" y1="62" x2="120" y2="96"/><line class="flow" x1="100" y1="141" x2="120" y2="110"/>
-  <rect class="box" x="124" y="28" width="166" height="144" rx="9"/><text class="hd" x="134" y="48">solver</text>
-  {lanes}{bl}<text x="280" y="160" text-anchor="end">time</text>
+    # 02 · a labelled compute graph and the abstract machine go into the solver; out comes a plan: the ops fused,
+    # the work tiled over the four cores, loads of the next tile overlapping the compute on this one
+    gnodes = [("load A", 12, 30), ("load B", 66, 30), ("matmul", 39, 52), ("+ bias", 39, 70), ("relu", 39, 88)]
+    gn = "".join(f'<rect class="unit hit gn" x="{x}" y="{y}" width="48" height="13" rx="3"{d(5.1 + 0.15 * i)}/><text class="sm" x="{x + 24}" y="{y + 9}" text-anchor="middle">{n}</text>' for i, (n, x, y) in enumerate(gnodes))
+    ge = '<g class="ln"><line x1="36" y1="43" x2="58" y2="52"/><line x1="90" y1="43" x2="68" y2="52"/><line x1="63" y1="65" x2="63" y2="70"/><line x1="63" y1="83" x2="63" y2="88"/></g>'
+    fuse = f'<g class="fd"{d(7.1)}><rect class="fuse" x="35" y="48.5" width="56" height="56" rx="5"/><text class="sm bl" x="32" y="80" text-anchor="end">fused</text></g>'
+    mm = "".join(f'<rect class="unit hit gn" x="{12 + 26 * i}" y="124" width="22" height="10" rx="2"{d(5.7)}/><rect class="nd2" x="{12 + 26 * i}" y="137" width="22" height="5" rx="1"/>' for i in range(4))
+    mm += (f'<rect class="unit hit gn" x="12" y="146" width="100" height="10" rx="2"{d(5.85)}/><text class="sm" x="62" y="153.5" text-anchor="middle">L3</text>'
+           f'<rect class="unit hit gn" x="12" y="160" width="100" height="10" rx="2"{d(6.0)}/><text class="sm" x="62" y="167.5" text-anchor="middle">DRAM</text>')
+    cons = "".join(f'<text class="eq fd" x="140" y="{54 + 12 * i}"{d(6.2 + 0.35 * i)}>{t}</text>' for i, t in enumerate(("t ≥ bytes ÷ bandwidth", "t ≥ flops ÷ peak rate", "tile ≤ L2 capacity")))
+    lanes, blocks, k = "", "", 0
+    for l in range(4):
+        y = 92 + 14 * l
+        lanes += f'<text class="sm" x="140" y="{y + 8}">C{l}</text><rect class="lane" x="152" y="{y}" width="134" height="11" rx="2"/>'
+        o = 152 + 4 * l
+        for dx, w, c in ((0, 10, "blk2"), (11, 24, "blk"), (36, 10, "blk2"), (47, 24, "blk"), (72, 10, "blk2"), (83, 24, "blk"), (108, 8, "blk3")):
+            blocks += f'<rect class="{c} gx" x="{o + dx}" y="{y + 1.5}" width="{w}" height="8" rx="1.5"{d(7.4 + (dx / 116) * 1.4 + 0.06 * l)}/>'
+    legend = (f'<g class="fd"{d(9.0)}><rect class="blk2" x="152" y="155" width="7" height="7" rx="1"/><text class="sm" x="162" y="161">load</text>'
+              f'<rect class="blk" x="186" y="155" width="7" height="7" rx="1"/><text class="sm" x="196" y="161">fused op</text>'
+              f'<rect class="blk3" x="236" y="155" width="7" height="7" rx="1"/><text class="sm" x="246" y="161">store</text></g>')
+    solve = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="A compute graph and the abstract machine go into a solver; it fuses the ops and lays tiles of work over four cores, loading the next tile while computing this one">
+  <text class="hd" x="12" y="22">compute graph</text>{ge}{gn}{fuse}
+  <text class="hd" x="12" y="118">abstract machine</text>{mm}
+  <line class="flow" x1="112" y1="66" x2="128" y2="78"/><line class="flow" x1="116" y1="150" x2="128" y2="134"/>
+  <rect class="box" x="130" y="24" width="162" height="150" rx="9"/><text class="hd" x="140" y="40">solver</text>
+  {cons}{lanes}{blocks}{legend}
 </svg>"""
-    # 03 · out comes an implementation written for that machine, and it runs there
-    # flat instructions: an opcode, then its operands
-    code = [(26, 62), (30, 48), (22, 78), (26, 56), (30, 70), (22, 40), (26, 84), (30, 52)]
-    ls = "".join(f'<g class="gx"{d(10.3 + 0.22 * i)}><rect class="tk2" x="26" y="{58 + 13 * i}" width="{o}" height="6" rx="2"/><rect class="tk" x="{32 + o}" y="{58 + 13 * i}" width="{w}" height="6" rx="2"/></g>' for i, (o, w) in enumerate(code))
-    cells3 = "".join(f'<rect class="cell" x="{208 + 24 * i}" y="{68 + 24 * j}" width="18" height="18" rx="3"{d(12.4 + 0.12 * (i + 3 * j))}/>' for i in range(3) for j in range(3))
-    pins3 = "".join(f'<line x1="{x}" y1="52" x2="{x}" y2="58"/><line x1="{x}" y1="140" x2="{x}" y2="146"/>' for x in range(208, 271, 21))
-    emit = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="Carnot emits native code for the machine, and the code runs on its units">
-  <rect class="pane" x="14" y="28" width="160" height="144" rx="9"/><text class="dk" x="26" y="46">native code</text>{ls}
-  <line class="flow" x1="178" y1="100" x2="196" y2="100"/>
-  <g class="ln">{pins3}</g><rect class="chip" x="200" y="58" width="82" height="82" rx="8"/>{cells3}
-  <text class="hd fd" x="241" y="164" text-anchor="middle"{d(13.4)}>runs on the machine</text>
+    # 03 · out comes flat native code for that machine, and the same die runs it
+    asm = [("vbroadcastss", "ymm0, [rdi]"), ("vmovaps", "ymm1, [rsi+rax]"), ("vfmadd231ps", "ymm2, ymm0, ymm1"),
+           ("prefetcht0", "[rsi+rax+512]"), ("vmovaps", "[rdx+rax], ymm2"), ("add", "rax, 32"), ("cmp", "rax, rcx"), ("jb", ".loop")]
+    ls = "".join(f'<text class="asm fd" x="22" y="{60 + 13 * i}"{d(10.2 + 0.24 * i)}><tspan class="op">{o}</tspan><tspan x="82">{a}</tspan></text>' for i, (o, a) in enumerate(asm))
+    run = die_svg(lambda core, unit: d(12.3 + 0.18 * core + {"ex": 0, "l1": 0.3, "l2": 0.55}[unit]), d(13.1), d(13.4))
+    emit = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="Carnot emits flat native instructions for the machine it profiled, and the same machine runs them">
+  <rect class="pane" x="10" y="28" width="162" height="144" rx="9"/><text class="dk" x="22" y="44">native code · x86-64</text>{ls}
+  <line class="flow" x1="176" y1="100" x2="186" y2="100"/>
+  <g transform="translate(190 46) scale(.78) translate(-10 -30)">{run}</g>
+  <text class="hd fd" x="241" y="170" text-anchor="middle"{d(13.4)}>the same machine</text>
 </svg>"""
     return probe, solve, emit
 
