@@ -609,20 +609,80 @@ def bare_foot(root):
   <p>© 2026 VitalOps Inc</p>
 </div></footer>"""
 
-def vision_page():
-    # a curve that rises towards a limit and never crosses it
-    limit = """<svg class="vz-limit" viewBox="0 0 520 170" role="img" aria-label="A curve rising towards a limit it does not cross">
-  <line class="vz-lim" x1="8" y1="26" x2="512" y2="26"/><text x="512" y="13" text-anchor="end">the machine's limit</text>
-  <path class="vz-curve" pathLength="1" d="M8 156 C 96 62, 232 34, 512 30"/><circle class="vz-dot" cx="512" cy="30" r="3.5"/>
+def vision_figs():
+    """Carnot in three drawings. Each replays in its own third of a 15 s loop while the others hold
+    their finished state; with reduced motion all three simply show that finished state."""
+    # negative delays: on load every drawing is already in its finished state, then replays in its own slot
+    d = lambda t: f' style="animation-delay:{t - 15:.2f}s"'
+    # 01 · a real machine is scanned; what the probes measure fills in an abstract machine
+    pins = "".join(f'<line x1="{x}" y1="30" x2="{x}" y2="38"/><line x1="{x}" y1="150" x2="{x}" y2="158"/>' for x in range(34, 107, 18))
+    pins += "".join(f'<line x1="6" y1="{y}" x2="14" y2="{y}"/><line x1="126" y1="{y}" x2="134" y2="{y}"/>' for y in range(58, 131, 18))
+    cells = "".join(f'<rect class="cell" x="{34 + 26 * i}" y="{58 + 26 * j}" width="20" height="20" rx="3"{d(0.3 + 1.5 * (30 + 26 * i) / 112)}/>' for i in range(3) for j in range(3))
+    rows = "".join(f'<text x="180" y="{79 + 20 * i}">{n}</text><rect class="trk" x="244" y="{73 + 20 * i}" width="38" height="5" rx="2.5"/>'
+                   f'<rect class="bar gx" x="244" y="{73 + 20 * i}" width="{w}" height="5" rx="2.5"{d(1.9 + 0.3 * i)}/>'
+                   for i, (n, w) in enumerate((("bandwidth", 34), ("compute", 26), ("latency", 15), ("capacity", 38))))
+    probe = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="A chip is scanned, and its measured bandwidth, compute rate, latency and capacity fill in an abstract machine">
+  <g class="ln">{pins}</g><rect class="chip" x="14" y="38" width="112" height="112" rx="10"/>{cells}
+  <line class="scan" x1="14" y1="26" x2="14" y2="162"/><line class="flow" x1="140" y1="94" x2="164" y2="94"/>
+  <rect class="card" x="170" y="34" width="122" height="120" rx="8"/><text class="hd" x="180" y="54">abstract machine</text>{rows}
 </svg>"""
+    # 02 · the logic and the abstract machine give a limit, before any code exists
+    nodes = [(26, 56), (26, 112), (74, 84), (122, 56), (122, 112)]
+    edges = "".join(f'<line x1="{nodes[a][0]}" y1="{nodes[a][1]}" x2="{nodes[b][0]}" y2="{nodes[b][1]}"/>' for a, b in ((0, 2), (1, 2), (2, 3), (2, 4)))
+    dots = "".join(f'<circle class="node" cx="{x}" cy="{y}" r="6.5"{d(5 + 0.2 * i)}/>' for i, (x, y) in enumerate(nodes))
+    mini = "".join(f'<rect class="trk" x="180" y="{76 + 14 * i}" width="100" height="5" rx="2.5"/><rect class="bar" x="180" y="{76 + 14 * i}" width="{w}" height="5" rx="2.5"/>' for i, w in enumerate((78, 52, 92)))
+    bound = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="A graph of logic plus the abstract machine gives a limit on a time axis">
+  <text class="hd" x="14" y="26">your logic</text><g class="ln">{edges}</g>{dots}
+  <text class="plus" x="150" y="90" text-anchor="middle">+</text>
+  <rect class="card" x="170" y="42" width="120" height="78" rx="8"/><text class="hd" x="180" y="62">abstract machine</text>{mini}
+  <line class="axis" x1="14" y1="170" x2="290" y2="170"/><text x="290" y="184" text-anchor="end">time</text>
+  <rect class="best gx" x="14" y="148" width="150" height="10" rx="2"{d(6.4)}/>
+  <line class="lim gy" x1="164" y1="134" x2="164" y2="176"{d(7.2)}/><text class="hd fd" x="171" y="143"{d(7.5)}>limit</text>
+</svg>"""
+    # 03 · candidates are measured against the limit until the gap is gone
+    ends = (284, 248, 214, 187)
+    runs = "".join(f'<g class="gx"{d(10 + 0.7 * i)}><rect class="run" x="14" y="{36 + 24 * i}" width="150" height="10" rx="2"/><rect class="gap" x="164" y="{36 + 24 * i}" width="{e - 164}" height="10"/></g>' for i, e in enumerate(ends))
+    close = f"""<svg class="vz-f" viewBox="0 0 300 190" role="img" aria-label="Candidate implementations run closer and closer to the limit until one reaches it">
+  <line class="axis" x1="14" y1="170" x2="290" y2="170"/><text x="290" y="184" text-anchor="end">time</text>
+  <text class="hd" x="164" y="14" text-anchor="middle">limit</text><text class="fd" x="224" y="30" text-anchor="middle"{d(10.4)}>gap</text>
+  {runs}<rect class="best gx" x="14" y="132" width="150" height="10" rx="2"{d(12.8)}/>
+  <line class="lim" x1="164" y1="20" x2="164" y2="176"/><circle class="hit fd" cx="164" cy="137" r="4"{d(13.4)}/><text class="hd fd" x="174" y="141"{d(13.5)}>at the limit</text>
+</svg>"""
+    return probe, bound, close
+
+def vision_page():
+    steps = [("Probe the machine", "Carnot runs small probes on a real machine. Each one measures a single thing, such as how fast it moves data or how fast it computes. Together they make an abstract machine: a model of that hardware Carnot can reason about."),
+             ("Compute the limit", "From your logic and the abstract machine, Carnot works out the limit: the least time any implementation could take there. It does this before any code exists."),
+             ("Close the gap", "Carnot then generates implementations, runs them on the machine and measures each against the limit. One that reaches it is the best that machine can do. Until then, the gap says how much is left.")]
+    lis = "".join(f'<li><figure class="vz-fig">{f}</figure><h3><i>0{i + 1}</i>{t}</h3><p>{p}</p></li>' for i, ((t, p), f) in enumerate(zip(steps, vision_figs())))
     body = f"""<section class="vz"><div class="wrap">
-  <h1>Fast and correct.</h1>
+  <h1 class="vz-h1" aria-label="Fast and correct."><span aria-hidden="true"><span class="w1">Fast</span> <span class="w2">and</span> <span class="w3">correct.</span></span></h1>
+  <script>(function(){{
+    /* the headline plays once per load: Fast slides in, "and" appears, "correct" is typed with a typo that fixes itself */
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var h = document.querySelector('.vz-h1'), w = h.querySelector('.w3'), c = document.createElement('span');
+    h.classList.add('play'); c.className = 'caret'; w.textContent = '';
+    var q = [], t = 820;
+    function at(ms, f) {{ t += ms; q.push([t, f]); }}
+    function type(s, ms) {{ s.split('').forEach(function(ch) {{ at(ms, function() {{ w.textContent += ch; }}); }}); }}
+    function back(n, ms) {{ for (var i = 0; i < n; i++) at(ms, function() {{ w.textContent = w.textContent.slice(0, -1); }}); }}
+    at(0, function() {{ w.after(c); }});
+    type('corrcet', 72);
+    at(120, function() {{ w.classList.add('typo'); }});
+    at(620, function() {{ w.classList.remove('typo'); }});
+    back(3, 60);
+    type('ect.', 72);
+    at(700, function() {{ c.classList.add('done'); }});
+    at(400, function() {{ c.remove(); }});
+    q.forEach(function(e) {{ setTimeout(e[1], e[0]); }});
+  }})();</script>
   <p class="vz-say">In five years, people will care about two things in software: that it is fast, and that it is correct. We build compilers for both.</p>
   <div class="vz-carnot">
-    <div><h2 class="vz-label">Carnot <span>· in research</span></h2>
-      <p class="vz-big">A compiler for AI inference that starts from the physics of the machine.</p>
-      <p class="vz-note">If you run inference on your own GPUs, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p></div>
-    {limit}
+    <h2 class="vz-label">Carnot <span>· in research</span></h2>
+    <p class="vz-big">A compiler for anything, against everything.</p>
+    <p class="vz-sub">Give Carnot a piece of logic and a machine. It works out the fastest that logic could possibly run there, then searches for the implementation that does.</p>
+    <ol class="vz-steps3">{lis}</ol>
+    <p class="vz-note">Carnot's first target is AI inference on GPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
   </div>
   <p class="vz-today">Don't want to wait 5 years? Today we make open-weight models run faster and cheaper on your own hardware. <a class="vz-u" href="{{R}}inference/">Inference optimisation</a></p>
 </div></section>"""
