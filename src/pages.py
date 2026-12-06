@@ -119,7 +119,7 @@ def footer(root):
       <p class="foot-soc"><a href="https://github.com/vitalops" target="_blank" rel="noopener" aria-label="GitHub">{lg("github")}</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener" aria-label="X">X</a><a href="mailto:{MAIL}">{MAIL}</a></p></div>
     <div><h4>Inference Studio</h4><a href="{root}studio/">Overview</a><a href="{root}studio/#tour">Walkthrough</a><a href="{root}studio/#stack">The stack</a></div>
     <div><h4>Open source</h4><a href="{root}oss/">vitalops CLI</a><a href="https://www.cimo.dev" target="_blank" rel="noopener">cimo</a><a href="https://www.scramjit.dev" target="_blank" rel="noopener">scramjit</a></div>
-    <div><h4>Company</h4><a href="{BOOK}" target="_blank" rel="noopener">Book a review</a><a href="mailto:{MAIL}">Contact</a><a href="{root}credits/">Photo credits</a></div>
+    <div><h4>Company</h4><a href="{BOOK}" target="_blank" rel="noopener">Book a review</a><a href="mailto:{MAIL}">Contact</a></div>
   </div>
   <p class="foot-legal">© <span id="yr">2026</span> VitalOps Inc · vitalops.ai</p>
 </div></footer>"""
@@ -1177,7 +1177,7 @@ def bare_top(root):
 
 def bare_foot(root):
     return f"""<footer class="vz-foot"><div class="wrap vz-foot-in">
-  <nav aria-label="Links"><a href="{root}studio/">Inference Studio</a><a href="{root}credits/">Photo credits</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
+  <nav aria-label="Links"><a href="{root}studio/">Inference Studio</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
   <p>© 2026 VitalOps Inc</p>
 </div></footer>"""
 
