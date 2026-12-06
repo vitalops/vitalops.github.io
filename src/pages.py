@@ -1110,8 +1110,8 @@ def inference_page():
     wire = lambda n, text, d: f'<div class="cs-w {d}"><span class="cs-lb"><span class="cs-no">{n}</span>{text}</span><i class="cs-line"><s></s></i></div>'
     gpus = '<img class="cs-gpu" src="{R}assets/photos/hw/l40s.webp" alt="" width="1200" height="800">'
     term = ('<div class="cs-term"><span class="cs-py">' + lg("python") + '</span>'
-            '<p class="t1"><b>$</b> vitalops probe</p><p class="t2">memory <i style="--w:92%"></i></p><p class="t3">compute <i style="--w:78%"></i></p><p class="t4">launches <i style="--w:64%"></i></p><p class="t5">sent · 4 GPUs</p></div>')
-    agents = '<div class="cs-ag">' + "".join(f'<span style="--d:{k * 2}s">{lg(s)}<em>{n}</em></span>' for k, (s, n) in enumerate((("anthropic", "Claude Code"), ("openai", "Codex"), ("google", "Gemini CLI")))) + '</div>'
+            '<p class="t1"><b>$</b> vitalops probe</p><p class="t2">memory <i style="--w:92%"></i></p><p class="t3">compute <i style="--w:78%"></i></p><p class="t4">sent · 4 GPUs</p></div>')
+    agents = '<div class="cs-ag">' + "".join(f'<span class="a{k}" style="--d:{k * 2}s">{G["lg"](s, mono=True)}<em>{n}</em></span>' for k, (s, n) in enumerate((("claude", "Claude Code"), ("openai", "Codex"), ("googlegemini", "Gemini CLI")))) + '</div>'
     repo = ('<svg class="cs-git" viewBox="0 0 220 84" aria-hidden="true"><path class="m" d="M10 58 H210"/><path class="b" d="M70 58 C95 58 95 26 120 26 H170"/>'
             '<circle cx="30" cy="58" r="5"/><circle cx="70" cy="58" r="5"/><circle cx="110" cy="58" r="5"/><circle cx="160" cy="58" r="5"/>'
             '<circle class="n1" cx="132" cy="26" r="5"/><circle class="n2" cx="170" cy="26" r="5"/>'

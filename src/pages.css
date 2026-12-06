@@ -887,3 +887,20 @@ body.nav-open{overflow:hidden}
 .stk3d .stk-dots i{width:7px;height:7px;border-radius:50%;background:#2b3557;transition:background .3s,transform .3s}
 .stk3d .stk-dots i.on{background:#9fbcff;transform:scale(1.3)}
 .cs-gpu{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+/* the four parts on the customer's side as strips: a small picture, then the words */
+.cs-g{grid-template-columns:1fr;gap:8px}
+.cs-c{flex-direction:row;align-items:center}
+.cs-v{width:188px;height:66px;flex:none;margin:7px;border-radius:8px}
+.cs-ct{padding:6px 12px 6px 6px}
+.cs-term{padding:6px 10px;font-size:9.5px;line-height:1.45}
+.cs-term .t4{animation-delay:2.4s;color:#9fbcff}
+.cs-term i{max-width:44px}
+.cs-py,.cs-py .lg{width:16px;height:16px}.cs-py{right:7px;top:6px}
+.cs-ag{padding:0 4px}
+.cs-ag span{gap:4px;color:#e6ebf5;opacity:.45;animation:cs-ag2 6s infinite;animation-delay:var(--d)}
+.cs-ag .lg{width:20px;height:20px}.cs-ag em{font-size:9.5px;color:#c5cee0}
+.cs-ag .a0 .lg{color:#D97757}.cs-ag .a1 .lg{color:#ffffff}.cs-ag .a2 .lg{color:#8E75B2}
+@keyframes cs-ag2{0%,30%{opacity:1;transform:scale(1.08)}36%,100%{opacity:.45;transform:none}}
+.cs-git{inset:2px 4px;height:calc(100% - 4px)}
+.cs-gpu{object-position:50% 58%}
+@media (prefers-reduced-motion:reduce){.cs-ag span{opacity:1}}
