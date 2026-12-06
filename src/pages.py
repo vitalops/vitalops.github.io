@@ -749,7 +749,7 @@ def studio_screens():
     done = st("ok", "done")
 
     mach = f"""
-<div class="ph"><div><div class="crumb">{cr("chat-prod", "Machines", "h100-prod-01")}</div><p class="t1">{lg_("nvidia")}h100-prod-01 <span class="mu">H100 SXM · 80 GB</span></p></div><div class="actions">{ab("Add machine", "plus")}{ab("Measure again", "play", "go")}</div></div>
+<div class="ph"><div><div class="crumb">{cr("chat-prod", "Machines", "h100-prod-01")}</div><p class="t1">{lg_("nvidia")}h100-prod-01 <span class="mu">4× H100 SXM · NVLink</span></p></div><div class="actions">{ab("Add machine", "plus")}{ab("Measure again", "play", "go")}</div></div>
 <div class="pane">
   <div>
     <div class="blk">{bh("Connect a machine", "run on the machine with the GPU", ("copy",))}<pre class="is-term"><b>$</b> pip install vitalops
@@ -760,11 +760,12 @@ def studio_screens():
 <i>  launches    </i><em data-step="3">done</em>
 <i>  caches      </i><em data-step="4">done</em>
 <span data-step="5">  sent to Inference Studio · project chat-prod</span></pre></div>
-    <div class="blk">{bh("Machines", "3 in this project")}
+    <div class="blk">{bh("Machines", "4 in this project")}
       <table class="tbl"><tr><th>Name</th><th>GPU</th><th>Signed in by</th><th>Status</th></tr>
-        <tr class="sel"><td>h100-prod-01</td><td>{lg_("nvidia")} H100 SXM</td><td>Claude Code</td><td data-step="5">{st("ok", "measured")}</td></tr>
-        <tr><td>l40s-batch-02</td><td>{lg_("nvidia")} L40S</td><td>Claude Code</td><td>{st("ok", "measured")}</td></tr>
-        <tr><td>a6000-dev</td><td>{lg_("nvidia")} RTX 6000 Ada</td><td>priya</td><td>{st("mu", "not measured")}</td></tr>
+        <tr class="sel"><td>h100-prod-01</td><td>{lg_("nvidia")} 4× H100 SXM</td><td>Claude Code</td><td data-step="5">{st("ok", "measured")}</td></tr>
+        <tr><td>h100-prod-02</td><td>{lg_("nvidia")} 4× H100 SXM</td><td>Claude Code</td><td>{st("ok", "measured")}</td></tr>
+        <tr><td>l40s-batch-01</td><td>{lg_("nvidia")} 2× L40S</td><td>Claude Code</td><td>{st("ok", "measured")}</td></tr>
+        <tr><td>a6000-dev</td><td>{lg_("nvidia")} 1× RTX 6000 Ada</td><td>Priya Nair</td><td>{st("mu", "not measured")}</td></tr>
       </table></div>
   </div>
   <aside class="side">
@@ -877,12 +878,77 @@ def studio_screens():
     <div class="acts" data-step="5">{mb("Open pull request", "upload", "go", act=True)}</div>
   </aside>
 </div>"""
+    # ── the Studio's own shell, after Cadmium Studio: menu bar, toolbar, explorer, a centre, properties, status bar
+    def tree(sel):
+        def grp(name, n, kids, open_=True):
+            ks = "".join(f'<a class="{"on" if k == sel else ""}">{ic_(i)}<span>{k}</span>{f"<em>{m}</em>" if m else ""}<i class="dot {d}"></i></a>' for k, i, m, d in kids)
+            return f'<div class="grp">{ic_("chevron-down" if open_ else "chevron-right")}{ic_("folder")}<b>{name}</b><em>{n}</em></div>' + (f'<div class="kids">{ks}</div>' if open_ else "")
+        return ('<aside class="ist-ex"><div class="hd">EXPLORER<span>' + ic_("plus") + ic_("refresh-cw") + ic_("list-filter") + '</span></div><div class="q">' + ic_("search") + 'Filter</div>'
+                + '<div class="proj">' + ic_("chevron-down") + '<b>chat-prod</b></div>'
+                + grp("Workloads", 3, [("daytime-chat", "sliders-horizontal", "", "ok"), ("rag-answers", "sliders-horizontal", "", "ok"), ("nightly-batch", "sliders-horizontal", "", "warn")])
+                + grp("Machines", 3, [("h100-prod-01", "cpu", "4 GPU", "ok"), ("h100-prod-02", "cpu", "4 GPU", "ok"), ("l40s-batch-01", "cpu", "2 GPU", "ok")])
+                + grp("Builds", 2, [("b-0142", "package", "", "ok"), ("b-0139", "package", "", "mu")])
+                + grp("Repositories", 1, [("acme-ml/chat-server", "git-branch", "", "ok")])
+                + grp("Simulations", 4, [], False) + '</aside>')
+    def shell(id_, tab, centre, props="", bottom="", status="Ready", label="", done=None, toast=None, sel="daytime-chat"):
+        d = (f' data-done="{H.escape(done)}"' if done else "") + (f' data-toast="{H.escape(toast)}"' if toast else "")
+        tabs = "".join(f'<span class="{"on" if x == tab else ""}">{ic_(i)}{x}</span>' for x, i in (("Pipeline", "workflow"), ("Machines", "cpu"), ("Simulation", "chart-line"), ("Build", "package")))
+        menu = "".join(f"<span>{m}</span>" for m in ("File", "Edit", "View", "Project", "Workload", "Help"))
+        return (f'<div class="frame" data-title="{H.escape(label)}"><figure class="mock dark ist" id="{id_}" role="img" aria-label="{H.escape(label)}"{d}><div class="app" aria-hidden="true">'
+                f'<div class="ist-menu"><span class="lgo">IS</span>{menu}<span class="crumbs">chat-prod {ic_("chevron-right")} <b>{tab}</b></span><span class="srch">{ic_("search")}Search<kbd>Ctrl K</kbd></span><span class="who"><i>PN</i>Priya Nair</span></div>'
+                f'<div class="ist-tool"><span class="ib">{ic_("folder")}</span><span class="ib">{ic_("download")}</span><i class="sep"></i><span class="ib">{ic_("rotate-ccw")}</span><span class="ib">{ic_("rotate-cw")}</span><i class="sep"></i><span class="ib on">{ic_("mouse-pointer-2") if os.path.exists(os.path.join(HERE, "icons/lucide/mouse-pointer-2.svg")) else ic_("maximize-2")}</span><span class="ib">{ic_("search")}</span><i class="sep"></i>'
+                f'<span class="run">{ic_("play")}Simulate</span><span class="run b">{ic_("package")}Request build</span><span class="grow"></span><span class="key">{ic_("key")}Your model key · Claude</span></div>'
+                f'<div class="ist-body{"" if props else " noprops"}">{tree(sel)}<div class="ist-mid"><div class="ist-tabs">{tabs}</div>{centre}{bottom}</div>{props}</div>'
+                f'<div class="ist-status"><i class="dot ok"></i>{status}<span class="grow"></span><span>3 machines · 10 GPUs measured</span><span>Carnot 0.4</span></div></div></figure></div>')
+
+    # the pipeline canvas: inputs, a router, machines with their GPUs, outputs; and the selected GPU's decode step
+    def node(x, y, w, h, kind, title, sub, body="", cls="", step=None):
+        return f'<div class="nd {kind} {cls}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"{f" data-step={step}" if step else ""}><small>{kind}</small><b>{title}</b><span>{sub}</span>{body}</div>'
+    def gpus(n, name, util, sel=-1):
+        return '<div class="gp">' + "".join(f'<i class="{"sel" if k == sel else ""}"><u>{name}</u><em style="height:{u}%"></em><s>{k}</s></i>' for k, u in enumerate(util[:n])) + '</div>'
+    def edge(x1, y1, x2, y2, cls=""):
+        m = (x1 + x2) / 2
+        return f'<path class="{cls}" d="M{x1} {y1}C{m} {y1} {m} {y2} {x2} {y2}"/>'
+    edges = "".join((edge(166, 46, 204, 118), edge(166, 126, 204, 132), edge(166, 206, 204, 146, "b"),
+                     edge(296, 118, 336, 62), edge(296, 132, 336, 184), edge(296, 146, 336, 290, "b"),
+                     edge(560, 62, 598, 92), edge(560, 184, 598, 100), edge(560, 290, 598, 296, "b")))
+    stages = [("Embed", 30, 22), ("Attention", 92, 58), ("MLP", 100, 60), ("Norm", 26, 20), ("Logits", 52, 30), ("Sample", 34, 12)]
+    strip = "".join(f'<div class="sg"><b>{n}</b><i><em class="a" style="height:{a * .34:.0f}px"></em><em class="b" data-step="{k + 1}" style="height:{b * .34:.0f}px"></em></i></div>' + ('<u></u>' if k < 5 else "") for k, (n, a, b) in enumerate(stages))
+    canvas = (f'<div class="ist-info"><span>3 inputs</span><span>3 machines · 10 GPUs</span><span>2 outputs</span><span class="rev">To review</span><span class="chip"><i class="dot warn"></i>nightly-batch finishes after 06:00 {ic_("chevron-right")}</span><span class="grow"></span><span class="zoom">{ic_("search")}86%</span></div>'
+              f'<div class="ist-cv"><svg class="eg" viewBox="0 0 722 440" preserveAspectRatio="none">{edges}</svg>'
+              + node(14, 10, 152, 72, "input", "Chat", "64 users at once", '<p>1,200 tokens in · 300 out</p>')
+              + node(14, 90, 152, 72, "input", "RAG answers", "16 users at once", '<p>6,000 tokens in · 400 out</p>')
+              + node(14, 170, 152, 72, "input", "Nightly batch", "40,000 documents", '<p>2,000 tokens in · 150 out</p>', "b")
+              + node(204, 92, 92, 80, "router", "Router", "by input", '<p>batch 64 · 256</p>')
+              + node(336, 10, 224, 106, "machine", "h100-prod-01", "4× H100 SXM · Qwen2.5-7B", gpus(4, "H100", (72, 68, 74, 70), 0), "sel")
+              + node(336, 132, 224, 106, "machine", "h100-prod-02", "4× H100 SXM · Qwen2.5-7B", gpus(4, "H100", (66, 70, 64, 69)))
+              + node(336, 246, 224, 88, "machine", "l40s-batch-01", "2× L40S · Qwen2.5-7B", gpus(2, "L40S", (96, 94)), "b warn")
+              + node(598, 60, 116, 72, "output", "Replies", "streamed", '<p>under 2 s to first token</p>')
+              + node(598, 260, 116, 72, "output", "Summaries", "files", '<p>done by 06:00</p>', "b")
+              + f'<div class="ist-strip"><div class="st-h"><b>Decode step</b><span>h100-prod-01 · GPU 0 · daytime-chat</span><span class="lg"><i class="a"></i>today<i class="b"></i>with the build</span></div><div class="st-r">{strip}</div></div></div>')
+    bottom = (f'<div class="ist-bot"><div class="bt"><span class="on">{ic_("sparkles")}Describe</span><span>Simulation runs <em>4</em></span><span>Agent log</span><span class="grow"></span><span class="mu">uses your model key</span></div>'
+              f'<div class="say"><p class="me">64 people chat at once and replies must start within two seconds. 16 analysts ask about long documents. Every night 40,000 documents are summarised by 6 am.</p>'
+              f'<p class="it" data-step="2">{ic_("check")}Made 3 workloads: <b>daytime-chat</b>, <b>rag-answers</b>, <b>nightly-batch</b>. Placed chat and RAG on the two H100 machines and the batch on the L40S machine.</p>'
+              f'<p class="it warn" data-step="4">{ic_("triangle-alert")}At 40,000 documents the L40S machine finishes after 06:00. Simulate moving the batch to the H100 machines overnight?</p></div></div>')
+    kvp = lambda *rows: '<div class="pkv">' + "".join(f'<b>{k}</b><span>{v}</span>' for k, v in rows) + '</div>'
+    props = ('<aside class="ist-pr"><div class="hd">PROPERTIES<span>h100-prod-01</span></div>'
+             + '<h5>' + ic_("chevron-down") + 'MACHINE</h5>' + kvp(("Name", "h100-prod-01"), ("GPUs", "4× H100 SXM"), ("Link", "NVLink"), ("Measured", '<i class="tag ok">Measured</i>'), ("Client", "vitalops 0.4"))
+             + '<h5>' + ic_("chevron-down") + 'WORKLOADS HERE</h5>' + kvp(("daytime-chat", "2 replicas × 2 GPUs"), ("rag-answers", "shares the replicas"))
+             + '<h5>' + ic_("chevron-down") + 'DECODE STEP · GPU 0</h5><div class="fl"><div><span>Today</span><i style="width:100%"></i></div><div><span>With the build</span><i class="b" data-step="5" style="width:66%"></i></div><div><span>Fastest possible</span><i class="f" style="width:58%"></i></div></div>'
+             + '<h5>' + ic_("chevron-down") + 'BUILD</h5>' + kvp(("Build", "b-0142"), ("Branch", "vitalops/daytime-chat"), ("Answers", '<i class="tag ok">Same tokens</i>'), ("Predicted", '<i class="tag ok">Matches measured</i>'))
+             + '<h5>' + ic_("chevron-down") + 'FOUND BY YOUR AGENT</h5>' + kvp(("This build", "1 change"), ("Reported", '<i class="tag">Sent to VitalOps</i>'), ("Status", '<i class="tag ok" data-step="6">In Carnot 0.5</i>'))
+             + '</aside>')
+    mid = lambda html: f'<div class="ist-page amain">{html}</div>'
+    # what the agent found beyond the build goes back to VitalOps and into the next Carnot
+    build = build.replace('    <div class="blk">' + bh("vitalops.lock", "in the branch", ("copy",)),
+                          f'    <div class="blk">{bh("Found by your agent", "beyond the build")}<table class="tbl"><tr><th>Change</th><th>By</th><th>Reported</th><th>Carnot</th></tr>'
+                          f'<tr data-step="5"><td>Tokenizer ran on the GPU thread between steps</td><td>Claude Code</td><td>{st("ok", "sent to VitalOps")}</td><td>{st("brand", "fixed in 0.5")}</td></tr></table></div>\n'
+                          '    <div class="blk">' + bh("vitalops.lock", "in the branch", ("copy",)))
     S = dict(
-        mach=screen("st-mach", "studio.vitalops.ai/chat-prod/machines", "s-mach", "3 machines · 2 measured", mach, done="✓ Added", toast="h100-prod-01 is ready for chat-prod", label="Inference Studio: a machine connected with the client and measured"),
-        work=screen("st-work", "studio.vitalops.ai/chat-prod/workloads/daytime-chat", "s-work", "3 workloads", work, done="✓ Saved", toast="daytime-chat saved", label="Inference Studio: a workload described by model, traffic and goal"),
-        pipe=screen("st-pipe", "studio.vitalops.ai/chat-prod/pipeline", "s-pipe", "daytime-chat · H100", pipe, done="✓ Requested", toast="Build b-0142 requested for daytime-chat", label="Inference Studio: the stages of a decode step, today and with the build"),
-        sim=screen("st-sim", "studio.vitalops.ai/chat-prod/simulations", "s-sim", "no GPU in use", sim, done="✓ Moved", toast="launch-week now targets h100-prod-01", label="Inference Studio: predicted step time for several workloads and machines"),
-        build=screen("st-build", "studio.vitalops.ai/chat-prod/builds/b-0142", "s-build", "b-0142 · committed", build, done="✓ Opened", toast="Pull request #418 opened on acme-ml/chat-server", label="Inference Studio: a build applied to a repository by a coding agent, with its checks"))
+        mach=shell("st-mach", "Machines", mid(mach), status="h100-prod-01 measured", label="Inference Studio: machines connected with the client and measured", done="✓ Added", toast="h100-prod-01 is ready for chat-prod", sel="h100-prod-01"),
+        pipe=shell("st-pipe", "Pipeline", canvas, props, bottom, status="Simulated 10:12 · 1 to review", label="Inference Studio: the pipeline canvas, from inputs through a router to machines with several GPUs", done="✓ Simulated", toast="Simulation queued: nightly-batch on the H100 machines"),
+        sim=shell("st-sim", "Simulation", mid(sim), status="No GPU in use", label="Inference Studio: predicted step time for several workloads and machines", done="✓ Moved", toast="nightly-batch now runs on the H100 machines overnight", sel="nightly-batch"),
+        build=shell("st-build", "Build", mid(build), status="b-0142 committed", label="Inference Studio: a build applied to a repository by a coding agent, with its checks", done="✓ Opened", toast="Pull request #418 opened on acme-ml/chat-server", sel="b-0142"))
     screen.__globals__["appbar"] = old_bar
     return S
 
@@ -901,31 +967,27 @@ def inference_page():
                  "Inference Studio measures your GPU, works out how fast your model can run on it, and sends your coding agent the code that gets there. You review a pull request.",
                  [],
                  [("btn-w", BOOK, "Book a walkthrough", "calendar", True), ("btn-g", "#tour", "See how it works", "play", False)],
-                 shot=g["carousel"]([S["pipe"].replace('id="st-pipe"', 'id="st-pipe-h"'), S["build"].replace('id="st-build"', 'id="st-build-h"')], "Pipeline · where a decode step spends its time, today and with the build"))
+                 shot=g["carousel"]([S["pipe"].replace('id="st-pipe"', 'id="st-pipe-h"'), S["build"].replace('id="st-build"', 'id="st-build-h"')], "Pipeline · inputs, routing, machines and GPUs on one canvas"))
     step = g["tour_step"]
     steps = [
      step("01 · Connect", "w-connect", "Measure the machine you run on",
-          "Install the client on the machine with the GPU and sign in with a key from the Studio. It runs short measurements on the GPU and sends the results to your project. The Studio opens in any browser, so the machine can be a server you only reach over SSH.",
+          "Install the client on each machine with GPUs and sign in with a key from the Studio. It runs short measurements on the GPU and sends the results to your project. The Studio opens in any browser, so the machine can be a server you only reach over SSH.",
           S["mach"], "NVIDIA H100, L40S and RTX-class GPUs. <code>pip install vitalops</code>. Claude Code and other coding agents, over MCP or the command line.",
           [("key", "One key from the Studio signs the client in."), ("monitor", "Open the Studio from any machine, not only the one being measured."), ("bot", "Your coding agent can install and run the client for you.")], label="What you do"),
-     step("02 · Describe", "w-describe", "Describe the workload",
-          "Say which model, how many users at once, the batch size, how long prompts and replies are, and what to improve. That is one workload. A project holds several: daytime chat and a nightly batch job are different workloads on the same model.",
-          S["work"], "Open-weight models and your own fine-tunes. Your agent reads the model from your repository and describes it to the Studio.",
-          [("sliders-horizontal", "A workload is a few numbers you already know."), ("gauge", "One goal per workload: cost, speed or capacity."), ("badge-check", "You say how exact the answers must stay.")], label="What you set"),
-     step("03 · See", "w-see", "See where the time goes",
-          "The pipeline view shows each stage of a decode step: the time it takes today, and the time it takes with a build made for this model, this GPU and this workload. The gap between them is what there is to win.",
-          S["pipe"], "Any workload in the project, on any machine you have measured.",
-          [("workflow", "Every stage of the step, in order."), ("chart-line", "Today beside the build, per stage."), ("cpu", "What limits the step on this GPU.")], label="What it shows"),
-     step("04 · Simulate", "w-simulate", "Try a workload before you run it",
-          "Change the number of users, the batch size or the GPU, and the Studio predicts the result without using your GPU. When you do run it, the measurement is shown beside the prediction.",
+     step("02 · Describe", "w-describe", "Describe the traffic. See the pipeline.",
+          "Say in plain words who uses the model and what they need. The Studio turns that into workloads you can edit, and draws the pipeline: each kind of input, how requests are routed and batched, every machine and each GPU in it, and where the answers go. Select a GPU to see where one decode step spends its time, today and with a build.",
+          S["pipe"], "Several inputs, several machines, several GPUs in a machine. Your own model key for the plain-words part: Claude and other models.",
+          [("sparkles", "Plain words in, workloads out. You can edit every number."), ("workflow", "One canvas for the whole path, from input to answer."), ("cpu", "For each GPU: today, with the build, and the fastest it can go.")], label="What it shows"),
+     step("03 · Simulate", "w-simulate", "Try a change before you run it",
+          "Move a workload to another machine, change the batch size, add users. The Studio predicts the result without using your GPUs and flags what will miss its limit. When you do run it, the measurement is shown beside the prediction.",
           S["sim"], "Every machine in the project. Compare two GPUs before renting the second.",
           [("play", "A prediction takes no GPU time."), ("columns-3", "Workloads and machines side by side."), ("badge-check", "Each prediction is later checked against a measurement.")], label="Why it helps"),
-     step("05 · Build", "w-build", "Your agent applies the build",
-          "The Studio sends code built for one workload. Your coding agent cuts a branch, fits the code into your repository, checks on your GPU that the answers are unchanged, runs your repository's own checks and commits. A small file in the branch records which Studio workloads it was built for.",
+     step("04 · Build", "w-build", "Your agent applies the build",
+          "The Studio sends code built for one workload on one machine. Your coding agent cuts a branch, fits the code into your repository, checks on your GPU that the answers are unchanged, runs your repository's own checks and commits. Anything your agent improves beyond the build is reported to us, and the next release does it for everyone.",
           S["build"], "GitHub and GitLab. Claude Code and other coding agents. The checks your repository already defines.",
           [("git-branch", "A branch and a pull request, reviewed like any other."), ("badge-check", "Answers checked on your GPU before the commit."), ("chart-line", "Predicted and measured time, side by side.")], label="What you get"),
     ]
-    tabs = "".join(f'<a href="#{i}"{" class=on" if n == 0 else ""}><i>{n + 1:02d}</i>{t}</a>' for n, (i, t) in enumerate((("w-connect", "Connect"), ("w-describe", "Describe"), ("w-see", "See"), ("w-simulate", "Simulate"), ("w-build", "Build"))))
+    tabs = "".join(f'<a href="#{i}"{" class=on" if n == 0 else ""}><i>{n + 1:02d}</i>{t}</a>' for n, (i, t) in enumerate((("w-connect", "Connect"), ("w-describe", "Describe"), ("w-simulate", "Simulate"), ("w-build", "Build"))))
     tour = (f'<section class="tour" id="tour" aria-labelledby="h-tour"><div class="wrap"><h2 class="sr-only" id="h-tour">Walkthrough</h2><span class="k tour-k" aria-hidden="true">Walkthrough</span></div>'
             f'<div class="tour-bar"><nav class="wrap" aria-label="Walkthrough steps">{tabs}</nav></div>{"".join(steps)}</section>')
     stack = f"""<section class="dk-sheet dk-flow dk-alt" id="stack"><div class="dk-head">The stack</div><div class="dk-inner">
