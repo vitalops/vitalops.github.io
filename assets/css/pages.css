@@ -949,3 +949,7 @@ body.nav-open{overflow:hidden}
 .stk-l:hover,.stk-l:focus-within{z-index:10}
 }
 .stk-bars small{padding-left:50px}.stk-bars small span{font-size:9px}
+.stk-tg{display:flex;flex-wrap:wrap;gap:5px;flex-direction:row;max-width:170px}
+.stk-row:has(.stk-tg){flex-direction:column;align-items:flex-start;gap:4px}
+.stk-row:has(.stk-tg) > :nth-child(2){transform:rotate(90deg);margin-left:14px}
+.stk-tg{max-width:none}

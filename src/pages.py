@@ -1094,7 +1094,7 @@ def inference_page():
     m_carnot = f'<div class="stk-row">{pill("probe")}{arr}{pill("model")}{arr}{pill("solve")}{arr}{pill("machine code", "hot")}</div><small>one pass, no trial runs</small>'
     m_scram = (f'<pre class="stk-code"><i>for</i> row <i>in</i> rows:\n    total += score(row)</pre>'
                f'<div class="stk-row">{arr}{pill("native speed", "hot")}{pill("proved correct", "hot")}</div>')
-    m_cimo = f'<div class="stk-row">{pill("one compiler")}{arr}<span class="stk-fork">{pill("CPUs", "hot")}{pill("GPUs", "hot")}</span></div><small>nothing in between that we cannot see into</small>'
+    m_cimo = f'<div class="stk-row">{pill("one compiler")}{arr}<span class="stk-fork stk-tg">' + "".join(pill(x, "hot") for x in ("x86-64", "Arm64", "RISC-V", "PTX", "AMDGPU", "SPIR-V")) + '</span></div><small>nothing in between that we cannot see into</small>'
     stack = ('<section class="stk" id="stack"><div class="wrap"><span class="stk-k">The stack</span>'
              '<h2>We own every layer between your model and the chip.</h2>'
              '<p class="stk-lede">A layer we do not own is a layer we cannot make faster. So each one is ours, and the two that everything rests on are open source.</p>'
