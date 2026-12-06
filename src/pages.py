@@ -1102,33 +1102,54 @@ def inference_page():
              + slab("s1", "What you use", "Inference Studio", "See it, try it, decide.", "Every workload on every machine you run, what a change would do before you make it, and the evidence once it is made.", m_studio)
              + slab("s2", "What makes it fast", "Carnot", "The compiler that knows your chip.", "Carnot probes your GPU and builds a model of how it behaves. From that model it works out the machine code for your workload in one pass, and the fastest that workload can run there.", m_carnot)
              + slab("s3", "Open source", "scramjit", "Ordinary Python, compiled and proved.", "Compiles the Python you already have to native speed, plain loops included, with no rewrite into array code. It also checks that code against formal proofs, so it is shown correct as well as fast.", m_scram, "scramjit.dev")
-             + slab("s4", "Open source", "cimo", "One compiler for CPUs and GPUs.", "Other compilers are black boxes, and Carnot cannot optimize through what it cannot see. cimo is ours from source to machine code, on both kinds of chip, so nothing between your model and the hardware is out of reach.", m_cimo, "cimo.dev")
+             + slab("s4", "Open source", "cimo", "One compiler for CPUs and GPUs.", "Other compilers are black boxes, and Carnot cannot optimize through what it cannot see. cimo is ours from source to machine code, on CPUs and GPUs alike, so nothing between your model and the hardware is out of reach.", m_cimo, "cimo.dev")
              + '</div><div class="stk-chip"><span>your CPUs and GPUs</span></div></div></section>')
-    # how the work is split: the client and the customer's agent on their machine, Carnot on our server
-    nd = lambda icon, name, line, cls="": f'<div class="cs-n {cls}"><span class="cs-i">{ic(icon)}</span><span><b>{name}</b><em>{line}</em></span></div>'
-    wire = lambda n, text, d: f'<div class="cs-w {d}"><span class="cs-no">{n}</span><span class="cs-lb">{text}</span><i class="cs-line"><s></s></i></div>'
+    # how the work is split: the client and the customer's agent on their machine, Carnot on our server.
+    # The server panel plays four stages (pages.js): named numbers float, morph into the blocks of a chip, a solver
+    # runs over it, and code comes out. Values are sample figures for a GPU of the H100's class.
+    wire = lambda n, text, d: f'<div class="cs-w {d}"><span class="cs-lb"><span class="cs-no">{n}</span>{text}</span><i class="cs-line"><s></s></i></div>'
+    gpus = "".join(f'<figure class="cs-ph" style="--d:{-k * 3}s"><img src="{{R}}assets/photos/hw/{n}.webp" alt="" width="1200" height="800"><figcaption>{c}</figcaption></figure>' for k, (n, c) in enumerate((("h100", "H100"), ("l40s", "L40S"))))
+    term = ('<div class="cs-term"><span class="cs-py">' + lg("python") + '</span>'
+            '<p class="t1"><b>$</b> vitalops probe</p><p class="t2">memory <i style="--w:92%"></i></p><p class="t3">compute <i style="--w:78%"></i></p><p class="t4">launches <i style="--w:64%"></i></p><p class="t5">sent · 4 GPUs</p></div>')
+    agents = '<div class="cs-ag">' + "".join(f'<span style="--d:{k * 2}s">{lg(s)}<em>{n}</em></span>' for k, (s, n) in enumerate((("anthropic", "Claude Code"), ("openai", "Codex"), ("google", "Gemini CLI")))) + '</div>'
+    repo = ('<svg class="cs-git" viewBox="0 0 220 84" aria-hidden="true"><path class="m" d="M10 58 H210"/><path class="b" d="M70 58 C95 58 95 26 120 26 H170"/>'
+            '<circle cx="30" cy="58" r="5"/><circle cx="70" cy="58" r="5"/><circle cx="110" cy="58" r="5"/><circle cx="160" cy="58" r="5"/>'
+            '<circle class="n1" cx="132" cy="26" r="5"/><circle class="n2" cx="170" cy="26" r="5"/>'
+            '<text x="120" y="13">vitalops/daytime-chat</text><text class="pr" x="168" y="80">pull request</text></svg>')
+    def card(icon, title, line, vis, cls=""):
+        return f'<div class="cs-c {cls}"><div class="cs-v">{vis}</div><div class="cs-ct"><b>{ic(icon)}{title}</b><em>{line}</em></div></div>'
+    toks = [("hbm.read", "3.2 TB/s", 6, 14, 4, 12, 13, 34), ("hbm.size", "80 GB", 30, 70, 4, 54, 13, 34),
+            ("nvlink", "450 GB/s", 62, 6, 83, 12, 13, 34), ("launch", "2.4 µs", 64, 84, 83, 54, 13, 34),
+            ("l2.read", "9.6 TB/s", 44, 40, 20, 45, 29.5, 10), ("l2.size", "50 MB", 6, 44, 50.5, 45, 29.5, 10),
+            ("sm.count", "132", 52, 14, 20, 11, 14, 31), ("fma", "2 /cy", 26, 28, 35, 11, 14, 31), ("tensor", "1,024 /cy", 40, 58, 50, 11, 14, 31), ("clock", "1.98 GHz", 66, 34, 65, 11, 14, 31),
+            ("smem", "228 KB", 4, 80, 20, 58, 14, 31), ("smem.lat", "29 cy", 46, 88, 35, 58, 14, 31), ("regs", "64 K", 34, 4, 50, 58, 14, 31), ("warps", "64 /SM", 68, 62, 65, 58, 14, 31)]
+    tk = "".join(f'<i class="tk" style="--x:{x};--y:{y};--gx:{gx};--gy:{gy};--gw:{gw};--gh:{gh};--d:{k * .17:.2f}s"><u>{n}</u><b>{v}</b></i>' for k, (n, v, x, y, gx, gy, gw, gh) in enumerate(toks))
+    flow = ('<svg class="cs-sv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
+            '<rect class="die" x="18" y="7" width="64" height="86" rx="2"/>'
+            + "".join(f'<path class="fl" d="{d}"/>' for d in ("M17 29 C19 29 19 50 21 50", "M17 71 C19 71 19 50 21 50", "M35 45 V42", "M65 45 V42", "M35 55 V58", "M65 55 V58", "M83 29 C81 29 81 50 79 50"))
+            + '</svg>')
+    conv = '<svg class="cs-cv" viewBox="0 0 120 44" aria-hidden="true"><path d="M4 6 C20 8 26 30 44 34 S80 38 116 39"/><text x="4" y="42">residual</text></svg>'
+    ptx = "".join(f'<p style="--d:{k * .32:.2f}s">{l}</p>' for k, l in enumerate((
+        '<i>.visible .entry</i> decode_mlp(<i>.param .u64</i> w, x)', '{',
+        '  <i>cp.async.cg.shared.global</i> [%r9], [%rd6], 16;', '  <i>ld.global.nc.v4.u32</i> {%r1,%r2,%r3,%r4}, [%rd4];',
+        '  <i>mma.sync.aligned.m16n8k16</i>.f32.bf16 {%f0..}, ...;', '  <i>fma.rn.f32</i> %f3, %f1, %f2, %f3;', '  <i>bar.sync</i> 0;',
+        '  <i>st.global.v4.f32</i> [%rd8], {%f3,%f4,%f5,%f6};', '  <i>ret</i>;', '}')))
     how = ('<section class="cs" id="how"><div class="wrap"><span class="k">How it works</span>'
            '<h2>Your machine probes. Our server answers. Your agent applies.</h2>'
-           '<p class="cs-lede">Carnot runs on our server. On your side are two things: the VitalOps client, which probes your GPUs, and the coding agent you already use. Numbers go up, code comes back, and the change lands in your repository as a pull request.</p>'
-           '<div class="cs-d">'
-           '<div class="cs-side you"><div class="cs-h"><span>Your machines</span><em>stays here: weights, prompts, code</em></div>'
-           + nd("cpu", "Your GPUs", "H100, L40S, RTX and more")
-           + nd("terminal", "VitalOps client", "probes each GPU · <code>pip install vitalops</code>", "hot")
-           + nd("bot", "Your coding agent", "Claude Code or another, in your repository", "hot")
-           + nd("git-branch", "Your repository", "a branch and a pull request")
-           + '</div><div class="cs-mid">'
-           + wire("1", "probe results: how each GPU behaves", "up")
-           + wire("2", "a description of your model's computation", "up")
-           + wire("3", "machine code for this workload on this GPU", "down")
-           + '</div><div class="cs-side us"><div class="cs-h"><span>VitalOps server</span><em>stays here: Carnot</em></div>'
-           '<div class="cs-eng"><b>Carnot</b><span>the engine</span><div class="cs-flow"><i>probe results</i><i>model of the chip</i><i>solve</i><i class="hot">code</i></div>'
-           '<p>Works out the code in one pass, with the fastest your model can run on that GPU.</p></div></div></div>'
-           '<ol class="cs-steps">'
-           '<li><b>Probe</b><span>The client runs short probes on each GPU and sends the numbers.</span></li>'
-           '<li><b>Describe</b><span>Your agent reads your repository and sends a description of what your model computes.</span></li>'
-           '<li><b>Build</b><span>Carnot builds a model of your chip and sends back machine code for the workload.</span></li>'
-           '<li><b>Apply</b><span>Your agent fits the code in on a branch, checks the answers on your GPU, runs your checks and opens a pull request.</span></li>'
-           '</ol></div></section>')
+           '<p class="cs-lede">Carnot runs on our server. The VitalOps client and your own coding agent run with you. Numbers go up, code comes back, and the change lands as a pull request.</p>'
+           '<div class="cs-d"><div class="cs-side you"><div class="cs-h"><span>Your machines</span><em>weights, prompts and code stay here</em></div><div class="cs-g">'
+           + card("cpu", "Your GPUs", "H100, L40S, RTX and more", gpus, "gp")
+           + card("terminal", "VitalOps client", "probes each GPU", term)
+           + card("bot", "Your coding agent", "the one you already use", agents)
+           + card("git-branch", "Your repository", "a branch and a pull request", repo)
+           + '</div></div><div class="cs-mid">'
+           + wire("1", "probe results", "up") + wire("2", "what your model computes", "up") + wire("3", "machine code", "down")
+           + '<p class="cs-4"><span class="cs-no">4</span>your agent applies it, checks the answers on your GPU and opens a pull request</p>'
+           + '</div><div class="cs-side us"><div class="cs-h"><span>VitalOps server</span><em>Carnot stays here</em></div>'
+           '<div class="cs-stg st-0"><div class="cs-tabs"><span>probe results</span><span>model of the chip</span><span>solve</span><span>code</span></div>'
+           f'<div class="cs-cvs">{flow}{tk}{conv}<div class="cs-ptx">{ptx}</div></div>'
+           '<p class="cs-cap"><b>Carnot</b> works out the code in one pass, and the fastest your model can run on that GPU.</p></div></div></div>'
+           '</div></section>')
     body = hero + logo_strip() + tour + how + stack
     body = re.sub(r'((?:href|src)=")(?!https?:|mailto:|#|\{R\}|/|\.\./)', r'\1{R}', body)
     body = re.sub(r"url\((['\"]?)assets/", r"url(\1{R}assets/", body)

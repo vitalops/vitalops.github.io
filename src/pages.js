@@ -77,3 +77,15 @@
   function stop(){if(!tok)return;tok.x=true;tok=null;cur.classList.remove('on');reset();show('over');}
   new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting&&en.intersectionRatio>=.3)start();else stop();});},{threshold:[0,.3,.6]}).observe(m);
 })();
+
+/* How it works: the server panel steps through probe results, the model of the chip, the solver and the code. */
+(function(){
+  var s=document.querySelector('.cs-stg');if(!s||!('IntersectionObserver' in window))return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){s.className='cs-stg st-1';return;}
+  var k=0,timer=null,dur=[3200,3000,3800,4400];
+  function set(n){s.className='cs-stg st-'+n;}
+  function next(){k=(k+1)%4;set(k);timer=setTimeout(next,dur[k]);}
+  function go(){if(timer)return;k=0;set(0);timer=setTimeout(next,dur[0]);}
+  function stop(){clearTimeout(timer);timer=null;set(0);}
+  new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?go():stop();});},{threshold:.25}).observe(s);
+})();
