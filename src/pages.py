@@ -946,17 +946,41 @@ def studio_screens():
         g_ = "".join(f'<i class="{"sel" if k == sel else ""}"><s>GPU {k}</s>{mark(100, 66 if name.endswith("01") else 64, 64)}</i>' for k in range(4))
         return f'<div class="cd mc"><b>{name}</b><span>4× H100 SXM · NVLink · 2 copies of the model</span><div class="gl">{g_}</div></div>'
     stg = "".join(f'<div class="sg2{" sel" if n == "Attention" else ""}"><b>{n}</b>{mark(h, w, w - 2, k + 1)}</div>' for k, (n, h, w) in enumerate((("Embed", 30, 50), ("Attention", 96, 70), ("MLP", 100, 68), ("Norm", 26, 40), ("Logits", 52, 62), ("Sample", 34, 80))))
+    # the whole project as one flow, laid out by the Studio in fixed columns: a band's width is its share of the
+    # traffic, the selected workload's route is lit, and every machine carries the mark for each of its GPUs
+    def fnode(x, y, w, h, title, *lines, cls="", extra=""):
+        return (f'<div class="fn {cls}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"><b>{title}</b>'
+                + "".join(f"<span>{s}</span>" for s in lines) + extra + '</div>')
+    def band(x1, y1, x2, y2, w, cls):
+        m = (x1 + x2) / 2
+        return f'<path class="{cls}" stroke-width="{w}" d="M{x1} {y1} C{m} {y1} {m} {y2} {x2} {y2}"/>'
+    def gmarks(n, won, pred, sel=-1):
+        return '<div class="gr">' + "".join(f'<i class="{"sel" if k == sel else ""}">{mark(100, won, pred)}</i>' for k in range(n)) + '</div>'
+    cols = "".join(f'<span class="fh" style="left:{x}px">{t_}</span>' for x, t_ in ((0, "Inputs"), (164, "Router"), (272, "Queue and batch"), (394, "Machines and GPUs"), (602, "Outputs")))
+    bands = (band(132, 59, 164, 59, 14, "a") + band(132, 143, 164, 143, 6, "b") + band(132, 227, 164, 227, 10, "c")
+             + band(240, 59, 272, 76, 14, "a") + band(240, 143, 272, 124, 6, "b") + band(240, 227, 272, 227, 10, "c")
+             + band(362, 80, 394, 59, 10, "a") + band(362, 120, 394, 143, 10, "a") + band(362, 227, 394, 227, 10, "c")
+             + band(570, 59, 602, 80, 10, "a") + band(570, 143, 602, 120, 10, "a") + band(570, 227, 602, 227, 10, "c"))
+    flow = (f'<div class="flow">{cols}<svg viewBox="0 0 698 270" aria-hidden="true">{bands}</svg>'
+            + fnode(0, 22, 132, 74, "Chat", "64 users at once", "1,200 in · 300 out", cls="sel")
+            + fnode(0, 106, 132, 74, "RAG answers", "16 users at once", "6,000 in · 400 out")
+            + fnode(0, 190, 132, 74, "Nightly batch", "40,000 documents", "2,000 in · 150 out")
+            + fnode(164, 22, 76, 242, "Router", "by kind", "of input")
+            + fnode(272, 22, 90, 158, "Batch", "64 requests", "a step", "waits for a", "full batch", cls="warnc", extra=tag("least slack", "warn"))
+            + fnode(272, 190, 90, 74, "Queue", "overnight", "22:00 start")
+            + fnode(394, 22, 176, 74, "h100-prod-01", "4× H100 SXM · 2 copies", cls="sel", extra=gmarks(4, 66, 64, 0))
+            + fnode(394, 106, 176, 74, "h100-prod-02", "4× H100 SXM · 2 copies", extra=gmarks(4, 64, 64))
+            + fnode(394, 190, 176, 74, "l40s-batch-01", "2× L40S · 1 copy each", cls="warnc", extra=gmarks(2, 18, 20))
+            + fnode(602, 22, 96, 158, "Replies", "streamed", "first token", "within 2 s", cls="okc", extra=tag("within limit", "ok"))
+            + fnode(602, 190, 96, 74, "Summaries", "files", "done by 06:00", cls="warnc")
+            + '</div>')
     path = (f'<div class="ist-info"><span class="chip">{ic_("sliders-horizontal")}daytime-chat {ic_("chevron-down")}</span><span>64 users at once</span><span>first token within 2 s</span><span class="grow"></span>{legend}</div>'
-            '<div class="ist-path"><div class="lanes">'
-            + lane("Input", 70, card("Chat", "64 users at once", "1,200 tokens in · 300 out", "busiest 09:00 to 18:00"))
-            + lane("Routing", 22, card("Router", "by kind of input", "to the H100 machines") + card("Batch", "64 requests a step", "waits for a full batch", cls="warnc"), True)
-            + lane("Machines and GPUs", 55, gcard("h100-prod-01", 0) + gcard("h100-prod-02"))
-            + lane("Output", 64, card("Replies", "streamed", "first token within 2 s") + card("In production", "within its limit this week", cls="okc"))
-            + '</div><div class="req"><h6>One request, start to finish</h6><div class="rb"><i class="w" style="flex:30">waits for a batch</i><i style="flex:22">reads the prompt</i><i class="d" style="flex:40">writes the reply, one decode step a token</i><i style="flex:8">sent</i></div><p>The wait is the part with the least slack. A build acts on the reply: each decode step below.</p></div>'
+            '<div class="ist-path">' + flow
+            + '<div class="req"><h6>One request, start to finish</h6><div class="rb"><i class="w" style="flex:30">waits for a batch</i><i style="flex:22">reads the prompt</i><i class="d" style="flex:40">writes the reply, one decode step a token</i><i style="flex:8">sent</i></div><p>The wait is the part with the least slack. A build acts on the reply: each decode step below.</p></div>'
             + f'<div class="ladder"><span>Fleet</span>{ic_("chevron-right")}<span>h100-prod-01</span>{ic_("chevron-right")}<span>GPU 0</span>{ic_("chevron-right")}<b>One decode step</b>{ic_("chevron-right")}<span>Attention</span><span class="grow"></span><em>build b-0142</em></div>'
             f'<div class="stgs">{stg}</div></div>')
     props_p = ('<aside class="ist-pr"><div class="hd">PROPERTIES<span>Batch</span></div>'
-               + '<h5>' + ic_("chevron-down") + 'LEAST SLACK</h5>' + kvp(("Where", "Routing"), ("Why", "requests wait for a full batch"), ("Costs", "time to first token"))
+               + '<h5>' + ic_("chevron-down") + 'LEAST SLACK</h5>' + kvp(("Where", "Queue and batch"), ("Why", "requests wait for a full batch"), ("Costs", "time to first token"))
                + '<h5>' + ic_("chevron-down") + 'PROPOSED</h5><p class="pp">' + ic_("sparkles") + 'Send a batch when it is full or after a short wait, whichever comes first. Predicted to bring the first token well inside the limit.</p>'
                + '<h5>' + ic_("chevron-down") + 'STAGE · ATTENTION</h5><div class="mk-big">' + mark(100, 70, 68) + '<div><span>today</span><span>fastest possible</span></div></div>'
                + kvp(("Runs", "28 times a step"), ("Limited by", "memory"), ("Build", "b-0142"), ("Answers", tag("Same tokens", "ok")), ("Predicted", tag("Matches measured", "ok")))
@@ -969,12 +993,12 @@ def studio_screens():
     before = mini("Today", [("nightly-batch", "", "no", mark(92, 18, 20), "", "late", "bad"), ("rag-answers", mark(70, 0, 64), "", "", "no", "met", "ok"), ("daytime-chat", mark(46, 66, 64), "", "", "no", "met", "ok")])
     after = mini("With this scenario", [("nightly-batch", mark(62, 0, 58), "chg", "", "no", "met", "ok"), ("rag-answers", mark(70, 0, 64), "", "", "no", "met", "ok"), ("daytime-chat", mark(46, 66, 64), "", "", "no", "met at twice the users", "ok")], "aft")
     ask = (f'<div class="ist-bot qa"><div class="bt"><span class="on">{ic_("sparkles")}Ask</span><span class="grow"></span><span class="mu">uses your model key</span></div>'
-           f'<div class="say"><p class="me">what if chat doubles while the batch runs overnight on the H100s?</p><p class="it" data-step="2">{ic_("check")}Added edit 2. Every limit is still met. The path with the least slack is routing for daytime-chat.</p></div></div>')
+           f'<div class="say"><p class="me">what if chat doubles while the batch runs overnight on the H100s?</p><p class="it" data-step="2">{ic_("check")}Added edit 2. Every limit is still met. The path with the least slack is batching for daytime-chat.</p></div></div>')
     holds = ('<div class="holds"><h6>What holds, and what it rests on</h6>'
              + chg("check", "ok", "nightly-batch done by 06:00", "predicted on H100 SXM · the build is not made yet", tag("Predicted", "pr"))
              + chg("check", "ok", "daytime-chat first token within 2 s at 128 users", "build b-0142 · predictions on this machine have matched", tag("Trusted here", "ok"))
              + chg("check", "ok", "rag-answers first token within 3 s", "unchanged by this scenario", tag("Unchanged"))
-             + chg("triangle-alert", "warn", "Least slack: routing for daytime-chat", "requests wait for a full batch", tag("Open the path")) + '</div>')
+             + chg("triangle-alert", "warn", "Least slack: batching for daytime-chat", "requests wait for a full batch", tag("Open the path")) + '</div>')
     scen = (f'<div class="ist-info"><span class="chip">{ic_("copy")}batch-overnight {ic_("chevron-down")}</span><span>2 edits</span><span>{tag("Proposed by the Studio", "pr")}</span><span class="grow"></span><span class="run">{ic_("upload")}Share</span><span class="run b">{ic_("check")}Apply</span></div>'
             f'<div class="ist-scn"><div class="eds"><h6>Edits to the plan</h6>'
             f'<div class="sed"><i>1</i><span><b>Move nightly-batch</b> from l40s-batch-01 to the H100 machines, 22:00 to 06:00</span></div>'
