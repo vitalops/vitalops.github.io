@@ -586,7 +586,7 @@ def dk_photo(name, alt=""):
 
 INFER_SHEETS = [
 ("dark cover", "Inference", """
-  <h1>Your model, tuned for your application and run for you.</h1>
+  <h1>Your model, tuned to your application.</h1>
   <p class="dk-lede">Bring an open-weight model or your own fine-tune. Tell us what matters and how good the answers must stay. We tune the model to that and serve it from GPUs reserved for you.</p>
   <p class="dk-cta"><a class="btn btn-p" href="__BOOK__" target="_blank" rel="noopener">Book 30 minutes</a><a class="dk-u" href="mailto:__MAIL__">__MAIL__</a></p>
   <div class="dk-stats">
