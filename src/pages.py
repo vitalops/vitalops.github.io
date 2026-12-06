@@ -566,7 +566,7 @@ FIG_TRADE = """<figure class="dk-fig"><svg class="dk-f" viewBox="0 0 420 190" ro
   <circle class="pt" cx="270" cy="78" r="5"/>
   <text class="hd" x="150" y="128" text-anchor="middle">what you can spend</text>
   <text class="hd" x="262" y="98" text-anchor="end">where we stop</text>
-</svg><figcaption>An illustration. Where the curve bends is different for every model and every application.</figcaption></figure>"""
+</svg><figcaption>Where the curve bends is different for every model and every application.</figcaption></figure>"""
 FIG_REPORT = """<figure class="dk-fig"><svg class="dk-f" viewBox="0 0 420 168" role="img" aria-label="The layout of a report: the goal before and after, and quality before and after against the floor.">
   <text class="hd" x="14" y="22">Your goal</text>
   <text x="14" y="46">baseline</text><rect class="b0" x="92" y="36" width="300" height="13" rx="2"/>
@@ -576,7 +576,7 @@ FIG_REPORT = """<figure class="dk-fig"><svg class="dk-f" viewBox="0 0 420 168" r
   <path class="trk" d="M92 136H392"/><path class="fl" d="M210 122V150"/><text class="bl" x="210" y="164" text-anchor="middle">floor</text>
   <circle class="p0" cx="318" cy="136" r="5"/><text x="318" y="124" text-anchor="middle">baseline</text>
   <circle class="pt" cx="262" cy="136" r="5"/><text x="262" y="124" text-anchor="middle">tuned</text>
-</svg><figcaption>An illustration of what the report shows for each change.</figcaption></figure>"""
+</svg><figcaption>What the report shows for each change.</figcaption></figure>"""
 FIG_COST = """<svg class="dk-f dk-ic" viewBox="0 0 120 44" aria-hidden="true"><rect class="b0" x="6" y="6" width="22" height="34" rx="2"/><rect class="b0" x="34" y="14" width="22" height="26" rx="2"/><rect class="b1" x="62" y="22" width="22" height="18" rx="2"/><rect class="b1" x="90" y="28" width="22" height="12" rx="2"/></svg>"""
 FIG_SPEED = """<svg class="dk-f dk-ic" viewBox="0 0 120 44" aria-hidden="true"><path class="trk" d="M6 22H114"/><path class="fl2" d="M30 10V34"/><rect class="b1" x="36" y="17" width="9" height="10" rx="1"/><rect class="b1" x="48" y="17" width="9" height="10" rx="1"/><rect class="b1" x="60" y="17" width="9" height="10" rx="1"/><rect class="b1" x="72" y="17" width="9" height="10" rx="1"/><rect class="b1" x="84" y="17" width="9" height="10" rx="1"/><rect class="b1" x="96" y="17" width="9" height="10" rx="1"/><circle class="p0" cx="8" cy="22" r="3"/></svg>"""
 FIG_CAP = """<svg class="dk-f dk-ic" viewBox="0 0 120 44" aria-hidden="true"><rect class="bx" x="6" y="6" width="108" height="32" rx="4"/>""" + "".join(f'<circle class="{"pt" if (i + j) % 3 else "p0"}" cx="{18 + 12 * i}" cy="{16 + 12 * j}" r="3.2"/>' for i in range(8) for j in range(2)) + """</svg>"""
@@ -586,23 +586,23 @@ def dk_photo(name, alt=""):
 
 INFER_SHEETS = [
 ("dark cover", "Inference", """
-  <h1>Your model, tuned for your application, run for you.</h1>
+  <h1>Your model, tuned for your application and run for you.</h1>
   <p class="dk-lede">Bring an open-weight model or your own fine-tune. Tell us what matters and how good the answers must stay. We tune the model to that and serve it from GPUs reserved for you.</p>
   <p class="dk-cta"><a class="btn btn-p" href="__BOOK__" target="_blank" rel="noopener">Book 30 minutes</a><a class="dk-u" href="mailto:__MAIL__">__MAIL__</a></p>
   <div class="dk-stats">
-    <div class="dk-stat"><b>Your goal</b><span>Cost, speed or capacity. You pick; the other two get limits.</span></div>
+    <div class="dk-stat"><b>Your goal</b><span>You pick one of cost, speed or capacity.</span></div>
     <div class="dk-stat"><b>Your quality floor</b><span>Checked before and after every change, on your own traffic.</span></div>
     <div class="dk-stat"><b>Paid on results</b><span>If we don't beat your baseline, you don't pay.</span></div>
   </div>"""),
 
 ("", "Where the money goes", """
   <h2>An open-weight model is free to download and expensive to run well.</h2>
-  <p class="dk-lede">The weights cost nothing. What you pay for is GPU time, and how much of it each answer takes depends on choices most teams never get to make.</p>
+  <p class="dk-lede">You pay for GPU time, and how much of it each answer takes depends on choices most teams never get to make.</p>
   <div class="dk-grid dk-g4">
     <div class="dk-item"><span class="dk-label">A shared API</span><p>Everyone gets the same model at the same settings. It cannot be adjusted to what your application needs, and the price per token is the provider's.</p></div>
-    <div class="dk-item"><span class="dk-label">Your own server</span><p>An open engine with its default settings works on the first day. The defaults are chosen to be safe for any model and any traffic. Yours is one model and one kind of traffic.</p></div>
+    <div class="dk-item"><span class="dk-label">Your own server</span><p>An open engine with its default settings works on the first day. Those defaults are chosen to be safe for any model and any traffic, so they are not tuned to yours.</p></div>
     <div class="dk-item"><span class="dk-label">Tuning by hand</span><p>Number formats, batching, caching and draft models interact. Finding the combination that suits one workload takes weeks from people who are hard to hire.</p></div>
-    <div class="dk-item"><span class="dk-label">Quality, unchecked</span><p>Each of those changes can make answers worse. Without a check that runs every time, nobody finds out until a user does.</p></div>
+    <div class="dk-item"><span class="dk-label">No quality check</span><p>Each of those changes can make answers worse. Without a check that runs every time, nobody finds out until a user does.</p></div>
   </div>"""),
 
 ("alt", "What you get", """
@@ -626,16 +626,16 @@ INFER_SHEETS = [
     </div>
   </div>"""),
 
-("", "Your goal", """
+("", "One goal", """
   <h2>You say what to improve. The rest become limits.</h2>
   <p class="dk-lede">A voice agent, a nightly batch job and a product in the middle of a growth spurt want different things from the same model.</p>
   <div class="dk-grid dk-g3">
-    <div class="dk-card">__FIG_COST__<span class="dk-n">Cost</span><h3>The same answers for less</h3><p>Measured as cost per million tokens, against what you pay your provider or spend on your own setup today.</p><span class="dk-label">Suits</span><p>Batch pipelines, document processing, anything where the bill grows with volume.</p></div>
+    <div class="dk-card">__FIG_COST__<span class="dk-n">Cost</span><h3>The same answers for less</h3><p>Measured as cost per million tokens, against what you pay your provider or spend on your own setup today.</p><span class="dk-label">Suits</span><p>Batch pipelines and document processing, where the bill grows with volume.</p></div>
     <div class="dk-card">__FIG_SPEED__<span class="dk-n">Speed</span><h3>Faster replies</h3><p>Measured as time to the first token and tokens per second, at the request sizes your users send.</p><span class="dk-label">Suits</span><p>Voice, chat, coding assistants, agents that wait on each step.</p></div>
     <div class="dk-card">__FIG_CAP__<span class="dk-n">Capacity</span><h3>More users on the same GPUs</h3><p>Measured as requests served per GPU while replies stay inside your latency limit.</p><span class="dk-label">Suits</span><p>Products whose traffic is growing faster than their budget.</p></div>
   </div>"""),
 
-("alt", "Your quality floor", """
+("alt", "The quality floor", """
   <div class="dk-split dk-top">
     <div class="dk-stack">
       <h2>We work with the check you have, and build what is missing.</h2>
@@ -645,7 +645,7 @@ INFER_SHEETS = [
   </div>
   <div class="dk-grid dk-g3">
     <div class="dk-card"><span class="dk-n">If you have an evaluation set</span><h3>We run it</h3><p>On your current setup first, to fix the floor. Then again after every change, so each one has a before and an after.</p></div>
-    <div class="dk-card"><span class="dk-n">If you have logged traffic</span><h3>We build the check from it</h3><p>Real requests are replayed through the tuned model and compared with what your current model answered. You decide how close is close enough.</p></div>
+    <div class="dk-card"><span class="dk-n">If you have logged traffic</span><h3>We build the check from it</h3><p>Real requests are replayed through the tuned model and compared with what your current model answered. You set how close the answers must be.</p></div>
     <div class="dk-card"><span class="dk-n">If you have neither</span><h3>We write one with you</h3><p>Your team picks examples and says which answers are acceptable. That becomes the check, and it stays yours afterwards.</p></div>
   </div>"""),
 
@@ -661,18 +661,18 @@ INFER_SHEETS = [
       <tr><td>Hardware choice</td><td>Which GPU, and how many, for your model size and request mix.</td><td>Nothing in the answers. It sets the bill.</td></tr>
     </tbody>
   </table>
-  <p class="dk-note">These are known techniques. What we add is the search over their combinations for one workload, with the quality check run on every candidate.</p>"""),
+  <p class="dk-note">We find the combination of these that suits your workload, and run your quality check on every one we try.</p>"""),
 
 ("alt", "Why per application", """
   <div class="dk-split">
     <div class="dk-stack">
-      <h2>Your application can trade accuracy for speed. A shared API cannot.</h2>
-      <p class="dk-lede">In the decode steps we have measured, most of the time goes to moving the model's weights through memory. Faster arithmetic does not change that. Storing the weights in fewer bits does, and fewer bits cost accuracy.</p>
+      <h2>Only your application can say how much accuracy to trade for speed.</h2>
+      <p class="dk-lede">In the decode steps we have measured, most of the time goes to moving the model's weights through memory. Storing the weights in fewer bits cuts that time, and fewer bits cost accuracy.</p>
       <p class="dk-lede">How much accuracy can be spent, and where, depends on what your application does with the answer. A provider serving one model to everyone has to assume the strictest customer.</p>
     </div>
     <div class="dk-stack">__FIG_TRADE__<div class="dk-rows">
       <div class="dk-row"><span class="dk-label">A classifier or router</span><p>Only the chosen label matters. Small shifts in the model's confidence change nothing the user sees.</p></div>
-      <div class="dk-row"><span class="dk-label">A support assistant</span><p>Wording can vary. Facts taken from your documents cannot.</p></div>
+      <div class="dk-row"><span class="dk-label">A support assistant</span><p>Wording can vary, but facts taken from your documents must stay exact.</p></div>
       <div class="dk-row"><span class="dk-label">A code reviewer</span><p>One wrong token breaks the output. There is little to spend, so the gain comes from scheduling and caching.</p></div>
     </div></div>
   </div>"""),
@@ -701,15 +701,15 @@ INFER_SHEETS = [
     <div class="dk-card dk-pc">__PH_PREM__<span class="dk-pill">Planned</span><h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
   </div>
   <div class="dk-grid dk-g2">
-    <div class="dk-item"><span class="dk-label">The engine today</span><p>Open engines, vLLM and SGLang, configured for your model and your traffic. They are mature, and the tuning above applies to them as they are.</p></div>
-    <div class="dk-item"><span class="dk-label">In development</span><p>Our own engine, built on <a class="dk-u" href="{R}">Carnot</a>: a compiler that measures a machine and derives the code that fits it. It is research, and we will say so until it serves a customer.</p></div>
+    <div class="dk-item"><span class="dk-label">The engine today</span><p>Open engines, vLLM and SGLang, configured for your model and your traffic. The tuning above applies to them as they are.</p></div>
+    <div class="dk-item"><span class="dk-label">In development</span><p>Our own engine, built on <a class="dk-u" href="{R}">Carnot</a>: a compiler that measures a machine and derives the code that fits it. It is research and serves no customer yet.</p></div>
   </div>"""),
 
 ("dark", "Next steps", """
   <div class="dk-split">
     <div class="dk-stack">
       <h2>Start with 30 minutes.</h2>
-      <p class="dk-lede">Tell us the model, the traffic and what you need from it. We will say plainly whether we think there is a gain worth having.</p>
+      <p class="dk-lede">Tell us the model, the traffic and what you need from it. We will tell you whether we think there is a gain worth having.</p>
       <p class="dk-cta"><a class="btn btn-p" href="__BOOK__" target="_blank" rel="noopener">Book 30 minutes</a></p>
       <dl class="dk-contact"><div><dt>Email</dt><dd><a href="mailto:__MAIL__">__MAIL__</a></dd></div><div><dt>Web</dt><dd>vitalops.ai</dd></div></dl>
     </div>
