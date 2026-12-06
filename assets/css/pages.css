@@ -540,6 +540,19 @@ body.nav-open{overflow:hidden}
 .dk-models .lg{width:16px;height:16px;flex:none;color:#cbd5e1!important}
 .dk-sheet.dk-flow{min-height:0;padding-block:clamp(48px,8vh,84px)}
 .dk-flow .dk-inner{flex:none}
+/* photographs are blended into the page: one tone, dimmed, faded out; never a plain tile */
+.dk-bgph{position:absolute;inset:0 0 0 38%;background-size:cover;background-position:center 30%;filter:grayscale(1) contrast(1.1);opacity:.2;mix-blend-mode:multiply;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 55%),linear-gradient(180deg,#000 45%,transparent 92%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 55%),linear-gradient(180deg,#000 45%,transparent 92%);mask-composite:intersect}
+.dk-inner>:not(.dk-bgph){position:relative}
+.dk-card.dk-pc{position:relative;overflow:hidden;padding-top:118px;background:linear-gradient(180deg,#c9d3ff 0,#eef1ff 70px,var(--sheet) 132px)}
+.dk-pc .dk-ph{position:absolute;inset:0 0 auto 0;width:100%;height:132px;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:none;mix-blend-mode:luminosity;opacity:.6;
+  -webkit-mask-image:linear-gradient(180deg,#000 30%,transparent);mask-image:linear-gradient(180deg,#000 30%,transparent)}
+.dk-card.dk-pc>:not(.dk-ph){position:relative}
+.lc-panel{position:relative;overflow:hidden}
+.lc-a{position:static}
+.lc-ph{position:absolute;inset:0 0 0 42%;aspect-ratio:auto;margin:0;border-radius:0;filter:grayscale(1) contrast(1.1);opacity:.2;mix-blend-mode:multiply;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
+.lc-panel>*>:not(.lc-ph){position:relative}
 /* the bare header sits on the first, dark sheet */
 .vz-top:has(+ main .dk-cover){background:#0b1020;padding:22px 0}
 .vz-top:has(+ main .dk-cover) .logo{color:#fff}

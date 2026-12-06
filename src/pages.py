@@ -627,13 +627,9 @@ INFER_SHEETS = [
   </div>"""),
 
 ("alt", "The quality floor", """
-  <div class="dk-split dk-top">
-    <div class="dk-stack">
-      <h2>We work with the check you have, and build what is missing.</h2>
-      <p class="dk-lede">You decide what good enough means. Before anything changes we agree on how it is checked and where the floor is. A change that falls below the floor is thrown away.</p>
-    </div>
-    <img class="dk-ph dk-wide" src="{R}assets/stock/pair-review.jpg" alt="Two engineers reviewing work on a screen" loading="lazy">
-  </div>
+  <div class="dk-bgph" style="background-image:url('{R}assets/stock/pair-review.jpg')"></div>
+  <h2>We work with the check you have, and build what is missing.</h2>
+  <p class="dk-lede">You decide what good enough means. Before anything changes we agree on how it is checked and where the floor is. A change that falls below the floor is thrown away.</p>
   <div class="dk-grid dk-g3">
     <div class="dk-card"><span class="dk-n">If you have an evaluation set</span><h3>We run it</h3><p>On your current setup first, to fix the floor. Then again after every change, so each one has a before and an after.</p></div>
     <div class="dk-card"><span class="dk-n">If you have logged traffic</span><h3>We build the check from it</h3><p>Real requests are replayed through the tuned model and compared with what your current model answered. You set how close the answers must be.</p></div>
