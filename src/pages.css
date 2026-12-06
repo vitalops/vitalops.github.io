@@ -953,3 +953,8 @@ body.nav-open{overflow:hidden}
 .stk-row:has(.stk-tg){flex-direction:column;align-items:flex-start;gap:4px}
 .stk-row:has(.stk-tg) > :nth-child(2){transform:rotate(90deg);margin-left:14px}
 .stk-tg{max-width:none}
+/* lean back on the base only: the bottom edge stays level, no tilt in the page's plane */
+@media (min-width:981px){
+.stk-l,.stk-l.s1,.stk-l.s2,.stk-l.s3,.stk-l.s4{transform:rotateX(10deg);transform-origin:50% 100%}
+.stk-l:hover,.stk-l:focus-within{transform:translateY(-14px) translateZ(30px)}
+}
