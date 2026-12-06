@@ -1097,13 +1097,13 @@ def inference_page():
     m_cimo = f'<div class="stk-row">{pill("one compiler")}{arr}<span class="stk-fork">{pill("CPUs", "hot")}{pill("GPUs", "hot")}</span></div><small>nothing in between that we cannot see into</small>'
     stack = ('<section class="stk" id="stack"><div class="wrap"><span class="stk-k">The stack</span>'
              '<h2>We own every layer between your model and the chip.</h2>'
-             '<p class="stk-lede">A layer we do not own is a layer we cannot make faster. So each one is ours, and the two at the bottom are open source.</p>'
+             '<p class="stk-lede">A layer we do not own is a layer we cannot make faster. So each one is ours, and the two that everything rests on are open source.</p>'
              '<div class="stk-top"><span>your model · your traffic</span></div><div class="stk-stack">'
              + slab("s1", "What you use", "Inference Studio", "See it, try it, decide.", "Every workload on every machine you run, what a change would do before you make it, and the evidence once it is made.", m_studio)
              + slab("s2", "What makes it fast", "Carnot", "The compiler that knows your chip.", "Carnot probes your GPU and builds a model of how it behaves. From that model it works out the machine code for your workload in one pass, and the fastest that workload can run there.", m_carnot)
              + slab("s3", "Open source", "scramjit", "Ordinary Python, compiled and proved.", "Compiles the Python you already have to native speed, plain loops included, with no rewrite into array code. It also checks that code against formal proofs, so it is shown correct as well as fast.", m_scram, "scramjit.dev")
              + slab("s4", "Open source", "cimo", "One compiler for CPUs and GPUs.", "Other compilers are black boxes, and Carnot cannot optimize through what it cannot see. cimo is ours from source to machine code, on CPUs and GPUs alike, so nothing between your model and the hardware is out of reach.", m_cimo, "cimo.dev")
-             + '</div><div class="stk-chip"><span>your CPUs and GPUs</span></div><div class="stk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></section>')
+             + '</div><div class="stk-chip"><span>your CPUs and GPUs</span></div></div></section>')
     # how the work is split: the client and the customer's agent on their machine, Carnot on our server.
     # The server panel plays four stages (pages.js): named numbers float, morph into the blocks of a chip, a solver
     # runs over it, and code comes out. Values are sample figures for a GPU of the H100's class.
@@ -1131,11 +1131,16 @@ def inference_page():
             + "".join(f'<path class="fl" d="{d}"/>' for d in ("M17 29 C19 29 19 50 21 50", "M17 71 C19 71 19 50 21 50", "M35 45 V42", "M65 45 V42", "M35 55 V58", "M65 55 V58", "M83 29 C81 29 81 50 79 50"))
             + '</svg>')
     conv = '<svg class="cs-cv" viewBox="0 0 120 44" aria-hidden="true"><path d="M4 6 C20 8 26 30 44 34 S80 38 116 39"/><text x="4" y="42">residual</text></svg>'
-    ptx = "".join(f'<p style="--d:{k * .32:.2f}s">{l}</p>' for k, l in enumerate((
-        '<i>.visible .entry</i> decode_mlp(<i>.param .u64</i> w, x)', '{',
-        '  <i>cp.async.cg.shared.global</i> [%r9], [%rd6], 16;', '  <i>ld.global.nc.v4.u32</i> {%r1,%r2,%r3,%r4}, [%rd4];',
-        '  <i>mma.sync.aligned.m16n8k16</i>.f32.bf16 {%f0..}, ...;', '  <i>fma.rn.f32</i> %f3, %f1, %f2, %f3;', '  <i>bar.sync</i> 0;',
-        '  <i>st.global.v4.f32</i> [%rd8], {%f3,%f4,%f5,%f6};', '  <i>ret</i>;', '}')))
+    ptx = "".join(f'<p style="--d:{k * .3:.2f}s">{l}</p>' for k, l in enumerate((
+        '<em>// decode_mlp · sm_90a · 128 threads</em>',
+        '<u>/*0040*/</u> <i>LDGSTS.E.BYPASS.128</i> [R9], desc[UR6][R6.64] ;',
+        '<u>/*0050*/</u> <i>LDG.E.128.CONSTANT</i> R4, desc[UR6][R2.64] ;',
+        '<u>/*0060*/</u> <i>DEPBAR.LE</i> SB0, 0x1 ;',
+        '<u>/*0070*/</u> <i>HMMA.16816.F32.BF16</i> R12, R16, R20, R12 ;',
+        '<u>/*0080*/</u> <i>FFMA</i> R3, R1, R2, R3 ;',
+        '<u>/*0090*/</u> <i>BAR.SYNC.DEFER_BLOCKING</i> 0x0 ;',
+        '<u>/*00a0*/</u> <i>STG.E.128</i> desc[UR6][R8.64], R12 ;',
+        '<u>/*00b0*/</u> <i>EXIT</i> ;')))
     how = ('<section class="cs" id="how"><div class="wrap"><span class="k">How it works</span>'
            '<h2>Your machine probes. Our server answers. Your agent applies.</h2>'
            '<p class="cs-lede">Carnot runs on our server. The VitalOps client and your own coding agent run with you. Numbers go up, code comes back, and the change lands as a pull request.</p>'

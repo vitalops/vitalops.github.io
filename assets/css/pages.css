@@ -880,3 +880,37 @@ body.nav-open{overflow:hidden}
 
 @media (prefers-reduced-motion:reduce){.cs-line s,.tk{animation:none!important}}
 .cs-cvs .tk{width:128px}
+/* the stack, compact: every layer visible at once, no scrolling effect */
+.stk{padding:clamp(48px,7vh,80px) 0}
+.stk h2{margin:10px 0 8px;font-size:clamp(26px,2.8vw,38px)}
+.stk-lede{margin:0 0 22px;font-size:16px}
+.stk-top span{padding-bottom:18px}
+.stk-l{padding:16px 26px;gap:28px;margin-top:-8px;border-radius:14px}
+.stk-l.s2,.stk-l.s3,.stk-l.s4{padding-top:22px}
+.stk-t h3{margin:4px 0 0;font-size:21px}
+.stk-t b{font-size:14.5px;margin-bottom:4px}
+.stk-t p{font-size:13.5px;line-height:1.5}
+.stk-u{margin-top:6px;font-size:13px}
+.stk-m{padding:10px 14px;gap:7px}
+.stk-p{font-size:11px;padding:4px 9px}
+.stk-code{font-size:11px;line-height:1.5}
+.stk-bars{gap:6px}
+.stk-chip span{padding:20px 0 12px}
+/* the stack laid out horizontally: four layers side by side, each built on the next, on one base */
+.stk-top{display:none}
+.stk-stack{flex-direction:row;align-items:stretch;gap:18px}
+.stk-l,.stk-l.s1,.stk-l.s2,.stk-l.s3,.stk-l.s4{width:auto;flex:1 1 0;min-width:0;margin:0;grid-template-columns:1fr;align-content:start;gap:14px;padding:18px 18px 16px}
+.stk-l:hover{transform:translateY(-3px)}
+.stk-l:not(:last-child)::after{content:"on";position:absolute;right:-17px;top:50%;transform:translateY(-50%);z-index:5;display:grid;place-items:center;width:16px;height:16px;font:500 8.5px var(--mono);color:#7483a6}
+.stk-t{display:flex;flex-direction:column}
+.stk-t p{max-width:none;font-size:13px}
+.stk-m{align-self:end}
+.stk-chip{margin-top:12px}.stk-chip span{border-radius:12px;border-top:1px solid #1d2540;padding:12px 0}
+@media (max-width:980px){.stk-stack{flex-direction:column}.stk-l:not(:last-child)::after{display:none}}
+.cs-ptx em{font-style:normal;color:#7483a6}.cs-ptx u{text-decoration:none;color:#5d6b8f}
+.cs-ptx{font-size:9.6px}
+/* horizontal stack: pictures sit at the foot of each layer, a clear "runs on" between layers */
+.stk-t{flex:1}.stk-l{display:flex;flex-direction:column}.stk-m{margin-top:auto;align-self:stretch}
+.stk-u{align-self:flex-start}
+.stk-l:not(:last-child)::after{content:"→";right:-18px;width:18px;height:18px;font:500 13px var(--font);color:#5d6b8f}
+.stk-bars small{padding-left:56px;gap:6px}.stk-bars small span{font-size:10px}
