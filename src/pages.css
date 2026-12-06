@@ -929,3 +929,23 @@ body.nav-open{overflow:hidden}
 .st-3 .cs-ptx{transition-delay:1.3s}
 .st-3 .cs-ptx p{animation-delay:calc(1.6s + var(--d))}
 .cs-ptx::before{content:"";position:absolute;right:100%;top:50%;width:calc(4% + 8px);border-top:1px dashed #fb923c}
+/* the horizontal stack as a fanned deck: each layer overlaps the one to its right and leans back a little;
+   on hover a layer stands flat, lifts and comes to the front */
+@media (min-width:981px){
+.stk-stack{gap:0;perspective:1600px;padding:10px 0}
+.stk-l,.stk-l.s1,.stk-l.s2,.stk-l.s3,.stk-l.s4{margin-left:-26px;transform:rotateY(14deg) rotateZ(-1.2deg);transform-origin:50% 50%;
+  box-shadow:-14px 10px 30px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease}
+.stk-l.s1{margin-left:0;z-index:4}.stk-l.s2{z-index:3}.stk-l.s3{z-index:2}.stk-l.s4{z-index:1}
+.stk-l:hover,.stk-l:focus-within{transform:translateY(-14px) translateZ(40px);z-index:10;box-shadow:0 26px 50px rgba(0,0,0,.55)}
+.stk-l:not(:last-child)::after{display:none}
+}
+@media (prefers-reduced-motion:reduce){.stk-l{transition:none}}
+@media (min-width:981px){.stk-l.s2,.stk-l.s3,.stk-l.s4{padding-left:48px}}
+/* read left to right from the foundation: cimo first, Inference Studio last */
+@media (min-width:981px){
+.stk-stack{flex-direction:row-reverse}
+.stk-l.s1,.stk-l.s2,.stk-l.s3{margin-left:-26px;padding-left:48px}.stk-l.s4{margin-left:0;padding-left:18px}
+.stk-l.s4{z-index:4}.stk-l.s3{z-index:3}.stk-l.s2{z-index:2}.stk-l.s1{z-index:1}
+.stk-l:hover,.stk-l:focus-within{z-index:10}
+}
+.stk-bars small{padding-left:50px}.stk-bars small span{font-size:9px}
