@@ -593,7 +593,8 @@ INFER_SHEETS = [
     <div class="dk-stat"><b>Your goal</b><span>You pick one of cost, speed or capacity.</span></div>
     <div class="dk-stat"><b>Your quality floor</b><span>Checked before and after every change, on your own traffic.</span></div>
     <div class="dk-stat"><b>Paid on results</b><span>If we don't beat your baseline, you don't pay.</span></div>
-  </div>"""),
+  </div>
+  <ul class="dk-models">__MODELS__</ul>"""),
 
 ("", "Where the money goes", """
   <h2>An open-weight model is free to download and expensive to run well.</h2>
@@ -624,8 +625,7 @@ INFER_SHEETS = [
       </ul>
       <div class="dk-chips"><figure><img src="{R}assets/photos/hw/h100.webp" alt="NVIDIA H100" loading="lazy"><figcaption>NVIDIA H100</figcaption></figure><figure><img src="{R}assets/photos/hw/l40s.webp" alt="NVIDIA L40S" loading="lazy"><figcaption>NVIDIA L40S</figcaption></figure></div>
     </div>
-  </div>
-  <div class="dk-models"><span class="dk-label">Models we run</span><ul>__MODELS__</ul></div>"""),
+  </div>"""),
 
 ("", "One goal", """
   <h2>You say what to improve. The rest become limits.</h2>
@@ -742,7 +742,7 @@ def inference_page():
     body = "\n".join(out).replace("__BOOK__", BOOK).replace("__MAIL__", MAIL)
     models = "".join(f'<li>{lg(slug) if slug else ""}{name}</li>' for name, slug in (
         ("Llama", "meta"), ("Qwen", "qwen"), ("DeepSeek", "deepseek"), ("Mistral", "mistralai"), ("Gemma", "google"), ("GLM", "zhipu"),
-        ("Kimi", "kimi"), ("Whisper", "openai"), ("Vision-language models", None), ("Embedding and reranker models", None), ("Your fine-tunes", None)))
+        ("Kimi", "kimi"), ("Whisper", "openai"), ("Vision models", None), ("Embeddings and rerankers", None), ("Your fine-tunes", None)))
     body = body.replace("__MODELS__", models)
     for k, v in (("__FIG_COST__", FIG_COST), ("__FIG_SPEED__", FIG_SPEED), ("__FIG_CAP__", FIG_CAP), ("__FIG_TRADE__", FIG_TRADE), ("__FIG_REPORT__", FIG_REPORT),
                  ("__PH_CLOUD__", dk_photo("aisle-white", "Racks in a data centre")), ("__PH_BYOC__", dk_photo("gpu-cluster", "A GPU cluster")), ("__PH_PREM__", dk_photo("technician", "A technician at a server rack"))):
