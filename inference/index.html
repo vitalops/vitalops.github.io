@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/vo.css?v=26229a5a1b"><link rel="stylesheet" href="../assets/css/pages.css?v=92b634383c">
+<link rel="stylesheet" href="../assets/css/vo.css?v=26229a5a1b"><link rel="stylesheet" href="../assets/css/pages.css?v=50352cca5a">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -37,7 +37,7 @@
   <a class="logo" href="../" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
 </div></header>
 <main id="main" tabindex="-1">
-<section class="dk-sheet dk-dark dk-cover"><div class="dk-head">Inference</div><div class="dk-inner">
+<section class="dk-sheet dk-dark dk-cover" style="background-image:linear-gradient(90deg,rgba(11,16,32,.95) 0%,rgba(11,16,32,.86) 45%,rgba(11,16,32,.5) 100%),linear-gradient(0deg,rgba(11,16,32,.88),rgba(11,16,32,0) 40%),url('../assets/photos/racks-teal.webp')"><div class="dk-head">Inference</div><div class="dk-inner">
   <h1>Your model, tuned for your application, run for you.</h1>
   <p class="dk-lede">Bring an open-weight model or your own fine-tune. Tell us what matters and how good the answers must stay. We tune the model to that and serve it from GPUs reserved for you.</p>
   <p class="dk-cta"><a class="btn btn-p" href="https://calendly.com/abhijith-vitalops/30min" target="_blank" rel="noopener">Book 30 minutes</a><a class="dk-u" href="mailto:hello@vitalops.ai">hello@vitalops.ai</a></p>
@@ -72,19 +72,25 @@
         <li>Quality checked against your floor before anything goes live</li>
         <li>A report of every change: what it did to the goal and to quality</li>
       </ul>
+      <div class="dk-chips"><figure><img src="../assets/photos/hw/h100.webp" alt="NVIDIA H100" loading="lazy"><figcaption>NVIDIA H100</figcaption></figure><figure><img src="../assets/photos/hw/l40s.webp" alt="NVIDIA L40S" loading="lazy"><figcaption>NVIDIA L40S</figcaption></figure></div>
     </div>
   </div></div></section>
 <section class="dk-sheet"><div class="dk-head">Your goal<span class="dk-no">04 / 10</span></div><div class="dk-inner">
   <h2>You say what to improve. The rest become limits.</h2>
   <p class="dk-lede">A voice agent, a nightly batch job and a product in the middle of a growth spurt want different things from the same model.</p>
   <div class="dk-grid dk-g3">
-    <div class="dk-card"><span class="dk-n">Cost</span><h3>The same answers for less</h3><p>Measured as cost per million tokens, against what you pay your provider or spend on your own setup today.</p><span class="dk-label">Suits</span><p>Batch pipelines, document processing, anything where the bill grows with volume.</p></div>
-    <div class="dk-card"><span class="dk-n">Speed</span><h3>Faster replies</h3><p>Measured as time to the first token and tokens per second, at the request sizes your users send.</p><span class="dk-label">Suits</span><p>Voice, chat, coding assistants, agents that wait on each step.</p></div>
-    <div class="dk-card"><span class="dk-n">Capacity</span><h3>More users on the same GPUs</h3><p>Measured as requests served per GPU while replies stay inside your latency limit.</p><span class="dk-label">Suits</span><p>Products whose traffic is growing faster than their budget.</p></div>
+    <div class="dk-card"><svg class="dk-f dk-ic" viewBox="0 0 120 44" aria-hidden="true"><rect class="b0" x="6" y="6" width="22" height="34" rx="2"/><rect class="b0" x="34" y="14" width="22" height="26" rx="2"/><rect class="b1" x="62" y="22" width="22" height="18" rx="2"/><rect class="b1" x="90" y="28" width="22" height="12" rx="2"/></svg><span class="dk-n">Cost</span><h3>The same answers for less</h3><p>Measured as cost per million tokens, against what you pay your provider or spend on your own setup today.</p><span class="dk-label">Suits</span><p>Batch pipelines, document processing, anything where the bill grows with volume.</p></div>
+    <div class="dk-card"><svg class="dk-f dk-ic" viewBox="0 0 120 44" aria-hidden="true"><path class="trk" d="M6 22H114"/><path class="fl2" d="M30 10V34"/><rect class="b1" x="36" y="17" width="9" height="10" rx="1"/><rect class="b1" x="48" y="17" width="9" height="10" rx="1"/><rect class="b1" x="60" y="17" width="9" height="10" rx="1"/><rect class="b1" x="72" y="17" width="9" height="10" rx="1"/><rect class="b1" x="84" y="17" width="9" height="10" rx="1"/><rect class="b1" x="96" y="17" width="9" height="10" rx="1"/><circle class="p0" cx="8" cy="22" r="3"/></svg><span class="dk-n">Speed</span><h3>Faster replies</h3><p>Measured as time to the first token and tokens per second, at the request sizes your users send.</p><span class="dk-label">Suits</span><p>Voice, chat, coding assistants, agents that wait on each step.</p></div>
+    <div class="dk-card"><svg class="dk-f dk-ic" viewBox="0 0 120 44" aria-hidden="true"><rect class="bx" x="6" y="6" width="108" height="32" rx="4"/><circle class="p0" cx="18" cy="16" r="3.2"/><circle class="pt" cx="18" cy="28" r="3.2"/><circle class="pt" cx="30" cy="16" r="3.2"/><circle class="pt" cx="30" cy="28" r="3.2"/><circle class="pt" cx="42" cy="16" r="3.2"/><circle class="p0" cx="42" cy="28" r="3.2"/><circle class="p0" cx="54" cy="16" r="3.2"/><circle class="pt" cx="54" cy="28" r="3.2"/><circle class="pt" cx="66" cy="16" r="3.2"/><circle class="pt" cx="66" cy="28" r="3.2"/><circle class="pt" cx="78" cy="16" r="3.2"/><circle class="p0" cx="78" cy="28" r="3.2"/><circle class="p0" cx="90" cy="16" r="3.2"/><circle class="pt" cx="90" cy="28" r="3.2"/><circle class="pt" cx="102" cy="16" r="3.2"/><circle class="pt" cx="102" cy="28" r="3.2"/></svg><span class="dk-n">Capacity</span><h3>More users on the same GPUs</h3><p>Measured as requests served per GPU while replies stay inside your latency limit.</p><span class="dk-label">Suits</span><p>Products whose traffic is growing faster than their budget.</p></div>
   </div></div></section>
 <section class="dk-sheet dk-alt"><div class="dk-head">Your quality floor<span class="dk-no">05 / 10</span></div><div class="dk-inner">
-  <h2>We work with the check you have, and build what is missing.</h2>
-  <p class="dk-lede">You decide what good enough means. Before anything changes we agree on how it is checked and where the floor is. A change that falls below the floor is thrown away.</p>
+  <div class="dk-split dk-top">
+    <div class="dk-stack">
+      <h2>We work with the check you have, and build what is missing.</h2>
+      <p class="dk-lede">You decide what good enough means. Before anything changes we agree on how it is checked and where the floor is. A change that falls below the floor is thrown away.</p>
+    </div>
+    <img class="dk-ph dk-wide" src="../assets/stock/pair-review.jpg" alt="Two engineers reviewing work on a screen" loading="lazy">
+  </div>
   <div class="dk-grid dk-g3">
     <div class="dk-card"><span class="dk-n">If you have an evaluation set</span><h3>We run it</h3><p>On your current setup first, to fix the floor. Then again after every change, so each one has a before and an after.</p></div>
     <div class="dk-card"><span class="dk-n">If you have logged traffic</span><h3>We build the check from it</h3><p>Real requests are replayed through the tuned model and compared with what your current model answered. You decide how close is close enough.</p></div>
@@ -110,17 +116,37 @@
       <p class="dk-lede">In the decode steps we have measured, most of the time goes to moving the model's weights through memory. Faster arithmetic does not change that. Storing the weights in fewer bits does, and fewer bits cost accuracy.</p>
       <p class="dk-lede">How much accuracy can be spent, and where, depends on what your application does with the answer. A provider serving one model to everyone has to assume the strictest customer.</p>
     </div>
-    <div class="dk-rows">
+    <div class="dk-stack"><figure class="dk-fig"><svg class="dk-f" viewBox="0 0 420 190" role="img" aria-label="As weights are stored in fewer bits, accuracy holds and then falls. Your floor marks how far the bits can be reduced.">
+  <path class="ax" d="M44 16V150H404"/>
+  <text x="44" y="168">more bits</text><text x="404" y="168" text-anchor="end">fewer bits, less memory moved</text>
+  <text x="38" y="22" text-anchor="end" transform="rotate(-90 38 22)">accuracy</text>
+  <rect class="spend" x="44" y="16" width="226" height="134"/>
+  <path class="cv" d="M44 40C150 41 215 46 270 78S350 132 404 142"/>
+  <path class="fl" d="M44 78H404"/><text class="bl" x="400" y="72" text-anchor="end">your floor</text>
+  <circle class="pt" cx="270" cy="78" r="5"/>
+  <text class="hd" x="150" y="128" text-anchor="middle">what you can spend</text>
+  <text class="hd" x="262" y="98" text-anchor="end">where we stop</text>
+</svg><figcaption>An illustration. Where the curve bends is different for every model and every application.</figcaption></figure><div class="dk-rows">
       <div class="dk-row"><span class="dk-label">A classifier or router</span><p>Only the chosen label matters. Small shifts in the model's confidence change nothing the user sees.</p></div>
       <div class="dk-row"><span class="dk-label">A support assistant</span><p>Wording can vary. Facts taken from your documents cannot.</p></div>
       <div class="dk-row"><span class="dk-label">A code reviewer</span><p>One wrong token breaks the output. There is little to spend, so the gain comes from scheduling and caching.</p></div>
-    </div>
+    </div></div>
   </div></div></section>
 <section class="dk-sheet"><div class="dk-head">The guarantee<span class="dk-no">08 / 10</span></div><div class="dk-inner">
   <div class="dk-split">
     <div class="dk-stack">
       <h2>If we don't beat your baseline, you don't pay.</h2>
       <p class="dk-lede">The baseline, the measure and the floor are agreed before any work starts, so the result is not a matter of opinion.</p>
+      <figure class="dk-fig"><svg class="dk-f" viewBox="0 0 420 168" role="img" aria-label="The layout of a report: the goal before and after, and quality before and after against the floor.">
+  <text class="hd" x="14" y="22">Your goal</text>
+  <text x="14" y="46">baseline</text><rect class="b0" x="92" y="36" width="300" height="13" rx="2"/>
+  <text x="14" y="70">tuned</text><rect class="b1" x="92" y="60" width="176" height="13" rx="2"/>
+  <path class="sep" d="M14 90H406"/>
+  <text class="hd" x="14" y="112">Your quality check</text>
+  <path class="trk" d="M92 136H392"/><path class="fl" d="M210 122V150"/><text class="bl" x="210" y="164" text-anchor="middle">floor</text>
+  <circle class="p0" cx="318" cy="136" r="5"/><text x="318" y="124" text-anchor="middle">baseline</text>
+  <circle class="pt" cx="262" cy="136" r="5"/><text x="262" y="124" text-anchor="middle">tuned</text>
+</svg><figcaption>An illustration of what the report shows for each change.</figcaption></figure>
     </div>
     <div class="dk-steps">
       <div class="dk-step"><span class="dk-n">01</span><b>Baseline</b><span>We measure your current setup together, on your traffic, for the goal you named.</span></div>
@@ -133,9 +159,9 @@
 <section class="dk-sheet dk-alt"><div class="dk-head">Where it runs<span class="dk-no">09 / 10</span></div><div class="dk-inner">
   <h2>On VitalOps Cloud today, in your own cloud and on your own hardware next.</h2>
   <div class="dk-grid dk-g3">
-    <div class="dk-card"><span class="dk-pill dk-good">Today</span><h3>VitalOps Cloud</h3><p>We rent and run the GPUs, on AWS. Your endpoint has its own machines. You get an address and a key.</p></div>
-    <div class="dk-card"><span class="dk-pill">Planned</span><h3>Your cloud account</h3><p>The same endpoint, deployed where your data already is, under your access rules and on your bill.</p></div>
-    <div class="dk-card"><span class="dk-pill">Planned</span><h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
+    <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/aisle-white.webp" alt="Racks in a data centre" loading="lazy"><span class="dk-pill dk-good">Today</span><h3>VitalOps Cloud</h3><p>We rent and run the GPUs, on AWS. Your endpoint has its own machines. You get an address and a key.</p></div>
+    <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/gpu-cluster.webp" alt="A GPU cluster" loading="lazy"><span class="dk-pill">Planned</span><h3>Your cloud account</h3><p>The same endpoint, deployed where your data already is, under your access rules and on your bill.</p></div>
+    <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/technician.webp" alt="A technician at a server rack" loading="lazy"><span class="dk-pill">Planned</span><h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
   </div>
   <div class="dk-grid dk-g2">
     <div class="dk-item"><span class="dk-label">The engine today</span><p>Open engines, vLLM and SGLang, configured for your model and your traffic. They are mature, and the tuning above applies to them as they are.</p></div>
@@ -159,7 +185,7 @@
   </div></div></section>
 </main>
 <footer class="vz-foot"><div class="wrap vz-foot-in">
-  <nav aria-label="Links"><a href="../inference/">Inference</a><a href="https://www.cimo.dev" target="_blank" rel="noopener">cimo</a><a href="https://www.scramjit.dev" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:hello@vitalops.ai">hello@vitalops.ai</a></nav>
+  <nav aria-label="Links"><a href="../inference/">Inference</a><a href="../credits/">Photo credits</a><a href="https://www.cimo.dev" target="_blank" rel="noopener">cimo</a><a href="https://www.scramjit.dev" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:hello@vitalops.ai">hello@vitalops.ai</a></nav>
   <p>© 2026 VitalOps Inc</p>
 </div></footer>
 </body>

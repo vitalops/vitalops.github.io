@@ -555,6 +555,35 @@ FAQ_HOME = [
 # The inference page: sheets, in the manner of a sales deck (a labelled header with the sheet number, one large
 # heading, then a dense grid). It says what hq/OFFERING.md says and nothing more: no product names, no figure
 # without a source, nothing that is not built described as built.
+# Drawn figures for the inference page. None carries a value: they show the shape of a thing, not a result.
+FIG_TRADE = """<figure class="dk-fig"><svg class="dk-f" viewBox="0 0 420 190" role="img" aria-label="As weights are stored in fewer bits, accuracy holds and then falls. Your floor marks how far the bits can be reduced.">
+  <path class="ax" d="M44 16V150H404"/>
+  <text x="44" y="168">more bits</text><text x="404" y="168" text-anchor="end">fewer bits, less memory moved</text>
+  <text x="38" y="22" text-anchor="end" transform="rotate(-90 38 22)">accuracy</text>
+  <rect class="spend" x="44" y="16" width="226" height="134"/>
+  <path class="cv" d="M44 40C150 41 215 46 270 78S350 132 404 142"/>
+  <path class="fl" d="M44 78H404"/><text class="bl" x="400" y="72" text-anchor="end">your floor</text>
+  <circle class="pt" cx="270" cy="78" r="5"/>
+  <text class="hd" x="150" y="128" text-anchor="middle">what you can spend</text>
+  <text class="hd" x="262" y="98" text-anchor="end">where we stop</text>
+</svg><figcaption>An illustration. Where the curve bends is different for every model and every application.</figcaption></figure>"""
+FIG_REPORT = """<figure class="dk-fig"><svg class="dk-f" viewBox="0 0 420 168" role="img" aria-label="The layout of a report: the goal before and after, and quality before and after against the floor.">
+  <text class="hd" x="14" y="22">Your goal</text>
+  <text x="14" y="46">baseline</text><rect class="b0" x="92" y="36" width="300" height="13" rx="2"/>
+  <text x="14" y="70">tuned</text><rect class="b1" x="92" y="60" width="176" height="13" rx="2"/>
+  <path class="sep" d="M14 90H406"/>
+  <text class="hd" x="14" y="112">Your quality check</text>
+  <path class="trk" d="M92 136H392"/><path class="fl" d="M210 122V150"/><text class="bl" x="210" y="164" text-anchor="middle">floor</text>
+  <circle class="p0" cx="318" cy="136" r="5"/><text x="318" y="124" text-anchor="middle">baseline</text>
+  <circle class="pt" cx="262" cy="136" r="5"/><text x="262" y="124" text-anchor="middle">tuned</text>
+</svg><figcaption>An illustration of what the report shows for each change.</figcaption></figure>"""
+FIG_COST = """<svg class="dk-f dk-ic" viewBox="0 0 120 44" aria-hidden="true"><rect class="b0" x="6" y="6" width="22" height="34" rx="2"/><rect class="b0" x="34" y="14" width="22" height="26" rx="2"/><rect class="b1" x="62" y="22" width="22" height="18" rx="2"/><rect class="b1" x="90" y="28" width="22" height="12" rx="2"/></svg>"""
+FIG_SPEED = """<svg class="dk-f dk-ic" viewBox="0 0 120 44" aria-hidden="true"><path class="trk" d="M6 22H114"/><path class="fl2" d="M30 10V34"/><rect class="b1" x="36" y="17" width="9" height="10" rx="1"/><rect class="b1" x="48" y="17" width="9" height="10" rx="1"/><rect class="b1" x="60" y="17" width="9" height="10" rx="1"/><rect class="b1" x="72" y="17" width="9" height="10" rx="1"/><rect class="b1" x="84" y="17" width="9" height="10" rx="1"/><rect class="b1" x="96" y="17" width="9" height="10" rx="1"/><circle class="p0" cx="8" cy="22" r="3"/></svg>"""
+FIG_CAP = """<svg class="dk-f dk-ic" viewBox="0 0 120 44" aria-hidden="true"><rect class="bx" x="6" y="6" width="108" height="32" rx="4"/>""" + "".join(f'<circle class="{"pt" if (i + j) % 3 else "p0"}" cx="{18 + 12 * i}" cy="{16 + 12 * j}" r="3.2"/>' for i in range(8) for j in range(2)) + """</svg>"""
+
+def dk_photo(name, alt=""):
+    return f'<img class="dk-ph" src="{{R}}assets/photos/{name}.webp" alt="{alt}" loading="lazy">'
+
 INFER_SHEETS = [
 ("dark cover", "Inference", """
   <h1>Your model, tuned for your application, run for you.</h1>
@@ -593,6 +622,7 @@ INFER_SHEETS = [
         <li>Quality checked against your floor before anything goes live</li>
         <li>A report of every change: what it did to the goal and to quality</li>
       </ul>
+      <div class="dk-chips"><figure><img src="{R}assets/photos/hw/h100.webp" alt="NVIDIA H100" loading="lazy"><figcaption>NVIDIA H100</figcaption></figure><figure><img src="{R}assets/photos/hw/l40s.webp" alt="NVIDIA L40S" loading="lazy"><figcaption>NVIDIA L40S</figcaption></figure></div>
     </div>
   </div>"""),
 
@@ -600,14 +630,19 @@ INFER_SHEETS = [
   <h2>You say what to improve. The rest become limits.</h2>
   <p class="dk-lede">A voice agent, a nightly batch job and a product in the middle of a growth spurt want different things from the same model.</p>
   <div class="dk-grid dk-g3">
-    <div class="dk-card"><span class="dk-n">Cost</span><h3>The same answers for less</h3><p>Measured as cost per million tokens, against what you pay your provider or spend on your own setup today.</p><span class="dk-label">Suits</span><p>Batch pipelines, document processing, anything where the bill grows with volume.</p></div>
-    <div class="dk-card"><span class="dk-n">Speed</span><h3>Faster replies</h3><p>Measured as time to the first token and tokens per second, at the request sizes your users send.</p><span class="dk-label">Suits</span><p>Voice, chat, coding assistants, agents that wait on each step.</p></div>
-    <div class="dk-card"><span class="dk-n">Capacity</span><h3>More users on the same GPUs</h3><p>Measured as requests served per GPU while replies stay inside your latency limit.</p><span class="dk-label">Suits</span><p>Products whose traffic is growing faster than their budget.</p></div>
+    <div class="dk-card">__FIG_COST__<span class="dk-n">Cost</span><h3>The same answers for less</h3><p>Measured as cost per million tokens, against what you pay your provider or spend on your own setup today.</p><span class="dk-label">Suits</span><p>Batch pipelines, document processing, anything where the bill grows with volume.</p></div>
+    <div class="dk-card">__FIG_SPEED__<span class="dk-n">Speed</span><h3>Faster replies</h3><p>Measured as time to the first token and tokens per second, at the request sizes your users send.</p><span class="dk-label">Suits</span><p>Voice, chat, coding assistants, agents that wait on each step.</p></div>
+    <div class="dk-card">__FIG_CAP__<span class="dk-n">Capacity</span><h3>More users on the same GPUs</h3><p>Measured as requests served per GPU while replies stay inside your latency limit.</p><span class="dk-label">Suits</span><p>Products whose traffic is growing faster than their budget.</p></div>
   </div>"""),
 
 ("alt", "Your quality floor", """
-  <h2>We work with the check you have, and build what is missing.</h2>
-  <p class="dk-lede">You decide what good enough means. Before anything changes we agree on how it is checked and where the floor is. A change that falls below the floor is thrown away.</p>
+  <div class="dk-split dk-top">
+    <div class="dk-stack">
+      <h2>We work with the check you have, and build what is missing.</h2>
+      <p class="dk-lede">You decide what good enough means. Before anything changes we agree on how it is checked and where the floor is. A change that falls below the floor is thrown away.</p>
+    </div>
+    <img class="dk-ph dk-wide" src="{R}assets/stock/pair-review.jpg" alt="Two engineers reviewing work on a screen" loading="lazy">
+  </div>
   <div class="dk-grid dk-g3">
     <div class="dk-card"><span class="dk-n">If you have an evaluation set</span><h3>We run it</h3><p>On your current setup first, to fix the floor. Then again after every change, so each one has a before and an after.</p></div>
     <div class="dk-card"><span class="dk-n">If you have logged traffic</span><h3>We build the check from it</h3><p>Real requests are replayed through the tuned model and compared with what your current model answered. You decide how close is close enough.</p></div>
@@ -635,11 +670,11 @@ INFER_SHEETS = [
       <p class="dk-lede">In the decode steps we have measured, most of the time goes to moving the model's weights through memory. Faster arithmetic does not change that. Storing the weights in fewer bits does, and fewer bits cost accuracy.</p>
       <p class="dk-lede">How much accuracy can be spent, and where, depends on what your application does with the answer. A provider serving one model to everyone has to assume the strictest customer.</p>
     </div>
-    <div class="dk-rows">
+    <div class="dk-stack">__FIG_TRADE__<div class="dk-rows">
       <div class="dk-row"><span class="dk-label">A classifier or router</span><p>Only the chosen label matters. Small shifts in the model's confidence change nothing the user sees.</p></div>
       <div class="dk-row"><span class="dk-label">A support assistant</span><p>Wording can vary. Facts taken from your documents cannot.</p></div>
       <div class="dk-row"><span class="dk-label">A code reviewer</span><p>One wrong token breaks the output. There is little to spend, so the gain comes from scheduling and caching.</p></div>
-    </div>
+    </div></div>
   </div>"""),
 
 ("", "The guarantee", """
@@ -647,6 +682,7 @@ INFER_SHEETS = [
     <div class="dk-stack">
       <h2>If we don't beat your baseline, you don't pay.</h2>
       <p class="dk-lede">The baseline, the measure and the floor are agreed before any work starts, so the result is not a matter of opinion.</p>
+      __FIG_REPORT__
     </div>
     <div class="dk-steps">
       <div class="dk-step"><span class="dk-n">01</span><b>Baseline</b><span>We measure your current setup together, on your traffic, for the goal you named.</span></div>
@@ -660,9 +696,9 @@ INFER_SHEETS = [
 ("alt", "Where it runs", """
   <h2>On VitalOps Cloud today, in your own cloud and on your own hardware next.</h2>
   <div class="dk-grid dk-g3">
-    <div class="dk-card"><span class="dk-pill dk-good">Today</span><h3>VitalOps Cloud</h3><p>We rent and run the GPUs, on AWS. Your endpoint has its own machines. You get an address and a key.</p></div>
-    <div class="dk-card"><span class="dk-pill">Planned</span><h3>Your cloud account</h3><p>The same endpoint, deployed where your data already is, under your access rules and on your bill.</p></div>
-    <div class="dk-card"><span class="dk-pill">Planned</span><h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
+    <div class="dk-card dk-pc">__PH_CLOUD__<span class="dk-pill dk-good">Today</span><h3>VitalOps Cloud</h3><p>We rent and run the GPUs, on AWS. Your endpoint has its own machines. You get an address and a key.</p></div>
+    <div class="dk-card dk-pc">__PH_BYOC__<span class="dk-pill">Planned</span><h3>Your cloud account</h3><p>The same endpoint, deployed where your data already is, under your access rules and on your bill.</p></div>
+    <div class="dk-card dk-pc">__PH_PREM__<span class="dk-pill">Planned</span><h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
   </div>
   <div class="dk-grid dk-g2">
     <div class="dk-item"><span class="dk-label">The engine today</span><p>Open engines, vLLM and SGLang, configured for your model and your traffic. They are mature, and the tuning above applies to them as they are.</p></div>
@@ -692,9 +728,15 @@ def inference_page():
     out = []
     for i, (cls, label, inner) in enumerate(INFER_SHEETS):
         klass = " ".join(("dk-sheet",) + tuple("dk-" + c for c in cls.split()))
+        # the whole background is set inline: a url() inside a custom property resolves against the stylesheet, not the page
+        style = (' style="background-image:linear-gradient(90deg,rgba(11,16,32,.95) 0%,rgba(11,16,32,.86) 45%,rgba(11,16,32,.5) 100%),'
+                 'linear-gradient(0deg,rgba(11,16,32,.88),rgba(11,16,32,0) 40%),url(\'{R}assets/photos/racks-teal.webp\')"') if "cover" in cls else ""
         no = "" if i == 0 else f'<span class="dk-no">{i + 1:02d} / {n:02d}</span>'
-        out.append(f'<section class="{klass}"><div class="dk-head">{label}{no}</div><div class="dk-inner">{inner}</div></section>')
+        out.append(f'<section class="{klass}"{style}><div class="dk-head">{label}{no}</div><div class="dk-inner">{inner}</div></section>')
     body = "\n".join(out).replace("__BOOK__", BOOK).replace("__MAIL__", MAIL)
+    for k, v in (("__FIG_COST__", FIG_COST), ("__FIG_SPEED__", FIG_SPEED), ("__FIG_CAP__", FIG_CAP), ("__FIG_TRADE__", FIG_TRADE), ("__FIG_REPORT__", FIG_REPORT),
+                 ("__PH_CLOUD__", dk_photo("aisle-white", "Racks in a data centre")), ("__PH_BYOC__", dk_photo("gpu-cluster", "A GPU cluster")), ("__PH_PREM__", dk_photo("technician", "A technician at a server rack"))):
+        body = body.replace(k, v)
     page("inference/", "Inference | VitalOps",
          "A dedicated endpoint for your open-weight model, tuned to what your application tolerates and run for you on VitalOps Cloud. If we don't beat your baseline, you don't pay.",
          "inference", body, ctaband=False, bare=True)
@@ -711,7 +753,7 @@ def bare_top(root):
 
 def bare_foot(root):
     return f"""<footer class="vz-foot"><div class="wrap vz-foot-in">
-  <nav aria-label="Links"><a href="{root}inference/">Inference</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
+  <nav aria-label="Links"><a href="{root}inference/">Inference</a><a href="{root}credits/">Photo credits</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
   <p>© 2026 VitalOps Inc</p>
 </div></footer>"""
 
@@ -938,7 +980,7 @@ def credits_page():
     cr = json.load(open(os.path.join(HERE, "photo_credits.json")))
     rows = "".join(f'<li><img src="{{R}}assets/photos/{c["file"]}" alt="" loading="lazy"><div><b>{H.escape(c["title"])}</b><span>{H.escape(c["author"])} · {c["license"]} · <a href="{c["page"]}" target="_blank" rel="noopener">source</a></span></div></li>' for c in cr)
     body = f'<section class="lhero"><div class="wrap"><span class="k">Credits</span><h1>Photo credits</h1><p class="lede">Photographs from Wikimedia Commons, used under the licences listed, cropped and resized for the web. The office photographs are from Pexels under the Pexels licence. Product screens are illustrations; numbers on them are examples. The hardware photographs in the live demos are listed here too; where no licensed photo of a part exists, the demo shows a labelled outline instead.</p><ul class="credits">{rows}</ul></div></section>'
-    page("credits/", "Photo credits | VitalOps", "Photo credits for vitalops.ai.", "credits", body, ctaband=False)
+    page("credits/", "Photo credits | VitalOps", "Photo credits for vitalops.ai.", "credits", body, ctaband=False, bare=True)
 
 # ───────────────────────── assets ─────────────────────────
 def write_assets():
@@ -963,8 +1005,8 @@ def build(g):
     write_assets()
     SCREEN_PLAN_CACHE = screen_plan().replace('id="fig-plan"', 'id="fig-plan-s"')
     # The site is two pages. The product, solution, platform, services, security, company, demo and credits pages
-    # were withdrawn on 2026-12-06; their functions are kept above, unbuilt, until the founder says to delete them.
-    vision_page(); inference_page()
+    # were withdrawn on 2026-12-06 (credits is kept, bare: the photographs need attribution); their functions are kept above, unbuilt, until the founder says to delete them.
+    vision_page(); inference_page(); credits_page()
     write_all()
     urls = [p for p, _ in PAGES]
     sm = "".join(f"<url><loc>https://vitalops.ai/{u}</loc></url>" for u in urls)
