@@ -904,3 +904,17 @@ body.nav-open{overflow:hidden}
 .cs-git{inset:2px 4px;height:calc(100% - 4px)}
 .cs-gpu{object-position:50% 58%}
 @media (prefers-reduced-motion:reduce){.cs-ag span{opacity:1}}
+/* smoother morph from floating numbers to the chip: fixed pill size so width and height can travel, the drift
+   eased out through a registered property instead of snapping off, and text that wraps instead of re-flowing */
+@property --amp{syntax:'<number>';inherits:false;initial-value:0}
+@property --dt{syntax:'<number>';inherits:false;initial-value:0}
+.cs-cvs .tk{width:112px;height:22px;box-sizing:border-box;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:5px;row-gap:0;padding:2px 7px;font-size:10px;
+  transform:translate(calc(var(--dt) * 7px * var(--amp)),calc(var(--dt) * -6px * var(--amp)));animation:cs-drift2 4.2s ease-in-out infinite alternate;animation-delay:calc(var(--d) * -4);
+  transition:left 1.4s cubic-bezier(.45,0,.2,1),top 1.4s cubic-bezier(.45,0,.2,1),width 1.4s cubic-bezier(.45,0,.2,1),height 1.4s cubic-bezier(.45,0,.2,1),border-radius 1.2s ease,padding 1.2s ease,font-size 1.2s ease,background .9s ease,border-color .9s ease,opacity .6s ease,--amp .9s ease;
+  transition-delay:var(--d)}
+.cs-cvs .tk b{transition:font-size 1.2s ease,color .9s ease}
+.st-0 .cs-cvs .tk,.cs-stg.st-0 .tk{--amp:1}
+@keyframes cs-drift2{from{--dt:0}to{--dt:1}}
+.st-1 .cs-cvs .tk,.st-2 .cs-cvs .tk,.st-3 .cs-cvs .tk{flex-direction:row;padding:2px;font-size:8.5px;width:calc(var(--gw) * 1%);height:calc(var(--gh) * 1%);border-radius:4px}
+.st-2 .cs-cvs .tk{animation:cs-drift2 4.2s ease-in-out infinite alternate,cs-heat 1.6s ease-in-out infinite alternate;animation-delay:calc(var(--d) * -4),calc(var(--d) * 2)}
+.cs-cvs .tk{border-radius:11px}.st-1 .cs-cvs .tk,.st-2 .cs-cvs .tk,.st-3 .cs-cvs .tk{border-radius:4px}
