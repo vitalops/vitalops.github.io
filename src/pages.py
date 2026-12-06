@@ -100,9 +100,9 @@ def nav(root, cur):
     return f"""<header class="vnav" id="top"><a class="skip" href="#main">Skip to content</a><div class="wrap vnav-in">
   <a class="logo" href="{root or './'}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
   <nav class="nav-links" id="navLinks" aria-label="Main">
-    {link("inference/", "Inference Studio")}
-    {link("inference/#tour", "Walkthrough")}
-    {link("inference/#stack", "The stack")}
+    {link("studio/", "Inference Studio")}
+    {link("studio/#tour", "Walkthrough")}
+    {link("studio/#stack", "The stack")}
   </nav>
   <div class="nav-act">
     <button class="nav-burger" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -116,7 +116,7 @@ def footer(root):
     <div class="foot-brand"><a class="logo" href="{root or './'}"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
       <p>Compilers for software that is fast and correct, and inference for open-weight models.</p>
       <p class="foot-soc"><a href="https://github.com/vitalops" target="_blank" rel="noopener" aria-label="GitHub">{lg("github")}</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener" aria-label="X">X</a><a href="mailto:{MAIL}">{MAIL}</a></p></div>
-    <div><h4>Inference Studio</h4><a href="{root}inference/">Overview</a><a href="{root}inference/#tour">Walkthrough</a><a href="{root}inference/#stack">The stack</a></div>
+    <div><h4>Inference Studio</h4><a href="{root}studio/">Overview</a><a href="{root}studio/#tour">Walkthrough</a><a href="{root}studio/#stack">The stack</a></div>
     <div><h4>Open source</h4><a href="{root}oss/">vitalops CLI</a><a href="https://www.cimo.dev" target="_blank" rel="noopener">cimo</a><a href="https://www.scramjit.dev" target="_blank" rel="noopener">scramjit</a></div>
     <div><h4>Company</h4><a href="{BOOK}" target="_blank" rel="noopener">Book a review</a><a href="mailto:{MAIL}">Contact</a><a href="{root}credits/">Photo credits</a></div>
   </div>
@@ -1003,9 +1003,9 @@ def inference_page():
     body = hero + logo_strip() + tour + stack
     body = re.sub(r'((?:href|src)=")(?!https?:|mailto:|#|\{R\}|/|\.\./)', r'\1{R}', body)
     body = re.sub(r"url\((['\"]?)assets/", r"url(\1{R}assets/", body)
-    page("inference/", "Inference Studio | VitalOps",
+    page("studio/", "Inference Studio | VitalOps",
          "Inference Studio measures your GPU, works out how fast your model can run on it, and sends your coding agent the code that gets there.",
-         "inference", body, faqs=FAQ_STUDIO,
+         "studio", body, faqs=FAQ_STUDIO,
          cta_args=("See it on a model like yours", "In a 30-minute call we walk through the Studio with your model and your GPU in mind, and take your questions."))
 
 # ───────────────────────── vision (the home page) ─────────────────────────
@@ -1020,7 +1020,7 @@ def bare_top(root):
 
 def bare_foot(root):
     return f"""<footer class="vz-foot"><div class="wrap vz-foot-in">
-  <nav aria-label="Links"><a href="{root}inference/">Inference Studio</a><a href="{root}credits/">Photo credits</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
+  <nav aria-label="Links"><a href="{root}studio/">Inference Studio</a><a href="{root}credits/">Photo credits</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
   <p>© 2026 VitalOps Inc</p>
 </div></footer>"""
 
@@ -1149,7 +1149,7 @@ def vision_page():
     <ol class="vz-steps3">{lis}</ol>
     <p class="vz-note">Carnot's first target is AI inference, on GPUs and CPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
   </div>
-  <a class="vz-card" href="{{R}}inference/">
+  <a class="vz-card" href="{{R}}studio/">
     <span class="vz-card-t"><small>Don't want to wait 5 years?</small><b>Inference Studio makes your model as fast as your GPU allows, today.</b><em>Inference Studio <i aria-hidden="true">→</i></em></span>
     <span class="vz-card-s"><img src="{{R}}assets/studio-shot.webp" alt="The Inference Studio pipeline view" width="2264" height="1416" loading="lazy"></span>
   </a>
