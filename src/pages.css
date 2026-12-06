@@ -971,3 +971,17 @@ body.nav-open{overflow:hidden}
 .stk-l.s1{--c:#6f8bff;border:1px solid #2c3546;background:linear-gradient(180deg,#171c26,#0b0e14 75%);box-shadow:0 1px 0 #6f8bff inset,0 26px 40px -22px rgba(0,0,0,.8)}
 .stk-l.s1 .stk-m{background:#0b0e14;border-color:#232a37}
 .stk-l.s1 .stk-t h3{color:#e7e9ef}.stk-l.s1 .stk-t p{color:#b4bac7}
+/* turned about the vertical axis only, each in its own perspective, so the four look alike and overlap like a deck */
+@media (min-width:981px){
+.stk-stack{perspective:none}
+.stk-l,.stk-l.s1,.stk-l.s2,.stk-l.s3,.stk-l.s4{transform:perspective(1400px) rotateY(18deg);transform-origin:50% 50%}
+.stk-l.s1,.stk-l.s2,.stk-l.s3{margin-left:-34px;padding-left:52px}
+.stk-l:hover,.stk-l:focus-within{transform:perspective(1400px) translateY(-14px) translateZ(30px)}
+}
+/* depth order that matches the turn: each card's near (left) edge lies over the far (right) edge of the one before */
+@media (min-width:981px){
+.stk-l.s1{z-index:4}.stk-l.s2{z-index:3}.stk-l.s3{z-index:2}.stk-l.s4{z-index:1}
+.stk-l.s1,.stk-l.s2,.stk-l.s3,.stk-l.s4{padding-left:20px}
+.stk-l.s2,.stk-l.s3,.stk-l.s4{padding-right:50px}
+.stk-l:hover,.stk-l:focus-within{z-index:10}
+}
