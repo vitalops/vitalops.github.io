@@ -685,7 +685,7 @@ INFER_SHEETS = [
   <div class="dk-bgph dk-hd" style="background-image:url('{R}assets/photos/aisle-white.webp')"></div>
   <h2>VitalOps Cloud, or your own infra.</h2>
   <div class="dk-grid dk-g3">
-    <div class="dk-card"><div class="dk-chead"><div><span class="dk-n">Managed</span><h3>VitalOps Cloud</h3></div><div class="dk-by">__IC_SHIELD__<b>Managed by us</b></div></div>
+    <div class="dk-card"><div class="dk-chead"><div><span class="dk-n">Managed</span><h3>VitalOps Cloud</h3></div><div class="dk-by">__IC_CLOUD__<b>Managed by us</b></div></div>
       <p>We host it. Your application calls one address.</p>
       <ul class="dk-ticks"><li>Nothing for your team to install or keep up to date</li><li>GPUs reserved for your endpoint</li><li>Capacity that follows your traffic</li><li>Encrypted in transit</li></ul></div>
     <div class="dk-card"><div class="dk-chead"><div><span class="dk-n">BYOC</span><h3>Your cloud</h3></div><div class="dk-by">__LG_CLOUDS__</div></div>
@@ -762,7 +762,8 @@ def inference_page():
     offer = sheet("One goal", "offer") + sheet("The quality floor", alt=True) + sheet("The guarantee")
     deploy = sheet("Deployment and security", "deploy", alt=True)
     for k, v in (("__FIG_COST__", FIG_COST), ("__FIG_SPEED__", FIG_SPEED), ("__FIG_CAP__", FIG_CAP), ("__FIG_REPORT__", FIG_REPORT),
-                 ("__IC_SHIELD__", ic("shield-check")), ("__IC_SERVER__", ic("server")), ("__IC_LOCK__", ic("lock")), ("__LG_CLOUDS__", lg("amazonwebservices") + lg("googlecloud") + "<b>Your account</b>")):
+                 ("__IC_CLOUD__", ic("cloud")), ("__IC_SHIELD__", ic("shield-check")), ("__IC_SERVER__", ic("server")), ("__IC_LOCK__", ic("lock")),
+                 ("__LG_CLOUDS__", "".join(re.sub(r'style="[^"]*"', f'style="color:{c}"', lg(s)) for s, c in (("amazonwebservices", "#FF9900"), ("microsoftazure", "#0078D4"), ("googlecloud", "#4285F4"))) + "<b>Your account</b>")):
         offer = offer.replace(k, v); deploy = deploy.replace(k, v)
     body = hero + logo_strip() + offer + lifecycle() + ladder + tour + deploy + OSS + svc + clients
     # written for the site root: every relative link and asset gets the page's root prefix

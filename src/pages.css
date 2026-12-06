@@ -550,7 +550,8 @@ body.nav-open{overflow:hidden}
 .dk-chead>div:first-child{display:grid;gap:5px}
 .dk-by{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--i3);white-space:nowrap}
 .dk-by b{font-weight:600;color:var(--i2)}
-.dk-by svg{width:17px;height:17px;flex:none;color:var(--acc)}
+.dk-by svg{width:18px;height:18px;flex:none}
+.dk-by .ic{color:var(--brand)}
 .dk-trust{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);padding-block:clamp(16px,1.8vw,22px)}
 .dk-trust>div{display:flex;gap:12px;align-items:flex-start}
 .dk-trust svg{width:20px;height:20px;flex:none;margin-top:2px;color:var(--acc)}
