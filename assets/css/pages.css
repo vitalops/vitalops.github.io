@@ -914,3 +914,18 @@ body.nav-open{overflow:hidden}
 .stk-u{align-self:flex-start}
 .stk-l:not(:last-child)::after{content:"→";right:-18px;width:18px;height:18px;font:500 13px var(--font);color:#5d6b8f}
 .stk-bars small{padding-left:56px;gap:6px}.stk-bars small span{font-size:10px}
+/* compile: the chip model and the program are drawn into the compiler, which then writes the machine code */
+.cs-cc{position:absolute;left:3%;top:50%;width:25%;height:34%;transform:translateY(-50%) scale(.9);box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;text-align:center;padding:8px;border-radius:10px;border:1px solid #9a4a1a;background:#1a110b;opacity:0;transition:opacity .5s ease,transform .5s ease;z-index:3}
+.cs-cc b{font:600 12px var(--mono);color:#fdba74}.cs-cc small{font:9px/1.35 var(--mono);color:#a3876f}
+.st-3 .cs-cc{opacity:1;transform:translateY(-50%);animation:cs-cc 1.2s ease-in-out .9s 2 alternate}
+@keyframes cs-cc{to{box-shadow:0 0 0 3px rgba(251,146,60,.18),0 0 26px rgba(251,146,60,.35)}}
+.cs-pg{position:absolute;left:3%;top:7%;width:25%;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid #2c3a6b;background:#10172e;font:9px/1.4 var(--mono);color:#c5cee0;opacity:0;z-index:4;pointer-events:none}
+.cs-pg u{display:block;text-decoration:none;color:#7483a6;margin-bottom:2px}
+.st-3 .cs-pg{animation:cs-pg 1.5s ease-in-out forwards}
+@keyframes cs-pg{0%{opacity:0;transform:translateY(-8px)}20%,45%{opacity:1;transform:none}100%{opacity:0;transform:translateY(80px) scale(.5)}}
+.st-3 .cs-cvs .tk{left:13%;top:47%;width:4%;height:6%;padding:0;font-size:0;opacity:0;transition-duration:.9s,.9s,.9s,.9s,.6s,.6s,.6s,.6s,.6s,.7s,.9s;transition-delay:calc(var(--d) * .35)}
+.st-3 .cs-cvs .tk b{font-size:0}
+.cs-ptx{inset:8px 8px 8px 32%;transition:opacity .5s ease 0s,transform .5s ease 0s}
+.st-3 .cs-ptx{transition-delay:1.3s}
+.st-3 .cs-ptx p{animation-delay:calc(1.6s + var(--d))}
+.cs-ptx::before{content:"";position:absolute;right:100%;top:50%;width:calc(4% + 8px);border-top:1px dashed #fb923c}

@@ -212,7 +212,7 @@ apply();})();
 (function(){
   var s=document.querySelector('.cs-stg');if(!s||!('IntersectionObserver' in window))return;
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){s.className='cs-stg st-1';return;}
-  var k=0,timer=null,dur=[3200,3000,3800,4400];
+  var k=0,timer=null,dur=[3200,3000,3800,6200];
   function set(n){s.className='cs-stg st-'+n;}
   function next(){k=(k+1)%4;set(k);timer=setTimeout(next,dur[k]);}
   function go(){if(timer)return;k=0;set(0);timer=setTimeout(next,dur[0]);}
