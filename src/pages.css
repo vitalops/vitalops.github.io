@@ -1008,3 +1008,14 @@ body.nav-open{overflow:hidden}
 .stk-in .stk-p.hot{background:#38bdf8;border-color:#38bdf8;color:#06121d;font-weight:600;border-radius:5px;padding:3px 9px}
 .stk-in .stk-p:first-child{border-radius:5px}
 .stk-bars small span:last-child{white-space:normal;text-align:right;max-width:58px;line-height:1.15}
+/* the finished machine code is shipped: it shrinks and flies out to the left, toward the customer's side,
+   and the "machine code" wire lights up as it goes */
+.st-3 .cs-ptx{animation:cs-ship 1s cubic-bezier(.5,0,.75,0) 5.2s forwards}
+@keyframes cs-ship{0%{transform:none;opacity:1}25%{transform:scale(.92);opacity:1}100%{transform:translateX(-135%) scale(.35);opacity:0}}
+.st-3 .cs-cc{animation:cs-cc 1.2s ease-in-out .9s 2 alternate,cs-ccout .5s ease 5.6s forwards}
+@keyframes cs-ccout{to{opacity:.25}}
+.cs-ship .cs-w.down .cs-line{filter:drop-shadow(0 0 6px #fb923c)}
+.cs-ship .cs-w.down .cs-lb{color:#ea580c}
+.cs-w.down .cs-lb{transition:color .3s}
+@media (prefers-reduced-motion:reduce){.st-3 .cs-ptx,.st-3 .cs-cc{animation:none}}
+.cs-ptx{z-index:5}

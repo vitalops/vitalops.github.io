@@ -1142,8 +1142,8 @@ def inference_page():
         '<u>/*00a0*/</u> <i>STG.E.128</i> desc[UR6][R8.64], R12 ;',
         '<u>/*00b0*/</u> <i>EXIT</i> ;')))
     how = ('<section class="cs" id="how"><div class="wrap"><span class="k">How it works</span>'
-           '<h2>Your machine probes. Our server answers. Your agent applies.</h2>'
-           '<p class="cs-lede">Carnot runs on our server. The VitalOps client and your own coding agent run with you. Numbers go up, code comes back, and the change lands as a pull request.</p>'
+           '<h2>Carnot runs on our server. Your code and data stay with you.</h2>'
+           '<p class="cs-lede">The VitalOps client sends probe results and a description of what your model computes. Carnot sends back machine code, and your coding agent applies it as a pull request.</p>'
            '<div class="cs-d"><div class="cs-side you"><div class="cs-h"><span>Your machines</span><em>weights, prompts and code stay here</em></div><div class="cs-g">'
            + strip(lg("nvidia"), "Your GPUs", "H100, L40S, RTX and more")
            + strip(lg("python"), "VitalOps client", "<code>pip install vitalops</code> · probes each GPU")
