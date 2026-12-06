@@ -958,3 +958,16 @@ body.nav-open{overflow:hidden}
 .stk-l,.stk-l.s1,.stk-l.s2,.stk-l.s3,.stk-l.s4{transform:rotateX(10deg);transform-origin:50% 100%}
 .stk-l:hover,.stk-l:focus-within{transform:translateY(-14px) translateZ(30px)}
 }
+/* scramjit in its own colours, blue into orange: it sits between cimo (blue) and Carnot (orange) */
+.stk-l.s3{--c:#38bdf8;--c2:#fb923c;border:1px solid transparent;
+  background:linear-gradient(180deg,color-mix(in srgb,#7c8cf0 12%,#10152a),#0d1122 70%) padding-box,
+             linear-gradient(90deg,color-mix(in srgb,#38bdf8 55%,#1a2138),color-mix(in srgb,#fb923c 55%,#1a2138)) border-box;
+  box-shadow:0 26px 40px -22px rgba(0,0,0,.8)}
+.stk-l.s3 .stk-r,.stk-l.s3 .stk-u{background:linear-gradient(90deg,#38bdf8,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent!important;width:max-content}
+.stk-l.s3 .stk-u{border-bottom:1px solid #8a9bd8}
+.stk-l.s3 .stk-p.hot:last-child{--c:#fb923c}
+.stk-l.s3 .stk-code i{color:#fb923c}
+/* Inference Studio in the Studio's own palette: graphite surfaces, its blue accent, green for the limit */
+.stk-l.s1{--c:#6f8bff;border:1px solid #2c3546;background:linear-gradient(180deg,#171c26,#0b0e14 75%);box-shadow:0 1px 0 #6f8bff inset,0 26px 40px -22px rgba(0,0,0,.8)}
+.stk-l.s1 .stk-m{background:#0b0e14;border-color:#232a37}
+.stk-l.s1 .stk-t h3{color:#e7e9ef}.stk-l.s1 .stk-t p{color:#b4bac7}
