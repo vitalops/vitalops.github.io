@@ -553,45 +553,49 @@ FAQ_HOME = [
 ]
 
 def inference_page():
-    g = G
-    hero = phero("racks-teal", "AI inference engineering",
-                 "Faster, cheaper inference for <em>open-weight models</em>",
-                 "We help teams plan, tune and run open-weight models on their own hardware, from GPU clusters to Jetson boards. Every change is tested against your evals before it ships.",
-                 [],
-                 [("btn-w", BOOK, "Book an inference review", "calendar", True), ("btn-g", "lab/", "Try the live demos", "play", False)],
-                 shot=g["carousel"]([g["SCREEN_HERO"], g["SCREEN_IDE"]], "Optimize · the runs list · a run ships to production as the clip plays"))
-    # Desk stays a disconnected page, so this page no longer peels back to it (src/peel.js, src/peel.css are kept)
-    prods = {k: dict(v) for k, v in PRODUCTS.items()}
-    blurbs = {"plan": "Estimates throughput, latency and cost for each GPU option, using your traffic.",
-              "optimize": "Finds the fastest engine settings, quantisation and kernels that still pass your evals.",
-              "sim": "Simulates NVIDIA GPUs on a CPU, so you can benchmark kernels in CI without a GPU.",
-              "serve": "An OpenAI-compatible model server with canary rollouts and inference metrics.",
-              "edge": "Compresses models to fit phones, Jetsons and Pis, and fine-tunes them on the device.",
-              "fleet": "Schedules agent workloads across your GPUs and reuses shared prompt prefixes."}
-    for k in prods:
-        prods[k]["blurb"] = blurbs[k]
-    labs = "".join(f'<a class="lcard" href="lab/#{k}"><span class="pc-i">{ic(i)}</span><b>{t}</b><span>{d}</span><em>{ic("play")}Open</em></a>' for k, (t, d, i) in DEMOS.items())
-    sols = "".join(f'<a class="scard" href="solutions/{k}/"><span class="sc-ph" style="background-image:url(\'assets/photos/{ph}.webp\')"></span><span class="sc-b"><span class="pc-i">{ic(v["icon"])}</span><b>{v["name"]}</b><span>{v["short"]}</span></span></a>'
-                   for (k, v), ph in zip(SOLUTIONS.items(), ("gpu-cluster", "racks-teal", "racks-dark", "robot-plant", "aisle-white", "technician")))
-    html = g["HTML"]
-    def cut(start, end):
-        i = html.index(start); j = html.index(end, i) + len(end)
-        return html[i:j]
-    ladder = cut('<section class="ladder"', "</section>")
-    tour = cut('<section class="tour"', '<span id="usecases"></span>').replace('<span id="usecases"></span>', "")
-    svc = cut('<section class="svc"', "</section>").replace("</div>\n</div></section>", f'</div>\n<p class="svc-more"><a class="more" href="services/">All services{ic("arrow-up-right")}</a></p></div></section>')
-    clients = cut('<section class="clients"', "</section>")
-    body = (hero + logo_strip() + lifecycle()
-            + f'<section class="prods" id="products"><div class="wrap">{sec_head("Products", "What we build", "Each product can be used on its own. Used together, they share one configuration format, so the setup Plan sizes for is the one Optimize tunes and Serve runs.")}{cards(prods, "products", root="")}</div></section>'
-            + ladder + tour
-            + f'<section class="labs" id="lab"><div class="wrap">{sec_head("Live demos", "Interactive demos", "Six estimators built on the first-order models our products start from. The products then measure the real numbers on your hardware.")}<div class="lcards">{labs}</div></div></section>'
-            + OSS
-            + f'<section class="sols" id="solutions"><div class="wrap">{sec_head("Solutions", "Where we work")}<div class="scards">{sols}</div></div></section>'
-            + svc + clients)
-    # written for the site root: every relative link and asset gets the page's root prefix
-    body = re.sub(r'((?:href|src)=")(?!https?:|mailto:|#|\{R\}|/|\.\./)', r'\1{R}', body)
-    body = re.sub(r"url\((['\"]?)assets/", r"url(\1{R}assets/", body)
-    page("inference/", "Inference optimisation | VitalOps", "VitalOps helps teams plan, tune and run open-weight models on their own hardware: capacity planning, inference optimisation, a GPU simulator for kernels, serving and monitoring, edge deployment and agent scheduling.", "inference", body, faqs=FAQ_HOME)
+    # One sparse page, in the vision page's frame. It says what hq/OFFERING.md says and nothing more:
+    # no product names, no figures without a source, nothing that is not built described as built.
+    steps = [("You set the floor", "Quality is whatever you check it with today: an evaluation set, logged traffic, a reviewer's judgement. If you have no check yet, we build one with you before anything changes."),
+             ("You name the goal", "Lower cost, faster replies, or more users on the same budget. Pick one. The other two get limits."),
+             ("We tune", "Number formats, engine settings, draft-model decoding, caching. Each change is measured against your goal and your floor, on your traffic. A change that falls below the floor is thrown away."),
+             ("We run it", "A dedicated endpoint with an OpenAI-compatible API, on GPUs reserved for you. You get a report: what changed, what it costs now, and quality before and after.")]
+    lis = "".join(f'<li><h3><i>0{i + 1}</i>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps))
+    runs = [("VitalOps Cloud", "We rent and run the GPUs, on AWS.", "Today"),
+            ("Your cloud account", "The same endpoint, deployed where your data already is.", "Planned"),
+            ("Your hardware", "On premises.", "Planned")]
+    rws = "".join(f'<li><b>{a}</b><span>{b}</span><em>{c}</em></li>' for a, b, c in runs)
+    body = f"""<section class="vz vi"><div class="wrap">
+  <h1 class="vi-h1">Your model, tuned for your application, run for you.</h1>
+  <p class="vz-say">Bring an open-weight model or your own fine-tune. Tell us what matters and how good the answers must stay. We tune the model to that and serve it from GPUs reserved for you.</p>
+  <p class="vi-cta"><a class="btn btn-p" href="{BOOK}" target="_blank" rel="noopener">Book 30 minutes</a><a class="vz-u" href="mailto:{MAIL}">{MAIL}</a></p>
+  <div class="vz-carnot">
+    <h2 class="vz-label">How it works</h2>
+    <ol class="vi-steps">{lis}</ol>
+  </div>
+  <div class="vz-carnot">
+    <h2 class="vz-label">Why per application</h2>
+    <p class="vz-big">A shared API gives everyone the same model. It has nothing to trade.</p>
+    <p class="vz-sub">In the decode steps we have measured, most of the time goes to moving the model's weights through memory. Faster arithmetic does not change that. Storing the weights in fewer bits does, and fewer bits cost accuracy.</p>
+    <p class="vz-sub">How much accuracy you can spend, and where, depends on what your application does with the answers. A support bot, a code reviewer and a nightly batch job tolerate different things. That is what we tune.</p>
+  </div>
+  <div class="vz-carnot">
+    <h2 class="vz-label">Where it runs</h2>
+    <ul class="vi-rows">{rws}</ul>
+  </div>
+  <div class="vz-carnot">
+    <h2 class="vz-label">What is underneath</h2>
+    <p class="vz-sub">Today, open engines: vLLM and SGLang, configured for your model and your traffic.</p>
+    <p class="vz-sub">In development: our own engine, built on <a class="vz-u" href="{{R}}">Carnot</a>, which measures a machine and derives the code that fits it.</p>
+  </div>
+  <div class="vz-carnot">
+    <h2 class="vz-label">Starting</h2>
+    <p class="vz-sub">Every deployment is scoped with you, so there is no signup form. Tell us the model, the traffic, and what you need from it.</p>
+    <p class="vi-cta"><a class="btn btn-p" href="{BOOK}" target="_blank" rel="noopener">Book 30 minutes</a><a class="vz-u" href="mailto:{MAIL}">{MAIL}</a></p>
+  </div>
+</div></section>"""
+    page("inference/", "Inference | VitalOps",
+         "A dedicated endpoint for your open-weight model, tuned to what your application tolerates and run for you on VitalOps Cloud.",
+         "inference", body, ctaband=False, bare=True)
 
 # ───────────────────────── vision (the home page) ─────────────────────────
 # Few words on purpose: the bet, Carnot by name only, and one line on what can be bought today.
@@ -734,10 +738,10 @@ def vision_page():
     <ol class="vz-steps3">{lis}</ol>
     <p class="vz-note">Carnot's first target is AI inference, on GPUs and CPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
   </div>
-  <p class="vz-today">Don't want to wait 5 years? Today we make open-weight models run faster and cheaper on your own hardware. <a class="vz-u" href="{{R}}inference/">Inference optimisation</a></p>
+  <p class="vz-today">Don't want to wait 5 years? Today we run open-weight models for you, tuned to what your application tolerates. <a class="vz-u" href="{{R}}inference/">Inference</a></p>
 </div></section>"""
     page("", "VitalOps · Fast and correct",
-         "VitalOps builds compilers for software that is fast and correct. Today we make open-weight models run faster and cheaper on your own hardware.",
+         "VitalOps builds compilers for software that is fast and correct. Today we run open-weight models for you, tuned to what your application tolerates.",
          "home", body, ctaband=False, bare=True)
 
 # ───────────────────────── other pages ─────────────────────────
@@ -856,7 +860,9 @@ def build(g):
     G.update(g)
     write_assets()
     SCREEN_PLAN_CACHE = screen_plan().replace('id="fig-plan"', 'id="fig-plan-s"')
-    vision_page(); inference_page(); product_pages(); solution_pages(); lab_page(); platform_page(); services_page(); security_page(); company_page(); credits_page()
+    # The site is two pages. The product, solution, platform, services, security, company, demo and credits pages
+    # were withdrawn on 2026-12-06; their functions are kept above, unbuilt, until the founder says to delete them.
+    vision_page(); inference_page()
     write_all()
     urls = [p for p, _ in PAGES]
     sm = "".join(f"<url><loc>https://vitalops.ai/{u}</loc></url>" for u in urls)
