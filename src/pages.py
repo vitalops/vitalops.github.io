@@ -100,15 +100,13 @@ def nav(root, cur):
     return f"""<header class="vnav" id="top"><a class="skip" href="#main">Skip to content</a><div class="wrap vnav-in">
   <a class="logo" href="{root or './'}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
   <nav class="nav-links" id="navLinks" aria-label="Main">
-    {link("inference/#offer", "What you get")}
-    {link("inference/#lifecycle", "How it works")}
+    {link("inference/", "Inference Studio")}
     {link("inference/#tour", "Walkthrough")}
-    {link("inference/#deploy", "Deployment")}
-    {link("inference/#services", "Services")}
+    {link("inference/#stack", "The stack")}
   </nav>
   <div class="nav-act">
     <button class="nav-burger" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <a class="btn btn-p btn-sm" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}<span>Book a review</span></a>
+    <a class="btn btn-p btn-sm" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}<span>Book a walkthrough</span></a>
   </div>
 </div></header>"""
 
@@ -118,7 +116,7 @@ def footer(root):
     <div class="foot-brand"><a class="logo" href="{root or './'}"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
       <p>Compilers for software that is fast and correct, and inference for open-weight models.</p>
       <p class="foot-soc"><a href="https://github.com/vitalops" target="_blank" rel="noopener" aria-label="GitHub">{lg("github")}</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener" aria-label="X">X</a><a href="mailto:{MAIL}">{MAIL}</a></p></div>
-    <div><h4>Inference</h4><a href="{root}inference/#offer">What you get</a><a href="{root}inference/#lifecycle">How it works</a><a href="{root}inference/#tour">Walkthrough</a><a href="{root}inference/#deploy">Deployment and security</a><a href="{root}inference/#services">Services</a></div>
+    <div><h4>Inference Studio</h4><a href="{root}inference/">Overview</a><a href="{root}inference/#tour">Walkthrough</a><a href="{root}inference/#stack">The stack</a></div>
     <div><h4>Open source</h4><a href="{root}oss/">vitalops CLI</a><a href="https://www.cimo.dev" target="_blank" rel="noopener">cimo</a><a href="https://www.scramjit.dev" target="_blank" rel="noopener">scramjit</a></div>
     <div><h4>Company</h4><a href="{BOOK}" target="_blank" rel="noopener">Book a review</a><a href="mailto:{MAIL}">Contact</a><a href="{root}credits/">Photo credits</a></div>
   </div>
@@ -131,11 +129,11 @@ def cta(h2=None, lede=None):
     h2, lede = h2 or CTA_DEFAULT[0], lede or CTA_DEFAULT[1]
     return f"""<section class="cta2" id="contact"><div class="wrap cta2-in">
   <div class="cta2-copy"><span class="k">Get started</span><h2>{h2}</h2><p class="lede">{lede}</p>
-    <div class="hero-cta"><a class="btn btn-p" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book an inference review</a><a class="btn btn-s" href="mailto:{MAIL}">{ic("send")}{MAIL}</a></div></div>
+    <div class="hero-cta"><a class="btn btn-p" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a walkthrough</a><a class="btn btn-s" href="mailto:{MAIL}">{ic("send")}{MAIL}</a></div></div>
   <ol class="cta2-steps">
-    <li><b>{ic("calendar")}Review</b><span>A free 30-minute call. We look at your model, hardware and target and give you an honest estimate.</span></li>
-    <li><b>{ic("flask-conical")}Tune</b><span>We tune your model to your goal and your quality floor. If we don't beat your baseline, you don't pay.</span></li>
-    <li><b>{ic("server")}Run</b><span>We run the endpoint and its monitoring for you and keep re-tuning as traffic changes, under an agreed SLO.</span></li>
+    <li><b>{ic("calendar")}Walkthrough</b><span>A 30-minute call. We show the Studio and you tell us what you run.</span></li>
+    <li><b>{ic("cpu")}Connect</b><span>One machine and one model. You see where the time goes.</span></li>
+    <li><b>{ic("package")}Build</b><span>Your agent applies the first build. If we don't beat your baseline, you don't pay.</span></li>
   </ol>
 </div></section>"""
 
@@ -734,44 +732,218 @@ TOUR_FOLD = [  # product names in the walkthrough become what we do
  ("Fleet schedules agents across your GPUs, sends requests to GPUs that already have their prompt cached, and frees an agent's slot", "We schedule agents across your GPUs, send requests to GPUs that already have their prompt cached, and free an agent's slot"),
 ]
 
+# ───────────────────────── Inference Studio: the mock screens ─────────────────────────
+# Drawn with app.py's parts. Step times on the screens are Carnot's measured ones (Qwen2.5-0.5B, H100, batch 64:
+# hq/context/carnot.md); everything else is a sample workspace.
+def studio_screens():
+    g = G
+    ic_, lg_, stat, st, ab, mb, bh, evt, screen = g["ic"], g["lg"], g["stat"], g["st"], g["ab"], g["mb"], g["bh"], g["evt"], g["screen"]
+    g["NAV_ICON"].update({"Machines": "cpu", "Workloads": "sliders-horizontal", "Pipeline": "workflow", "Simulations": "chart-line", "Builds": "package", "Repositories": "git-branch"})
+    g["NAV_COUNT"].update({"Machines": "3", "Workloads": "3", "Builds": "2"})
+    for k, on in (("s-mach", "Machines"), ("s-work", "Workloads"), ("s-pipe", "Pipeline"), ("s-sim", "Simulations"), ("s-build", "Builds")):
+        g["NAV"][k] = [("chat-prod", [x + ("*" if x == on else "") for x in ("Machines", "Workloads", "Pipeline", "Simulations", "Builds")]), ("Account", ["Repositories", "API keys"])]
+    old_bar = screen.__globals__["appbar"]
+    screen.__globals__["appbar"] = lambda ws="acme-ml", env="prod": old_bar(ws, env).replace("<b>VitalOps</b>", "<b>Inference Studio</b>").replace("Search runs, models, kernels…", "Search")
+    cr = lambda *xs: f' {ic_("chevron-right")} '.join(xs)
+    row = lambda k, v, step=None: f'<b class="dt">{k}</b><span class="dd"{f" data-step={step}" if step else ""}>{v}</span>'
+    done = st("ok", "done")
+
+    mach = f"""
+<div class="ph"><div><div class="crumb">{cr("chat-prod", "Machines", "h100-prod-01")}</div><p class="t1">{lg_("nvidia")}h100-prod-01 <span class="mu">H100 SXM · 80 GB</span></p></div><div class="actions">{ab("Add machine", "plus")}{ab("Measure again", "play", "go")}</div></div>
+<div class="pane">
+  <div>
+    <div class="blk">{bh("Connect a machine", "run on the machine with the GPU", ("copy",))}<pre class="is-term"><b>$</b> pip install vitalops
+<b>$</b> vitalops login --key vo_live_••••7f2c
+<b>$</b> vitalops measure
+<i>  memory      </i><em data-step="1">done</em>
+<i>  compute     </i><em data-step="2">done</em>
+<i>  launches    </i><em data-step="3">done</em>
+<i>  caches      </i><em data-step="4">done</em>
+<span data-step="5">  sent to Inference Studio · project chat-prod</span></pre></div>
+    <div class="blk">{bh("Machines", "3 in this project")}
+      <table class="tbl"><tr><th>Name</th><th>GPU</th><th>Signed in by</th><th>Status</th></tr>
+        <tr class="sel"><td>h100-prod-01</td><td>{lg_("nvidia")} H100 SXM</td><td>Claude Code</td><td data-step="5">{st("ok", "measured")}</td></tr>
+        <tr><td>l40s-batch-02</td><td>{lg_("nvidia")} L40S</td><td>Claude Code</td><td>{st("ok", "measured")}</td></tr>
+        <tr><td>a6000-dev</td><td>{lg_("nvidia")} RTX 6000 Ada</td><td>priya</td><td>{st("mu", "not measured")}</td></tr>
+      </table></div>
+  </div>
+  <aside class="side">
+    <div class="sh"><b>Measurements</b><span class="mu">h100-prod-01</span></div>
+    <div class="kv">{row("Memory", done, 1)}{row("Compute", done, 2)}{row("Launches", done, 3)}{row("Caches", done, 4)}</div>
+    <div class="sh2">Client</div>
+    <div class="kv">{row("Version", "vitalops 0.3")}{row("Key", "vo_live_••••7f2c")}{row("Run by", "Claude Code")}</div>
+    <div class="ai" data-step="5"><b>{ic_("sparkles")}Ready</b>This machine can be used by every workload in chat-prod.</div>
+    <div class="acts" data-step="5">{mb("Describe a workload", "sliders-horizontal", "go", act=True)}</div>
+  </aside>
+</div>"""
+
+    work = f"""
+<div class="ph"><div><div class="crumb">{cr("chat-prod", "Workloads", "daytime-chat")}</div><p class="t1">{lg_("qwen")}daytime-chat <span class="mu">Qwen2.5-0.5B on h100-prod-01</span></p></div><div class="actions">{ab("Duplicate", "copy")}{ab("Save", "check", "go")}</div></div>
+<div class="ptabs"><span class="on">daytime-chat</span><span>nightly-batch</span><span>launch-week</span><span>{ic_("plus")} New</span></div>
+<div class="pane">
+  <div>
+    <div class="blk">{bh("Model and traffic")}<div class="kv is-form">{row("Model", lg_("qwen") + " Qwen2.5-0.5B-Instruct")}{row("Repository", lg_("github") + " acme-ml/chat-server")}{row("Machine", "h100-prod-01 · H100 SXM")}{row("Concurrent users", "64", 1)}{row("Batch size", "64", 2)}{row("Prompt length", "1,200 tokens, typical", 3)}{row("Reply length", "300 tokens, typical", 3)}</div></div>
+    <div class="blk">{bh("Goal")}<div class="is-goal"><span>Cost</span><span class="on" data-step="4">Speed</span><span>Capacity</span></div>
+      <div class="kv is-form">{row("Limit", "cost no higher than today", 4)}{row("Answers", "the same tokens as today", 5)}</div></div>
+  </div>
+  <aside class="side">
+    <div class="sh"><b>Workloads in chat-prod</b></div>
+    <table class="tbl"><tr><th>Name</th><th>Machine</th><th class="n">Batch</th></tr>
+      <tr class="sel"><td>daytime-chat</td><td>H100</td><td class="n">64</td></tr><tr><td>nightly-batch</td><td>L40S</td><td class="n">256</td></tr><tr><td>launch-week</td><td>H100</td><td class="n">256</td></tr></table>
+    <div class="ai" data-step="5"><b>{ic_("sparkles")}One build per workload</b>Each workload gets code built for its model, its machine and its traffic.</div>
+    <div class="acts" data-step="5">{mb("See the pipeline", "workflow", "go", act=True)}</div>
+  </aside>
+</div>"""
+
+    stages = [("Embed", 20, 14), ("Attention", 96, 58), ("MLP", 118, 66), ("Norm", 26, 14), ("Logits", 44, 26), ("Sample", 18, 12)]
+    x = 14; boxes = []
+    for n, (name, a, b) in enumerate(stages):
+        boxes.append(f'<g transform="translate({x} 0)"><rect class="bx" x="0" y="26" width="92" height="96" rx="6"/><text class="nm" x="46" y="44" text-anchor="middle">{name}</text>'
+                     f'<rect class="t0" x="20" y="{112 - a // 2}" width="20" height="{a // 2}" rx="2"/><rect class="t1b" data-step="{n + 1}" x="52" y="{112 - b // 2}" width="20" height="{b // 2}" rx="2"/></g>'
+                     + (f'<path class="ar" d="M{x + 94} 74h10"/>' if n < len(stages) - 1 else ""))
+        x += 106
+    pipe_svg = f'<svg class="is-pipe" viewBox="0 0 652 140"><text class="lgd" x="14" y="14">one decode step</text><rect class="t0" x="478" y="6" width="10" height="10" rx="2"/><text class="lgd" x="493" y="15">today</text><rect class="t1b" x="540" y="6" width="10" height="10" rx="2"/><text class="lgd" x="555" y="15">with the build</text>{"".join(boxes)}<text class="lgd" x="228" y="136" text-anchor="middle">repeated for each of 24 layers</text><path class="br" d="M122 126h212"/></svg>'
+    pipe = f"""
+<div class="ph"><div><div class="crumb">{cr("chat-prod", "Pipeline", "daytime-chat")}</div><p class="t1">{lg_("qwen")}Qwen2.5-0.5B on H100 <span class="mu">batch 64</span></p></div><div class="actions">{ab("Compare workloads", "columns-3")}{ab("Request build", "package", "go")}</div></div>
+<div class="stats">{stat("Step time today", "2.69 ms", "vLLM, measured", "mu", count=False)}{stat("With the build", "1.54 ms", "predicted", "down", count=False)}{stat("Limited by", "Memory", "on this GPU", "mu", count=False)}{stat("Answers", "Same tokens", "checked on your GPU", "ok", count=False)}</div>
+<div class="pane">
+  <div>
+    <div class="blk">{bh("Where the time goes", "h100-prod-01 · daytime-chat", ("maximize-2",))}{pipe_svg}</div>
+    <div class="blk">{bh("Stages")}
+      <table class="tbl"><tr><th>Stage</th><th>Runs</th><th>What changes</th></tr>
+        <tr data-step="2"><td>Attention</td><td>24 per step</td><td>built for this batch and this GPU</td></tr>
+        <tr data-step="3"><td>MLP</td><td>24 per step</td><td>built for this batch and this GPU</td></tr>
+        <tr data-step="5"><td>Logits and sample</td><td>once per step</td><td>joined into one launch</td></tr>
+      </table></div>
+  </div>
+  <aside class="side">
+    <div class="sh"><b>This workload</b><span class="mu">daytime-chat</span></div>
+    <div class="kv">{row("Model", "Qwen2.5-0.5B")}{row("Machine", "H100 SXM")}{row("Batch", "64")}{row("Goal", "Speed")}</div>
+    <div class="ai" data-step="6"><b>{ic_("sparkles")}What there is to win</b>A build for this workload cuts the step from 2.69 ms to 1.54 ms with the same tokens.</div>
+    <div class="acts" data-step="6">{mb("Request build", "package", "go", act=True)}{mb("Simulate first", "chart-line")}</div>
+  </aside>
+</div>"""
+
+    pts = lambda ys, x0=58, dx=70: " ".join(f"{x0 + i * dx},{y}" for i, y in enumerate(ys))
+    h100, l40s = [118, 112, 104, 92, 74, 46], [112, 104, 92, 72, 44, 12]
+    sim_svg = (f'<svg class="is-chart" viewBox="0 0 470 170"><path class="ax" d="M40 8V140H452"/><text class="lgd" x="246" y="164" text-anchor="middle">batch size</text><text class="lgd" x="12" y="78" transform="rotate(-90 12 78)" text-anchor="middle">step time</text>'
+               + "".join(f'<text class="lgd" x="{58 + i * 70}" y="152" text-anchor="middle">{b}</text>' for i, b in enumerate((8, 16, 32, 64, 128, 256)))
+               + f'<path class="lim" d="M40 40H452"/><text class="lgd lm" x="448" y="34" text-anchor="end">latency limit</text>'
+               + f'<polyline class="l1" points="{pts(h100)}"/><polyline class="l2" data-step="2" points="{pts(l40s)}"/>'
+               + "".join(f'<circle class="ms" data-step="3" cx="{58 + i * 70}" cy="{h100[i]}" r="4"/>' for i in (1, 3))
+               + f'<text class="lgd" x="330" y="64">H100</text><text class="lgd" x="330" y="30" data-step="2">L40S</text><circle class="ms" cx="60" cy="16" r="4"/><text class="lgd" x="70" y="20">measured</text><path class="l1" d="M130 16h18"/><text class="lgd" x="154" y="20">predicted</text></svg>')
+    sim = f"""
+<div class="ph"><div><div class="crumb">{cr("chat-prod", "Simulations")}</div><p class="t1">{ic_("chart-line")}Batch size on two machines <span class="mu">Qwen2.5-0.5B</span></p></div><div class="actions">{ab("Export", "download")}{ab("Run simulation", "play", "go")}</div></div>
+<div class="pane">
+  <div>
+    <div class="blk">{bh("Predicted step time", "no GPU time used", ("maximize-2",))}{sim_svg}</div>
+    <div class="blk">{bh("Scenarios", "3 workloads")}
+      <table class="tbl"><tr><th>Workload</th><th>Machine</th><th class="n">Batch</th><th>Result</th></tr>
+        <tr><td>daytime-chat</td><td>H100</td><td class="n">64</td><td data-step="3">{st("ok", "measured, matches the prediction")}</td></tr>
+        <tr data-step="2"><td>nightly-batch</td><td>L40S</td><td class="n">256</td><td>{st("mu", "predicted")}</td></tr>
+        <tr data-step="4" class="sel"><td>launch-week</td><td>L40S</td><td class="n">256</td><td>{st("bad", "over the latency limit")}</td></tr>
+      </table></div>
+  </div>
+  <aside class="side">
+    <div class="sh"><b>Change one thing</b></div>
+    <div class="kv is-form">{row("Users", "64 → 256", 1)}{row("Machine", "H100 → L40S", 2)}{row("Batch size", "8 to 256")}{row("Number format", "as today")}</div>
+    <div class="ai" data-step="4"><b>{ic_("sparkles")}launch-week</b>At batch 256 the L40S goes over your latency limit. The H100 stays inside it.</div>
+    <div class="acts" data-step="4">{mb("Move launch-week to H100", "cpu", "go", act=True)}</div>
+  </aside>
+</div>"""
+
+    build = f"""
+<div class="ph"><div><div class="crumb">{cr("chat-prod", "Builds", "b-0142")}</div><p class="t1">{lg_("github")}acme-ml/chat-server <span class="mu">branch vitalops/daytime-chat</span></p></div><div class="actions">{ab("View diff", "git-branch")}{ab("Open pull request", "upload", "go")}</div></div>
+<div class="stats">{stat("Step time before", "2.69 ms", "measured", "mu", count=False)}{stat("Predicted", "1.54 ms", "by the Studio", "mu", count=False)}{stat("Measured", "1.54 ms", "on h100-prod-01", "down", count=False)}{stat("Answers", "Same tokens", "reference check", "ok", count=False)}</div>
+<div class="pane">
+  <div>
+    <div class="blk">{bh("Your agent", "Claude Code · over MCP")}
+      {evt("10:02", "package", "Received build b-0142 for daytime-chat on H100", "brand")}
+      {evt("10:02", "git-branch", "Cut branch <code>vitalops/daytime-chat</code> from <code>main</code>", "", 1)}
+      {evt("10:04", "file-code", "Fitted the build into <code>serving/engine.py</code> and wrote <code>vitalops.lock</code>", "", 2)}
+      {evt("10:06", "check", "Reference check on h100-prod-01: same tokens as before", "ok", 3)}
+      {evt("10:09", "list-checks", "Repository checks from <code>AGENTS.md</code>: pytest, ruff · passed", "ok", 4)}
+      {evt("10:09", "check", "Committed. Ready for review", "ok", 5)}</div>
+    <div class="blk">{bh("vitalops.lock", "in the branch", ("copy",))}<pre class="is-term is-lock"><i>project   </i>chat-prod
+<i>workloads </i>daytime-chat
+<i>machine   </i>h100-prod-01 · H100 SXM
+<i>build     </i>b-0142</pre></div>
+  </div>
+  <aside class="side">
+    <div class="sh"><b>Built for</b><span class="mu">b-0142</span></div>
+    <div class="kv">{row("Model", "Qwen2.5-0.5B")}{row("Machine", "H100 SXM")}{row("Workload", "daytime-chat")}{row("Batch", "64")}</div>
+    <div class="sh2">Checks</div>
+    <div class="kv">{row("Same tokens", st("ok", "yes"), 3)}{row("Repository checks", st("ok", "passed"), 4)}{row("Predicted against measured", st("ok", "matches"), 5)}</div>
+    <div class="acts" data-step="5">{mb("Open pull request", "upload", "go", act=True)}</div>
+  </aside>
+</div>"""
+    S = dict(
+        mach=screen("st-mach", "studio.vitalops.ai/chat-prod/machines", "s-mach", "3 machines · 2 measured", mach, done="✓ Added", toast="h100-prod-01 is ready for chat-prod", label="Inference Studio: a machine connected with the client and measured"),
+        work=screen("st-work", "studio.vitalops.ai/chat-prod/workloads/daytime-chat", "s-work", "3 workloads", work, done="✓ Saved", toast="daytime-chat saved", label="Inference Studio: a workload described by model, traffic and goal"),
+        pipe=screen("st-pipe", "studio.vitalops.ai/chat-prod/pipeline", "s-pipe", "daytime-chat · H100", pipe, done="✓ Requested", toast="Build b-0142 requested for daytime-chat", label="Inference Studio: the stages of a decode step, today and with the build"),
+        sim=screen("st-sim", "studio.vitalops.ai/chat-prod/simulations", "s-sim", "no GPU in use", sim, done="✓ Moved", toast="launch-week now targets h100-prod-01", label="Inference Studio: predicted step time for several workloads and machines"),
+        build=screen("st-build", "studio.vitalops.ai/chat-prod/builds/b-0142", "s-build", "b-0142 · committed", build, done="✓ Opened", toast="Pull request #418 opened on acme-ml/chat-server", label="Inference Studio: a build applied to a repository by a coding agent, with its checks"))
+    screen.__globals__["appbar"] = old_bar
+    return S
+
+FAQ_STUDIO = [
+ ("What leaves my machine?", "Measurements of your GPU, and a description of the computation your model performs. Your weights and your prompts stay where they are."),
+ ("Which coding agents does it work with?", "Any agent that can run a command or use MCP, Claude Code included. The agent installs the client, describes your model to the Studio, and applies the build to your repository."),
+ ("How do I know the faster code gives the same answers?", "Every build is checked on your own GPU against the code it replaces before your agent commits it. The Studio shows the predicted time beside the measured one."),
+ ("Which GPUs?", "NVIDIA data-centre and workstation GPUs first. Tell us what you run."),
+]
+
 def inference_page():
     g = G
-    hero = phero("racks-teal", "AI inference engineering",
-                 "Faster, cheaper inference for <em>open-weight models</em>",
-                 "Bring an open-weight model or your own fine-tune. We tune it to your goal and your quality floor, and run it on VitalOps Cloud or your own infra. Every change is tested against your evals before it ships.",
+    S = studio_screens()
+    hero = phero("racks-teal", "Inference Studio",
+                 "Your model, as fast as <em>your GPU allows</em>",
+                 "Inference Studio measures your GPU, works out how fast your model can run on it, and sends your coding agent the code that gets there. You review a pull request.",
                  [],
-                 [("btn-w", BOOK, "Book an inference review", "calendar", True), ("btn-g", "#lifecycle", "See how it works", "play", False)],
-                 shot=g["carousel"]([g["SCREEN_HERO"], g["SCREEN_IDE"]], "A tuning run · the runs list · a run ships to production as the clip plays"))
-    html = g["HTML"]
-    def cut(start, end):
-        i = html.index(start); j = html.index(end, i) + len(end)
-        return html[i:j]
-    ladder = cut('<section class="ladder"', "</section>")
-    tour = cut('<section class="tour"', '<span id="usecases"></span>').replace('<span id="usecases"></span>', "")
-    for a, b in TOUR_FOLD:
-        assert a in tour, a
-        tour = tour.replace(a, b)
-    svc = cut('<section class="svc"', "</section>").replace("We built the products from client work, and we still take on projects at a fixed scope and price for teams who'd rather have us do it.",
-                                                            "We also take on single projects at a fixed scope and price.")
-    clients = cut('<section class="clients"', "</section>")
-    # the offering, as sheets: one goal, the quality floor, the guarantee; deployment further down
-    sheets = {label: (cls, inner) for cls, label, inner in INFER_SHEETS}
-    def sheet(label, id_="", alt=False):
-        inner = sheets[label][1]
-        return f'<section class="dk-sheet dk-flow{" dk-alt" if alt else ""}"{f" id={chr(34)}{id_}{chr(34)}" if id_ else ""}><div class="dk-head">{label}</div><div class="dk-inner">{inner}</div></section>'
-    offer = sheet("One goal", "offer") + sheet("The quality floor", alt=True) + sheet("The guarantee")
-    deploy = sheet("Deployment and security", "deploy", alt=True)
-    for k, v in (("__FIG_COST__", FIG_COST), ("__FIG_SPEED__", FIG_SPEED), ("__FIG_CAP__", FIG_CAP), ("__FIG_REPORT__", FIG_REPORT),
-                 ("__IC_CLOUD__", ic("cloud")), ("__IC_SHIELD__", ic("shield-check")), ("__IC_SERVER__", ic("server")), ("__IC_LOCK__", ic("lock")),
-                 ("__LG_CLOUDS__", "".join(re.sub(r'style="[^"]*"', f'style="color:{c}"', lg(s)) for s, c in (("amazonwebservices", "#FF9900"), ("microsoftazure", "#0078D4"), ("googlecloud", "#4285F4"))) + "<b>Your account</b>")):
-        offer = offer.replace(k, v); deploy = deploy.replace(k, v)
-    body = hero + logo_strip() + offer + lifecycle() + ladder + tour + deploy + OSS + svc + clients
-    # written for the site root: every relative link and asset gets the page's root prefix
+                 [("btn-w", BOOK, "Book a walkthrough", "calendar", True), ("btn-g", "#tour", "See how it works", "play", False)],
+                 shot=g["carousel"]([S["pipe"].replace('id="st-pipe"', 'id="st-pipe-h"'), S["build"].replace('id="st-build"', 'id="st-build-h"')], "Pipeline · where a decode step spends its time, today and with the build"))
+    step = g["tour_step"]
+    steps = [
+     step("01 · Connect", "w-connect", "Measure the machine you run on",
+          "Install the client on the machine with the GPU and sign in with a key from the Studio. It runs short measurements on the GPU and sends the results to your project. The Studio opens in any browser, so the machine can be a server you only reach over SSH.",
+          S["mach"], "NVIDIA H100, L40S and RTX-class GPUs. <code>pip install vitalops</code>. Claude Code and other coding agents, over MCP or the command line.",
+          [("key", "One key from the Studio signs the client in."), ("monitor", "Open the Studio from any machine, not only the one being measured."), ("bot", "Your coding agent can install and run the client for you.")], label="What you do"),
+     step("02 · Describe", "w-describe", "Describe the workload",
+          "Say which model, how many users at once, the batch size, how long prompts and replies are, and what to improve. That is one workload. A project holds several: daytime chat and a nightly batch job are different workloads on the same model.",
+          S["work"], "Open-weight models and your own fine-tunes. Your agent reads the model from your repository and describes it to the Studio.",
+          [("sliders-horizontal", "A workload is a few numbers you already know."), ("gauge", "One goal per workload: cost, speed or capacity."), ("badge-check", "You say how exact the answers must stay.")], label="What you set"),
+     step("03 · See", "w-see", "See where the time goes",
+          "The pipeline view shows each stage of a decode step: the time it takes today, and the time it takes with a build made for this model, this GPU and this workload. The gap between them is what there is to win.",
+          S["pipe"], "Any workload in the project, on any machine you have measured.",
+          [("workflow", "Every stage of the step, in order."), ("chart-line", "Today beside the build, per stage."), ("cpu", "What limits the step on this GPU.")], label="What it shows"),
+     step("04 · Simulate", "w-simulate", "Try a workload before you run it",
+          "Change the number of users, the batch size or the GPU, and the Studio predicts the result without using your GPU. When you do run it, the measurement is shown beside the prediction.",
+          S["sim"], "Every machine in the project. Compare two GPUs before renting the second.",
+          [("play", "A prediction takes no GPU time."), ("columns-3", "Workloads and machines side by side."), ("badge-check", "Each prediction is later checked against a measurement.")], label="Why it helps"),
+     step("05 · Build", "w-build", "Your agent applies the build",
+          "The Studio sends code built for one workload. Your coding agent cuts a branch, fits the code into your repository, checks on your GPU that the answers are unchanged, runs your repository's own checks and commits. A small file in the branch records which Studio workloads it was built for.",
+          S["build"], "GitHub and GitLab. Claude Code and other coding agents. The checks your repository already defines.",
+          [("git-branch", "A branch and a pull request, reviewed like any other."), ("badge-check", "Answers checked on your GPU before the commit."), ("chart-line", "Predicted and measured time, side by side.")], label="What you get"),
+    ]
+    tabs = "".join(f'<a href="#{i}"{" class=on" if n == 0 else ""}><i>{n + 1:02d}</i>{t}</a>' for n, (i, t) in enumerate((("w-connect", "Connect"), ("w-describe", "Describe"), ("w-see", "See"), ("w-simulate", "Simulate"), ("w-build", "Build"))))
+    tour = (f'<section class="tour" id="tour" aria-labelledby="h-tour"><div class="wrap"><h2 class="sr-only" id="h-tour">Walkthrough</h2><span class="k tour-k" aria-hidden="true">Walkthrough</span></div>'
+            f'<div class="tour-bar"><nav class="wrap" aria-label="Walkthrough steps">{tabs}</nav></div>{"".join(steps)}</section>')
+    stack = f"""<section class="dk-sheet dk-flow dk-alt" id="stack"><div class="dk-head">The stack</div><div class="dk-inner">
+  <h2>One stack, from the C compiler up.</h2>
+  <div class="dk-grid dk-g4 dk-stackrow">
+    <div class="dk-card"><span class="dk-n">Open source</span><h3>cimo</h3><p>A C compiler written in Python.</p><a class="dk-u" href="https://www.cimo.dev" target="_blank" rel="noopener">cimo.dev</a></div>
+    <div class="dk-card"><span class="dk-n">Open source</span><h3>scramjit</h3><p>Python at native speed, built on cimo.</p><a class="dk-u" href="https://www.scramjit.dev" target="_blank" rel="noopener">scramjit.dev</a></div>
+    <div class="dk-card"><span class="dk-n">Open-source client</span><h3>Carnot</h3><p>Measures a machine and builds the code that fits it. The client that runs on your machine is open source.</p></div>
+    <div class="dk-card dk-on"><span class="dk-n">The product</span><h3>Inference Studio</h3><p>Where you describe workloads, see the pipeline, run simulations and receive builds.</p></div>
+  </div>
+</div></section>"""
+    body = hero + logo_strip() + tour + stack
     body = re.sub(r'((?:href|src)=")(?!https?:|mailto:|#|\{R\}|/|\.\./)', r'\1{R}', body)
     body = re.sub(r"url\((['\"]?)assets/", r"url(\1{R}assets/", body)
-    page("inference/", "Inference | VitalOps",
-         "A dedicated endpoint for your open-weight model, tuned to your goal and your quality floor, on VitalOps Cloud or your own infrastructure. If we don't beat your baseline, you don't pay.",
-         "inference", body, faqs=FAQ_HOME)
+    page("inference/", "Inference Studio | VitalOps",
+         "Inference Studio measures your GPU, works out how fast your model can run on it, and sends your coding agent the code that gets there.",
+         "inference", body, faqs=FAQ_STUDIO,
+         cta_args=("See it on a model like yours", "In a 30-minute call we walk through the Studio with your model and your GPU in mind, and take your questions."))
 
 # ───────────────────────── vision (the home page) ─────────────────────────
 # Few words on purpose: the bet, Carnot by name only, and one line on what can be bought today.
@@ -914,10 +1086,10 @@ def vision_page():
     <ol class="vz-steps3">{lis}</ol>
     <p class="vz-note">Carnot's first target is AI inference, on GPUs and CPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
   </div>
-  <p class="vz-today">Don't want to wait 5 years? Today we run open-weight models for you, tuned to what your application tolerates. <a class="vz-u" href="{{R}}inference/">Inference</a></p>
+  <p class="vz-today">Don't want to wait 5 years? Inference Studio makes your model as fast as your GPU allows, today. <a class="vz-u" href="{{R}}inference/">Inference Studio</a></p>
 </div></section>"""
     page("", "VitalOps · Fast and correct",
-         "VitalOps builds compilers for software that is fast and correct. Today we run open-weight models for you, tuned to what your application tolerates.",
+         "VitalOps builds compilers for software that is fast and correct. Inference Studio makes your model as fast as your GPU allows, today.",
          "home", body, ctaband=False, bare=True)
 
 # ───────────────────────── other pages ─────────────────────────

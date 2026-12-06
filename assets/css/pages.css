@@ -569,3 +569,17 @@ body.nav-open{overflow:hidden}
 @media (max-width:900px){.dk-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.dk-g3{grid-template-columns:1fr}.dk-split{grid-template-columns:1fr}.dk-sheet{min-height:0}}
 @media (max-width:620px){.dk-g4,.dk-g2,.dk-stats{grid-template-columns:1fr}.dk-stat{border-left:0;padding:10px 0 0}.dk-step{grid-template-columns:34px minmax(0,1fr)}.dk-step span:last-child{grid-column:2}
   .dk-lt thead{display:none}.dk-lt tr{display:block;padding:12px 0;border-bottom:1px solid var(--rule)}.dk-lt td{display:block;border:0;padding:2px 0;white-space:normal}.dk-lt td:first-child{white-space:normal}}
+
+/* Inference Studio mock screens: the few parts app.css has no class for */
+.mock .is-term{margin:0;padding:10px 12px;background:#0f172a;color:#cbd5e1;border-radius:6px;font:11px/1.7 var(--mono);white-space:pre;overflow:hidden}
+.mock .is-term b{color:#7f93ff;font-weight:500}.mock .is-term i{font-style:normal;color:#8492a8}.mock .is-term em{font-style:normal;color:#5ce0a2}
+.mock .is-term.is-lock{background:#f8fafc;color:#0f172a;border:1px solid #e2e8f0}.mock .is-term.is-lock i{color:#64748b}
+.mock .is-goal{display:flex;gap:6px;margin:2px 0 10px}.mock .is-goal span{padding:4px 12px;border:1px solid #e2e8f0;border-radius:999px;font-size:11.5px;color:#475569}
+.mock .is-goal .on{background:#eef1ff;border-color:#b9c4ff;color:#3f5cf6;font-weight:600}
+.mock svg.is-pipe,.mock svg.is-chart{display:block;width:100%;height:auto}
+.mock .is-pipe .bx{fill:#f8fafc;stroke:#e2e8f0}.mock .is-pipe .nm{font:600 10px var(--font);fill:#0f172a}.mock .lgd{font:9px var(--mono);fill:#64748b}
+.mock .t0{fill:#cbd5e1}.mock .t1b{fill:#3f5cf6}.mock .is-pipe .ar{stroke:#94a3b8;stroke-width:1.4;fill:none}.mock .is-pipe .br{stroke:#94a3b8;stroke-width:1;fill:none}
+.mock .is-chart .ax{fill:none;stroke:#cbd5e1;stroke-width:1.2}.mock .is-chart .l1{fill:none;stroke:#3f5cf6;stroke-width:2}.mock .is-chart .l2{fill:none;stroke:#f59e0b;stroke-width:2}
+.mock .is-chart .lim{stroke:#ef4444;stroke-width:1.2;stroke-dasharray:4 4;fill:none}.mock .is-chart .lm{fill:#ef4444}.mock .is-chart .ms{fill:#0f172a}
+.dk-stackrow{position:relative}.dk-card.dk-on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand),0 12px 34px rgba(63,92,246,.14)}
+.dk-stackrow .dk-u{margin-top:auto;font-size:14px}
