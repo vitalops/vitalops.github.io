@@ -102,6 +102,7 @@ def nav(root, cur):
   <nav class="nav-links" id="navLinks" aria-label="Main">
     {link("studio/", "Inference Studio")}
     {link("studio/#tour", "Walkthrough")}
+    {link("studio/#how", "How it works")}
     {link("studio/#stack", "The stack")}
   </nav>
   <div class="nav-act">
@@ -1103,7 +1104,32 @@ def inference_page():
              + slab("s3", "Open source", "scramjit", "Ordinary Python, compiled and proved.", "Compiles the Python you already have to native speed, plain loops included, with no rewrite into array code. It also checks that code against formal proofs, so it is shown correct as well as fast.", m_scram, "scramjit.dev")
              + slab("s4", "Open source", "cimo", "One compiler for CPUs and GPUs.", "Other compilers are black boxes, and Carnot cannot optimize through what it cannot see. cimo is ours from source to machine code, on both kinds of chip, so nothing between your model and the hardware is out of reach.", m_cimo, "cimo.dev")
              + '</div><div class="stk-chip"><span>your CPUs and GPUs</span></div></div></section>')
-    body = hero + logo_strip() + tour + stack
+    # how the work is split: the client and the customer's agent on their machine, Carnot on our server
+    nd = lambda icon, name, line, cls="": f'<div class="cs-n {cls}"><span class="cs-i">{ic(icon)}</span><span><b>{name}</b><em>{line}</em></span></div>'
+    wire = lambda n, text, d: f'<div class="cs-w {d}"><span class="cs-no">{n}</span><span class="cs-lb">{text}</span><i class="cs-line"><s></s></i></div>'
+    how = ('<section class="cs" id="how"><div class="wrap"><span class="k">How it works</span>'
+           '<h2>Your machine probes. Our server answers. Your agent applies.</h2>'
+           '<p class="cs-lede">Carnot runs on our server. On your side are two things: the VitalOps client, which probes your GPUs, and the coding agent you already use. Numbers go up, code comes back, and the change lands in your repository as a pull request.</p>'
+           '<div class="cs-d">'
+           '<div class="cs-side you"><div class="cs-h"><span>Your machines</span><em>stays here: weights, prompts, code</em></div>'
+           + nd("cpu", "Your GPUs", "H100, L40S, RTX and more")
+           + nd("terminal", "VitalOps client", "probes each GPU · <code>pip install vitalops</code>", "hot")
+           + nd("bot", "Your coding agent", "Claude Code or another, in your repository", "hot")
+           + nd("git-branch", "Your repository", "a branch and a pull request")
+           + '</div><div class="cs-mid">'
+           + wire("1", "probe results: how each GPU behaves", "up")
+           + wire("2", "a description of your model's computation", "up")
+           + wire("3", "machine code for this workload on this GPU", "down")
+           + '</div><div class="cs-side us"><div class="cs-h"><span>VitalOps server</span><em>stays here: Carnot</em></div>'
+           '<div class="cs-eng"><b>Carnot</b><span>the engine</span><div class="cs-flow"><i>probe results</i><i>model of the chip</i><i>solve</i><i class="hot">code</i></div>'
+           '<p>Works out the code in one pass, with the fastest your model can run on that GPU.</p></div></div></div>'
+           '<ol class="cs-steps">'
+           '<li><b>Probe</b><span>The client runs short probes on each GPU and sends the numbers.</span></li>'
+           '<li><b>Describe</b><span>Your agent reads your repository and sends a description of what your model computes.</span></li>'
+           '<li><b>Build</b><span>Carnot builds a model of your chip and sends back machine code for the workload.</span></li>'
+           '<li><b>Apply</b><span>Your agent fits the code in on a branch, checks the answers on your GPU, runs your checks and opens a pull request.</span></li>'
+           '</ol></div></section>')
+    body = hero + logo_strip() + tour + how + stack
     body = re.sub(r'((?:href|src)=")(?!https?:|mailto:|#|\{R\}|/|\.\./)', r'\1{R}', body)
     body = re.sub(r"url\((['\"]?)assets/", r"url(\1{R}assets/", body)
     page("studio/", "Inference Studio | VitalOps",
