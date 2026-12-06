@@ -749,12 +749,12 @@ def studio_screens():
     done = st("ok", "done")
 
     mach = f"""
-<div class="ph"><div><div class="crumb">{cr("chat-prod", "Machines", "h100-prod-01")}</div><p class="t1">{lg_("nvidia")}h100-prod-01 <span class="mu">4× H100 SXM · NVLink</span></p></div><div class="actions">{ab("Add machine", "plus")}{ab("Measure again", "play", "go")}</div></div>
+<div class="ph"><div><div class="crumb">{cr("chat-prod", "Machines", "h100-prod-01")}</div><p class="t1">{lg_("nvidia")}h100-prod-01 <span class="mu">4× H100 SXM · NVLink</span></p></div><div class="actions">{ab("Add machine", "plus")}{ab("Probe again", "play", "go")}</div></div>
 <div class="pane">
   <div>
     <div class="blk">{bh("Connect a machine", "run on the machine with the GPU", ("copy",))}<pre class="is-term"><b>$</b> pip install vitalops
 <b>$</b> vitalops login --key vo_live_••••7f2c
-<b>$</b> vitalops measure
+<b>$</b> vitalops probe
 <i>  memory      </i><em data-step="1">done</em>
 <i>  compute     </i><em data-step="2">done</em>
 <i>  launches    </i><em data-step="3">done</em>
@@ -762,14 +762,14 @@ def studio_screens():
 <span data-step="5">  sent to Inference Studio · project chat-prod</span></pre></div>
     <div class="blk">{bh("Machines", "4 in this project")}
       <table class="tbl"><tr><th>Name</th><th>GPU</th><th>Signed in by</th><th>Status</th></tr>
-        <tr class="sel"><td>h100-prod-01</td><td>{lg_("nvidia")} 4× H100 SXM</td><td>Claude Code</td><td data-step="5">{st("ok", "measured")}</td></tr>
-        <tr><td>h100-prod-02</td><td>{lg_("nvidia")} 4× H100 SXM</td><td>Claude Code</td><td>{st("ok", "measured")}</td></tr>
-        <tr><td>l40s-batch-01</td><td>{lg_("nvidia")} 2× L40S</td><td>Claude Code</td><td>{st("ok", "measured")}</td></tr>
-        <tr><td>a6000-dev</td><td>{lg_("nvidia")} 1× RTX 6000 Ada</td><td>Priya Nair</td><td>{st("ok", "measured")}</td></tr>
+        <tr class="sel"><td>h100-prod-01</td><td>{lg_("nvidia")} 4× H100 SXM</td><td>Claude Code</td><td data-step="5">{st("ok", "probed")}</td></tr>
+        <tr><td>h100-prod-02</td><td>{lg_("nvidia")} 4× H100 SXM</td><td>Claude Code</td><td>{st("ok", "probed")}</td></tr>
+        <tr><td>l40s-batch-01</td><td>{lg_("nvidia")} 2× L40S</td><td>Claude Code</td><td>{st("ok", "probed")}</td></tr>
+        <tr><td>a6000-dev</td><td>{lg_("nvidia")} 1× RTX 6000 Ada</td><td>Priya Nair</td><td>{st("ok", "probed")}</td></tr>
       </table></div>
   </div>
   <aside class="side">
-    <div class="sh"><b>Measurements</b><span class="mu">h100-prod-01</span></div>
+    <div class="sh"><b>Probes</b><span class="mu">h100-prod-01</span></div>
     <div class="kv">{row("Memory", done, 1)}{row("Compute", done, 2)}{row("Launches", done, 3)}{row("Caches", done, 4)}</div>
     <div class="sh2">Client</div>
     <div class="kv">{row("Version", "vitalops 0.3")}{row("Key", "vo_live_••••7f2c")}{row("Run by", "Claude Code")}</div>
@@ -899,7 +899,7 @@ def studio_screens():
                 f'<div class="ist-tool"><span class="ib">{ic_("folder")}</span><span class="ib">{ic_("download")}</span><i class="sep"></i><span class="ib">{ic_("rotate-ccw")}</span><span class="ib">{ic_("rotate-cw")}</span><i class="sep"></i><span class="ib on">{ic_("mouse-pointer-2") if os.path.exists(os.path.join(HERE, "icons/lucide/mouse-pointer-2.svg")) else ic_("maximize-2")}</span><span class="ib">{ic_("search")}</span><i class="sep"></i>'
                 f'<span class="run">{ic_("play")}Simulate</span><span class="run b">{ic_("package")}Request build</span><span class="grow"></span><span class="key">{ic_("key")}Your model key · Claude</span></div>'
                 f'<div class="ist-body{"" if props else " noprops"}">{tree(sel)}<div class="ist-mid"><div class="ist-tabs">{tabs}</div>{centre}{bottom}</div>{props}</div>'
-                f'<div class="ist-status"><i class="dot ok"></i>{status}<span class="grow"></span><span>4 machines · 11 GPUs measured</span><span>Carnot 0.4</span></div></div></figure></div>')
+                f'<div class="ist-status"><i class="dot ok"></i>{status}<span class="grow"></span><span>4 machines · 11 GPUs probed</span><span>Carnot 0.4</span></div></div></figure></div>')
 
     # ── the one mark: today on the left, the fastest possible on the right; the bar's length is how much there is
     #    to win, the filled part is what a build has won (measured), the hollow tick is what was predicted
@@ -928,7 +928,7 @@ def studio_screens():
     cmd = lambda c: f'<code class="cmd">{c}</code>'
     attention = (chg("triangle-alert", "warn", "nightly-batch finished after 06:00 on 3 nights this week", "seen in production on l40s-batch-01", tag("Proposal ready", "pr"))
                  + chg("rotate-cw", "warn", "bge-m3 changed in acme-ml/search", "1 build is out of date", cmd("vitalops build embed-docs"), 3)
-                 + chg("cpu", "", "Driver updated on l40s-batch-01", "its measurements are out of date", cmd("vitalops measure"), 4))
+                 + chg("cpu", "", "Driver updated on l40s-batch-01", "its probes are out of date", cmd("vitalops probe"), 4))
     bottom_o = f'<div class="ist-bot att"><div class="bt"><span class="on">{ic_("list-checks")}Needs attention <em>3</em></span><span>History</span><span class="grow"></span><span class="mu">each has one command your agent can run</span></div><div class="cgs">{attention}</div></div>'
     props_o = ('<aside class="ist-pr"><div class="hd">PROPERTIES<span>nightly-batch · H100</span></div>'
                + '<h5>' + ic_("chevron-down") + 'THIS CELL</h5>' + kvp(("Workload", "nightly-batch"), ("Model", "Qwen2.5-7B"), ("Machines", "H100 SXM · 8 GPUs"), ("State", tag("Proposed", "pr")), ("Goal", "done by 06:00"))
@@ -1024,7 +1024,7 @@ def studio_screens():
                + '</aside>')
     mid = lambda html: f'<div class="ist-page amain">{html}</div>'
     S = dict(
-        mach=shell("st-mach", "Machines", mid(mach), status="h100-prod-01 measured", label="Inference Studio: machines connected with the client and measured", done="✓ Added", toast="h100-prod-01 is ready for chat-prod", sel="h100-prod-01"),
+        mach=shell("st-mach", "Machines", mid(mach), status="h100-prod-01 probed", label="Inference Studio: machines connected with the client and probed", done="✓ Added", toast="h100-prod-01 is ready for chat-prod", sel="h100-prod-01"),
         over=shell("st-over", "Overview", overview, props_o, bottom_o, status="3 need attention", label="Inference Studio: every workload on every kind of machine, most to win first", sel="nightly-batch"),
         path=shell("st-path", "Path", path, props_p, status="daytime-chat · within its limit", label="Inference Studio: one workload's path from input to answer, down to a stage of one decode step"),
         scen=shell("st-scen", "Scenarios", scen, "", ask, status="batch-overnight · every limit met", label="Inference Studio: a scenario as edits to the plan, with the table before and after", sel="nightly-batch"),
@@ -1040,8 +1040,8 @@ def studio_screens():
     return S
 
 FAQ_STUDIO = [
- ("How is this different from running Claude ourselves?", "An agent on its own improves code by trial: change something, time it, try again. Inference Studio runs on Carnot, our proprietary compiler built on the physics of the chip. Carnot measures your GPU and works out the machine code for your model in one pass, with no trial runs on your hardware. It also tells you the fastest your model can run on that GPU, so you know how close you are. Your agent then applies the code and checks it."),
- ("What leaves my machine?", "Measurements of your GPU, and a description of the computation your model performs. Your weights and your prompts stay where they are."),
+ ("How is this different from running Claude ourselves?", "An agent on its own improves code by trial: change something, time it, try again. Inference Studio runs on Carnot, our proprietary compiler built on the physics of the chip. Carnot probes your GPU, builds a model of how it behaves, and works out the machine code for your model in one pass, with no trial runs on your hardware. It also tells you the fastest your model can run on that GPU, so you know how close you are. Your agent then applies the code and checks it."),
+ ("What leaves my machine?", "The results of the probes the client runs on your GPU, and a description of the computation your model performs. Your weights and your prompts stay where they are."),
  ("Which coding agents does it work with?", "Any agent that can run a command or use MCP, Claude Code included. The agent installs the client, describes your model to the Studio, and applies the build to your repository."),
  ("How do I know the faster code gives the same answers?", "Every build is checked on your own GPU against the code it replaces before your agent commits it. The Studio shows the predicted time beside the measured one."),
  ("Which GPUs?", "NVIDIA data-centre and workstation GPUs first. Tell us what you run."),
@@ -1052,20 +1052,20 @@ def inference_page():
     S = studio_screens()
     hero = phero("racks-teal", "Inference Studio",
                  "Your model, as fast as <em>your GPU allows</em>",
-                 "Inference Studio measures your GPU, works out how fast your model can run on it, and sends your coding agent the code that gets there. You review a pull request.",
+                 "Inference Studio probes your GPU, works out how fast your model can run on it, and sends your coding agent the code that gets there. You review a pull request.",
                  [],
                  [("btn-w", BOOK, "Book a walkthrough", "calendar", True), ("btn-g", "#tour", "See how it works", "play", False)],
                  shot=S["rec"])
     step = g["tour_step"]
     steps = [
-     step("01 · Connect", "w-connect", "Measure the machine you run on",
-          "Install the client on each machine with GPUs and sign in with a key from the Studio. It runs short measurements on the GPU and sends the results to your project. The Studio opens in any browser, so the machine can be a server you only reach over SSH.",
+     step("01 · Connect", "w-connect", "Probe the machine you run on",
+          "Install the client on each machine with GPUs and sign in with a key from the Studio. It runs short probes on the GPU: memory, compute, launches, caches. From the results the Studio builds a model of how that machine behaves. The Studio opens in any browser, so the machine can be a server you only reach over SSH.",
           S["mach"], "NVIDIA H100, L40S and RTX-class GPUs. <code>pip install vitalops</code>. Claude Code and other coding agents, over MCP or the command line.",
-          [("key", "One key from the Studio signs the client in."), ("monitor", "Open the Studio from any machine, not only the one being measured."), ("bot", "Your coding agent can install and run the client for you.")], label="What you do"),
+          [("key", "One key from the Studio signs the client in."), ("monitor", "Open the Studio from any machine, including one with no GPU."), ("bot", "Your coding agent can install and run the client for you.")], label="What you do"),
      step("02 · Overview", "w-overview", "See where there is most to win",
           "One table holds every workload on every kind of machine you have. Each cell carries the same bar: where you are today, what a build is predicted to give, what it gave when measured, and the fastest this machine can go. The longest bars are where the effort pays. The Studio also proposes where each workload should run.",
           S["over"], "Several models, several kinds of input, several machines, several GPUs in a machine.",
-          [("columns-3", "Every workload and every machine in one view."), ("sparkles", "Placements proposed from what the Studio has measured."), ("list-checks", "What is out of date, with the one command that fixes it.")], label="What it shows"),
+          [("columns-3", "Every workload and every machine in one view."), ("sparkles", "Placements proposed from the Studio's model of your machines."), ("list-checks", "What is out of date, with the one command that fixes it.")], label="What it shows"),
      step("03 · Path", "w-path", "Follow one workload from input to answer",
           "Open a cell to see that workload's path: the input, how requests are routed and batched, each machine and each GPU, and the output. The Studio lays it out and marks the part with the least slack. From a GPU you can go down to one decode step and to each stage of it.",
           S["path"], "Any workload in the project. Production is watched by the client that is already there.",
@@ -1082,20 +1082,32 @@ def inference_page():
     tabs = "".join(f'<a href="#{i}"{" class=on" if n == 0 else ""}><i>{n + 1:02d}</i>{t}</a>' for n, (i, t) in enumerate((("w-connect", "Connect"), ("w-overview", "Overview"), ("w-path", "Path"), ("w-scenarios", "Scenarios"), ("w-changes", "Changes"))))
     tour = (f'<section class="tour" id="tour" aria-labelledby="h-tour"><div class="wrap"><h2 class="sr-only" id="h-tour">Walkthrough</h2><span class="k tour-k" aria-hidden="true">Walkthrough</span></div>'
             f'<div class="tour-bar"><nav class="wrap" aria-label="Walkthrough steps">{tabs}</nav></div>{"".join(steps)}</section>')
-    stack = f"""<section class="dk-sheet dk-flow dk-alt" id="stack"><div class="dk-head">The stack</div><div class="dk-inner">
-  <h2>One stack, from the C compiler up.</h2>
-  <div class="dk-grid dk-g4 dk-stackrow">
-    <div class="dk-card"><span class="dk-n">Open source</span><h3>cimo</h3><p>A C compiler written in Python.</p><a class="dk-u" href="https://www.cimo.dev" target="_blank" rel="noopener">cimo.dev</a></div>
-    <div class="dk-card"><span class="dk-n">Open source</span><h3>scramjit</h3><p>Python at native speed, built on cimo.</p><a class="dk-u" href="https://www.scramjit.dev" target="_blank" rel="noopener">scramjit.dev</a></div>
-    <div class="dk-card"><span class="dk-n">Open-source client</span><h3>Carnot</h3><p>Measures a machine and builds the code that fits it. The client that runs on your machine is open source.</p></div>
-    <div class="dk-card dk-on"><span class="dk-n">The product</span><h3>Inference Studio</h3><p>Where you describe workloads, see the pipeline, run simulations and receive builds.</p></div>
-  </div>
-</div></section>"""
+    def slab(cls, role, name, line, para, motif, link=""):
+        a = f'<a class="stk-u" href="https://www.{link}" target="_blank" rel="noopener">{link} <i aria-hidden="true">↗</i></a>' if link else ""
+        return (f'<div class="stk-l {cls}"><div class="stk-t"><span class="stk-r">{role}</span><h3>{name}</h3><b>{line}</b><p>{para}</p>{a}</div>'
+                f'<div class="stk-m" aria-hidden="true">{motif}</div></div>')
+    pill = lambda t, c="": f'<span class="stk-p {c}">{t}</span>'
+    arr = '<i class="stk-a">→</i>'
+    m_studio = ('<div class="stk-bars">' + "".join(f'<span><em>{n}</em><i class="stk-bar"><b style="width:{w}%"></b><u style="left:{u}%"></u></i></span>' for n, w, u in (("chat", 62, 66), ("search", 0, 58), ("batch", 30, 74)))
+                + '<small><span>today</span><span>fastest possible</span></small></div>')
+    m_carnot = f'<div class="stk-row">{pill("probe")}{arr}{pill("model")}{arr}{pill("solve")}{arr}{pill("machine code", "hot")}</div><small>one pass, no trial runs</small>'
+    m_scram = (f'<pre class="stk-code"><i>for</i> row <i>in</i> rows:\n    total += score(row)</pre>'
+               f'<div class="stk-row">{arr}{pill("native speed", "hot")}{pill("proved correct", "hot")}</div>')
+    m_cimo = f'<div class="stk-row">{pill("one compiler")}{arr}<span class="stk-fork">{pill("CPUs", "hot")}{pill("GPUs", "hot")}</span></div><small>nothing in between that we cannot see into</small>'
+    stack = ('<section class="stk" id="stack"><div class="wrap"><span class="stk-k">The stack</span>'
+             '<h2>We own every layer between your model and the chip.</h2>'
+             '<p class="stk-lede">A layer we do not own is a layer we cannot make faster. So each one is ours, and the two at the bottom are open source.</p>'
+             '<div class="stk-top"><span>your model · your traffic</span></div><div class="stk-stack">'
+             + slab("s1", "What you use", "Inference Studio", "See it, try it, decide.", "Every workload on every machine you run, what a change would do before you make it, and the evidence once it is made.", m_studio)
+             + slab("s2", "What makes it fast", "Carnot", "The compiler that knows your chip.", "Carnot probes your GPU and builds a model of how it behaves. From that model it works out the machine code for your workload in one pass, and the fastest that workload can run there.", m_carnot)
+             + slab("s3", "Open source", "scramjit", "Ordinary Python, compiled and proved.", "Compiles the Python you already have to native speed, plain loops included, with no rewrite into array code. It also checks that code against formal proofs, so it is shown correct as well as fast.", m_scram, "scramjit.dev")
+             + slab("s4", "Open source", "cimo", "One compiler for CPUs and GPUs.", "Other compilers are black boxes, and Carnot cannot optimize through what it cannot see. cimo is ours from source to machine code, on both kinds of chip, so nothing between your model and the hardware is out of reach.", m_cimo, "cimo.dev")
+             + '</div><div class="stk-chip"><span>your CPUs and GPUs</span></div></div></section>')
     body = hero + logo_strip() + tour + stack
     body = re.sub(r'((?:href|src)=")(?!https?:|mailto:|#|\{R\}|/|\.\./)', r'\1{R}', body)
     body = re.sub(r"url\((['\"]?)assets/", r"url(\1{R}assets/", body)
     page("studio/", "Inference Studio | VitalOps",
-         "Inference Studio measures your GPU, works out how fast your model can run on it, and sends your coding agent the code that gets there.",
+         "Inference Studio probes your GPU, works out how fast your model can run on it, and sends your coding agent the code that gets there.",
          "studio", body, faqs=FAQ_STUDIO,
          cta_args=("See it on a model like yours", "In a 30-minute call we walk through the Studio with your model and your GPU in mind, and take your questions."))
 
@@ -1236,7 +1248,7 @@ def vision_page():
   <div class="vz-carnot">
     <h2 class="vz-label">Carnot <span>· in research</span></h2>
     <p class="vz-big">A compiler for anything, against everything.</p>
-    <p class="vz-sub">Carnot measures a machine, models its physics, and solves for the implementation of your logic that fits it.</p>
+    <p class="vz-sub">Carnot probes a machine, models its physics, and solves for the implementation of your logic that fits it.</p>
     <ol class="vz-steps3">{lis}</ol>
     <p class="vz-note">Carnot's first target is AI inference, on GPUs and CPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
   </div>

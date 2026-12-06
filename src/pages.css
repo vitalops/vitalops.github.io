@@ -736,3 +736,41 @@ body.nav-open{overflow:hidden}
 .mock.rec .vo-ripple{border-color:#c7d2ff}
 .ist .cg.hov,.ist .sed.hov{background:#161d30}.ist .run.hov,.ist-tabs span.hov{color:#fff;background:#1c2540}
 .rec .car-bar{margin-top:12px}
+/* the stack: four slabs, the Studio on top, each wider than the one above, standing on the chip */
+.stk{background:radial-gradient(90% 60% at 50% 0,#151c3d 0,#0a0e1c 60%);color:#cbd5e1;padding:clamp(64px,10vh,120px) 0}
+.stk-k{font:500 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#9fbcff}
+.stk h2{margin:14px 0 12px;font-size:clamp(28px,3.6vw,46px);line-height:1.08;letter-spacing:-.03em;color:#fff;max-width:18em;text-wrap:balance}
+.stk-lede{margin:0 0 clamp(32px,5vh,56px);max-width:38em;font-size:17px;line-height:1.55;color:#aab4c8}
+.stk-top,.stk-chip{display:flex;justify-content:center}
+.stk-top span{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8ea0c4;padding:0 0 26px;position:relative}
+.stk-top span::after{content:"";position:absolute;left:50%;bottom:4px;height:18px;border-left:1px dashed #44507a}
+.stk-stack{display:flex;flex-direction:column;align-items:center}
+.stk-l{--c:#6f8bff;position:relative;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:center;padding:clamp(20px,2.6vw,32px) clamp(20px,3vw,38px);
+  border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 34%,#1a2138);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 13%,#10152a),#0d1122 70%);
+  box-shadow:0 -1px 0 color-mix(in srgb,var(--c) 60%,transparent) inset,0 26px 40px -22px rgba(0,0,0,.8);margin-top:-10px;transition:transform .25s ease}
+.stk-l:first-child{margin-top:0}.stk-l:hover{transform:translateY(-4px)}
+.stk-l.s1{width:70%;z-index:4;--c:#6f8bff}.stk-l.s2{width:80%;z-index:3;--c:#fb923c}.stk-l.s3{width:90%;z-index:2;--c:#34d399}.stk-l.s4{width:100%;z-index:1;--c:#38bdf8}
+.stk-l.s2,.stk-l.s3,.stk-l.s4{padding-top:calc(clamp(20px,2.6vw,32px) + 10px)}
+.stk-r{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.stk-t h3{margin:8px 0 2px;font-size:clamp(22px,2.2vw,28px);letter-spacing:-.02em;color:#fff}
+.stk-t b{display:block;font-size:16px;font-weight:600;color:#e6ebf5;margin-bottom:8px}
+.stk-t p{margin:0;font-size:14.5px;line-height:1.55;color:#a7b1c6;max-width:34em}
+.stk-u{display:inline-block;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--c);text-decoration:none}.stk-u i{font-style:normal}.stk-u:hover{text-decoration:underline}
+.stk-m{display:grid;gap:10px;justify-items:start;padding:16px 18px;border-radius:12px;background:rgba(5,8,18,.55);border:1px solid #1d2540}
+.stk-m small{font:11px var(--mono);color:#7483a6}
+.stk-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.stk-p{font:500 12px var(--mono);padding:5px 10px;border-radius:999px;border:1px solid #2b3557;color:#c5cee0;background:#121830;white-space:nowrap}
+.stk-p.hot{border-color:color-mix(in srgb,var(--c) 60%,#1a2138);color:var(--c);background:color-mix(in srgb,var(--c) 12%,#0d1122)}
+.stk-a{font-style:normal;color:#5d6b8f}
+.stk-fork{display:grid;gap:6px}
+.stk-code{margin:0;font:12px/1.6 var(--mono);color:#c5cee0;white-space:pre}.stk-code i{font-style:normal;color:var(--c)}
+.stk-bars{display:grid;gap:9px;width:100%}.stk-bars span{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:8px}.stk-bars em{font:11px var(--mono);font-style:normal;color:#8ea0c4}
+.stk-bar{position:relative;height:9px;border-left:2px solid #8b93a6;border-right:2px solid #34d399;background:repeating-linear-gradient(135deg,#232b45 0 3px,#151b30 3px 6px)}
+.stk-bar b{position:absolute;left:0;top:0;bottom:0;background:var(--c)}.stk-bar u{position:absolute;top:-3px;bottom:-3px;border-left:2px dotted #c7d2ff}
+.stk-bars small{display:flex;justify-content:space-between;padding-left:56px}
+.stk-chip{margin-top:-8px}
+.stk-chip span{width:100%;box-sizing:border-box;text-align:center;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#7483a6;padding:26px 0 16px;border-radius:0 0 18px 18px;border:1px solid #1d2540;border-top:0;
+  background:repeating-linear-gradient(90deg,#141a30 0 10px,#0e1326 10px 20px)}
+@media (max-width:860px){.stk-l,.stk-l.s1,.stk-l.s2,.stk-l.s3{width:100%;grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.stk-l{transition:none}}
+.stk-bars small span{white-space:nowrap}.stk-u{color:var(--c)!important}
