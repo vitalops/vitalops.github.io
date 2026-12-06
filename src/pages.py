@@ -765,7 +765,7 @@ def studio_screens():
         <tr class="sel"><td>h100-prod-01</td><td>{lg_("nvidia")} 4× H100 SXM</td><td>Claude Code</td><td data-step="5">{st("ok", "measured")}</td></tr>
         <tr><td>h100-prod-02</td><td>{lg_("nvidia")} 4× H100 SXM</td><td>Claude Code</td><td>{st("ok", "measured")}</td></tr>
         <tr><td>l40s-batch-01</td><td>{lg_("nvidia")} 2× L40S</td><td>Claude Code</td><td>{st("ok", "measured")}</td></tr>
-        <tr><td>a6000-dev</td><td>{lg_("nvidia")} 1× RTX 6000 Ada</td><td>Priya Nair</td><td>{st("mu", "not measured")}</td></tr>
+        <tr><td>a6000-dev</td><td>{lg_("nvidia")} 1× RTX 6000 Ada</td><td>Priya Nair</td><td>{st("ok", "measured")}</td></tr>
       </table></div>
   </div>
   <aside class="side">
@@ -885,70 +885,126 @@ def studio_screens():
             return f'<div class="grp">{ic_("chevron-down" if open_ else "chevron-right")}{ic_("folder")}<b>{name}</b><em>{n}</em></div>' + (f'<div class="kids">{ks}</div>' if open_ else "")
         return ('<aside class="ist-ex"><div class="hd">EXPLORER<span>' + ic_("plus") + ic_("refresh-cw") + ic_("list-filter") + '</span></div><div class="q">' + ic_("search") + 'Filter</div>'
                 + '<div class="proj">' + ic_("chevron-down") + '<b>chat-prod</b></div>'
-                + grp("Workloads", 3, [("daytime-chat", "sliders-horizontal", "", "ok"), ("rag-answers", "sliders-horizontal", "", "ok"), ("nightly-batch", "sliders-horizontal", "", "warn")])
-                + grp("Machines", 3, [("h100-prod-01", "cpu", "4 GPU", "ok"), ("h100-prod-02", "cpu", "4 GPU", "ok"), ("l40s-batch-01", "cpu", "2 GPU", "ok")])
+                + grp("Workloads", 4, [("nightly-batch", "sliders-horizontal", "", "warn"), ("rag-answers", "sliders-horizontal", "", "ok"), ("daytime-chat", "sliders-horizontal", "", "ok"), ("embed-docs", "sliders-horizontal", "", "warn")])
+                + grp("Machines", 4, [("h100-prod-01", "cpu", "4 GPU", "ok"), ("h100-prod-02", "cpu", "4 GPU", "ok"), ("l40s-batch-01", "cpu", "2 GPU", "ok"), ("a6000-dev", "cpu", "1 GPU", "ok")])
                 + grp("Builds", 2, [("b-0142", "package", "", "ok"), ("b-0139", "package", "", "mu")])
-                + grp("Repositories", 1, [("acme-ml/chat-server", "git-branch", "", "ok")])
-                + grp("Simulations", 4, [], False) + '</aside>')
+                + grp("Models", 2, [("Qwen2.5-7B", "box", "", "ok"), ("bge-m3", "box", "", "warn")])
+                + grp("Scenarios", 2, [], False) + '</aside>')
     def shell(id_, tab, centre, props="", bottom="", status="Ready", label="", done=None, toast=None, sel="daytime-chat"):
         d = (f' data-done="{H.escape(done)}"' if done else "") + (f' data-toast="{H.escape(toast)}"' if toast else "")
-        tabs = "".join(f'<span class="{"on" if x == tab else ""}">{ic_(i)}{x}</span>' for x, i in (("Pipeline", "workflow"), ("Machines", "cpu"), ("Simulation", "chart-line"), ("Build", "package")))
+        tabs = "".join(f'<span class="{"on" if x == tab else ""}">{ic_(i)}{x}</span>' for x, i in (("Overview", "columns-3"), ("Path", "workflow"), ("Scenarios", "copy"), ("Changes", "list-checks"), ("Machines", "cpu")))
         menu = "".join(f"<span>{m}</span>" for m in ("File", "Edit", "View", "Project", "Workload", "Help"))
         return (f'<div class="frame" data-title="{H.escape(label)}"><figure class="mock dark ist" id="{id_}" role="img" aria-label="{H.escape(label)}"{d}><div class="app" aria-hidden="true">'
                 f'<div class="ist-menu"><span class="lgo">IS</span>{menu}<span class="crumbs">chat-prod {ic_("chevron-right")} <b>{tab}</b></span><span class="srch">{ic_("search")}Search<kbd>Ctrl K</kbd></span><span class="who"><i>PN</i>Priya Nair</span></div>'
                 f'<div class="ist-tool"><span class="ib">{ic_("folder")}</span><span class="ib">{ic_("download")}</span><i class="sep"></i><span class="ib">{ic_("rotate-ccw")}</span><span class="ib">{ic_("rotate-cw")}</span><i class="sep"></i><span class="ib on">{ic_("mouse-pointer-2") if os.path.exists(os.path.join(HERE, "icons/lucide/mouse-pointer-2.svg")) else ic_("maximize-2")}</span><span class="ib">{ic_("search")}</span><i class="sep"></i>'
                 f'<span class="run">{ic_("play")}Simulate</span><span class="run b">{ic_("package")}Request build</span><span class="grow"></span><span class="key">{ic_("key")}Your model key · Claude</span></div>'
                 f'<div class="ist-body{"" if props else " noprops"}">{tree(sel)}<div class="ist-mid"><div class="ist-tabs">{tabs}</div>{centre}{bottom}</div>{props}</div>'
-                f'<div class="ist-status"><i class="dot ok"></i>{status}<span class="grow"></span><span>3 machines · 10 GPUs measured</span><span>Carnot 0.4</span></div></div></figure></div>')
+                f'<div class="ist-status"><i class="dot ok"></i>{status}<span class="grow"></span><span>4 machines · 11 GPUs measured</span><span>Carnot 0.4</span></div></div></figure></div>')
 
-    # the pipeline canvas: inputs, a router, machines with their GPUs, outputs; and the selected GPU's decode step
-    def node(x, y, w, h, kind, title, sub, body="", cls="", step=None):
-        return f'<div class="nd {kind} {cls}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"{f" data-step={step}" if step else ""}><small>{kind}</small><b>{title}</b><span>{sub}</span>{body}</div>'
-    def gpus(n, name, util, sel=-1):
-        return '<div class="gp">' + "".join(f'<i class="{"sel" if k == sel else ""}"><u>{name}</u><em style="height:{u}%"></em><s>{k}</s></i>' for k, u in enumerate(util[:n])) + '</div>'
-    def edge(x1, y1, x2, y2, cls=""):
-        m = (x1 + x2) / 2
-        return f'<path class="{cls}" d="M{x1} {y1}C{m} {y1} {m} {y2} {x2} {y2}"/>'
-    edges = "".join((edge(166, 46, 204, 118), edge(166, 126, 204, 132), edge(166, 206, 204, 146, "b"),
-                     edge(296, 118, 336, 62), edge(296, 132, 336, 184), edge(296, 146, 336, 290, "b"),
-                     edge(560, 62, 598, 92), edge(560, 184, 598, 100), edge(560, 290, 598, 296, "b")))
-    stages = [("Embed", 30, 22), ("Attention", 92, 58), ("MLP", 100, 60), ("Norm", 26, 20), ("Logits", 52, 30), ("Sample", 34, 12)]
-    strip = "".join(f'<div class="sg"><b>{n}</b><i><em class="a" style="height:{a * .34:.0f}px"></em><em class="b" data-step="{k + 1}" style="height:{b * .34:.0f}px"></em></i></div>' + ('<u></u>' if k < 5 else "") for k, (n, a, b) in enumerate(stages))
-    canvas = (f'<div class="ist-info"><span>3 inputs</span><span>3 machines · 10 GPUs</span><span>2 outputs</span><span class="rev">To review</span><span class="chip"><i class="dot warn"></i>nightly-batch finishes after 06:00 {ic_("chevron-right")}</span><span class="grow"></span><span class="zoom">{ic_("search")}86%</span></div>'
-              f'<div class="ist-cv"><svg class="eg" viewBox="0 0 722 440" preserveAspectRatio="none">{edges}</svg>'
-              + node(14, 10, 152, 72, "input", "Chat", "64 users at once", '<p>1,200 tokens in · 300 out</p>')
-              + node(14, 90, 152, 72, "input", "RAG answers", "16 users at once", '<p>6,000 tokens in · 400 out</p>')
-              + node(14, 170, 152, 72, "input", "Nightly batch", "40,000 documents", '<p>2,000 tokens in · 150 out</p>', "b")
-              + node(204, 92, 92, 80, "router", "Router", "by input", '<p>batch 64 · 256</p>')
-              + node(336, 10, 224, 106, "machine", "h100-prod-01", "4× H100 SXM · Qwen2.5-7B", gpus(4, "H100", (72, 68, 74, 70), 0), "sel")
-              + node(336, 132, 224, 106, "machine", "h100-prod-02", "4× H100 SXM · Qwen2.5-7B", gpus(4, "H100", (66, 70, 64, 69)))
-              + node(336, 246, 224, 88, "machine", "l40s-batch-01", "2× L40S · Qwen2.5-7B", gpus(2, "L40S", (96, 94)), "b warn")
-              + node(598, 60, 116, 72, "output", "Replies", "streamed", '<p>under 2 s to first token</p>')
-              + node(598, 260, 116, 72, "output", "Summaries", "files", '<p>done by 06:00</p>', "b")
-              + f'<div class="ist-strip"><div class="st-h"><b>Decode step</b><span>h100-prod-01 · GPU 0 · daytime-chat</span><span class="lg"><i class="a"></i>today<i class="b"></i>with the build</span></div><div class="st-r">{strip}</div></div></div>')
-    bottom = (f'<div class="ist-bot"><div class="bt"><span class="on">{ic_("sparkles")}Describe</span><span>Simulation runs <em>4</em></span><span>Agent log</span><span class="grow"></span><span class="mu">uses your model key</span></div>'
-              f'<div class="say"><p class="me">64 people chat at once and replies must start within two seconds. 16 analysts ask about long documents. Every night 40,000 documents are summarised by 6 am.</p>'
-              f'<p class="it" data-step="2">{ic_("check")}Made 3 workloads: <b>daytime-chat</b>, <b>rag-answers</b>, <b>nightly-batch</b>. Placed chat and RAG on the two H100 machines and the batch on the L40S machine.</p>'
-              f'<p class="it warn" data-step="4">{ic_("triangle-alert")}At 40,000 documents the L40S machine finishes after 06:00. Simulate moving the batch to the H100 machines overnight?</p></div></div>')
+    # ── the one mark: today on the left, the fastest possible on the right; the bar's length is how much there is
+    #    to win, the filled part is what a build has won (measured), the hollow tick is what was predicted
+    def mark(head, won=0, pred=None, step=None):
+        pr = f'<u style="left:{pred}%"></u>' if pred is not None else ""
+        return f'<span class="mk" style="width:{head}%"><i{f" data-step={step}" if step else ""} style="width:{won}%"></i>{pr}</span>'
+    tag = lambda text, kind="": f'<i class="tag {kind}">{text}</i>'
     kvp = lambda *rows: '<div class="pkv">' + "".join(f'<b>{k}</b><span>{v}</span>' for k, v in rows) + '</div>'
-    props = ('<aside class="ist-pr"><div class="hd">PROPERTIES<span>h100-prod-01</span></div>'
-             + '<h5>' + ic_("chevron-down") + 'MACHINE</h5>' + kvp(("Name", "h100-prod-01"), ("GPUs", "4× H100 SXM"), ("Link", "NVLink"), ("Measured", '<i class="tag ok">Measured</i>'), ("Client", "vitalops 0.4"))
-             + '<h5>' + ic_("chevron-down") + 'WORKLOADS HERE</h5>' + kvp(("daytime-chat", "2 replicas × 2 GPUs"), ("rag-answers", "shares the replicas"))
-             + '<h5>' + ic_("chevron-down") + 'DECODE STEP · GPU 0</h5><div class="fl"><div><span>Today</span><i style="width:100%"></i></div><div><span>With the build</span><i class="b" data-step="5" style="width:66%"></i></div><div><span>Fastest possible</span><i class="f" style="width:58%"></i></div></div>'
-             + '<h5>' + ic_("chevron-down") + 'BUILD</h5>' + kvp(("Build", "b-0142"), ("Branch", "vitalops/daytime-chat"), ("Answers", '<i class="tag ok">Same tokens</i>'), ("Predicted", '<i class="tag ok">Matches measured</i>'))
-             + '<h5>' + ic_("chevron-down") + 'FOUND BY YOUR AGENT</h5>' + kvp(("This build", "1 change"), ("Reported", '<i class="tag">Sent to VitalOps</i>'), ("Status", '<i class="tag ok" data-step="6">In Carnot 0.5</i>'))
-             + '</aside>')
+    legend = '<span class="mk-lg"><i class="t"></i>today<i class="p"></i>predicted<i class="w"></i>measured<i class="f"></i>fastest possible</span>'
+    def cell(m="", t_="", sub="", cls="", step=None):
+        return f'<td class="{cls}"{f" data-step={step}" if step else ""}>{m}<span class="cs">{t_}<em>{sub}</em></span></td>' if (m or t_) else '<td class="no">not placed</td>'
+    def wl(name, model, goal, dot="ok"):
+        return f'<td class="wl"><b><i class="dot {dot}"></i>{name}</b><span>{model}</span><em>{goal}</em></td>'
+
+    # 1. the table: workloads by kind of machine, most to win first
+    rows = "".join((
+        f'<tr class="sel">{wl("nightly-batch", "Qwen2.5-7B", "done by 06:00", "warn")}{cell(mark(62, 0, 58), tag("Proposed", "pr"), "finishes in time", "prop", 2)}{cell(mark(92, 18, 20), tag("In production", "warn"), "b-0139 · late")}{cell()}</tr>',
+        f'<tr>{wl("rag-answers", "Qwen2.5-7B", "first token within 3 s")}{cell(mark(70, 0, 64), tag("No build"), "request one")}{cell()}{cell()}</tr>',
+        f'<tr>{wl("daytime-chat", "Qwen2.5-7B", "first token within 2 s")}{cell(mark(46, 66, 64), tag("In production", "ok"), "b-0142")}{cell(mark(54, 0, 50), tag("Predicted"), "not placed")}{cell(mark(40, 60, 62), tag("Build ready"), "b-0140 · dev")}</tr>',
+        f'<tr>{wl("embed-docs", "bge-m3", "cost", "warn")}{cell()}{cell(mark(38, 40, 44), tag("Out of date", "warn"), "the model changed")}{cell()}</tr>'))
+    overview = (f'<div class="ist-info"><span>4 workloads</span><span>3 kinds of machine · 11 GPUs</span><span class="rev">Sorted by</span><span class="chip">most to win {ic_("chevron-down")}</span><span class="grow"></span>{legend}</div>'
+                f'<div class="ist-tbl"><table><tr><th>Workload</th><th>{lg_("nvidia")}H100 SXM<em>8 GPUs · 2 machines</em></th><th>{lg_("nvidia")}L40S<em>2 GPUs · 1 machine</em></th><th>{lg_("nvidia")}RTX 6000 Ada<em>1 GPU · dev</em></th></tr>{rows}</table>'
+                f'<div class="ist-prop" data-step="2">{ic_("sparkles")}<span><b>Proposed by the Studio.</b> Run nightly-batch on the H100 machines between 22:00 and 06:00, when chat is quiet. Predicted to finish before the deadline with no new hardware.</span><span class="run">{ic_("copy")}Open as a scenario</span></div></div>')
+    def chg(icon, cls, title, detail, right, step=None):
+        return f'<div class="cg"{f" data-step={step}" if step else ""}><span class="ci {cls}">{ic_(icon)}</span><span class="ct"><b>{title}</b><em>{detail}</em></span>{right}</div>'
+    cmd = lambda c: f'<code class="cmd">{c}</code>'
+    attention = (chg("triangle-alert", "warn", "nightly-batch finished after 06:00 on 3 nights this week", "seen in production on l40s-batch-01", tag("Proposal ready", "pr"))
+                 + chg("rotate-cw", "warn", "bge-m3 changed in acme-ml/search", "1 build is out of date", cmd("vitalops build embed-docs"), 3)
+                 + chg("cpu", "", "Driver updated on l40s-batch-01", "its measurements are out of date", cmd("vitalops measure"), 4))
+    bottom_o = f'<div class="ist-bot att"><div class="bt"><span class="on">{ic_("list-checks")}Needs attention <em>3</em></span><span>History</span><span class="grow"></span><span class="mu">each has one command your agent can run</span></div><div class="cgs">{attention}</div></div>'
+    props_o = ('<aside class="ist-pr"><div class="hd">PROPERTIES<span>nightly-batch · H100</span></div>'
+               + '<h5>' + ic_("chevron-down") + 'THIS CELL</h5>' + kvp(("Workload", "nightly-batch"), ("Model", "Qwen2.5-7B"), ("Machines", "H100 SXM · 8 GPUs"), ("State", tag("Proposed", "pr")), ("Goal", "done by 06:00"))
+               + '<h5>' + ic_("chevron-down") + 'THE MARK</h5><div class="mk-big">' + mark(100, 0, 58) + '<div><span>today</span><span>fastest possible</span></div></div>'
+               + kvp(("Today", "on the L40S machine"), ("Predicted", "here, with a build"), ("Measured", "not run yet"), ("Fastest possible", "on H100 SXM"))
+               + '<h5>' + ic_("chevron-down") + 'PLACEMENT</h5>' + kvp(("Now", "l40s-batch-01 · 2 GPUs"), ("Proposed", "both H100 machines"), ("When", "22:00 to 06:00"), ("Shares with", "daytime-chat, rag-answers"))
+               + '<h5>' + ic_("chevron-down") + 'PRODUCTION</h5>' + kvp(("Watched by", "the client"), ("This week", tag("Late on 3 nights", "warn")), ("Prediction", tag("Trusted here", "ok")))
+               + '</aside>')
+
+    # 2. the path: one workload's route as lanes the Studio lays out, then down the ladder to a stage
+    def lane(title, slack, body, tight=False):
+        return f'<div class="ln{" tight" if tight else ""}"><div class="lh"><b>{title}</b>{tag("least slack", "warn") if tight else ""}<span class="sl"><i style="width:{slack}%"></i></span></div>{body}</div>'
+    card = lambda title, *lines, cls="": f'<div class="cd {cls}"><b>{title}</b>' + "".join(f"<span>{x}</span>" for x in lines) + '</div>'
+    def gcard(name, sel=-1):
+        g_ = "".join(f'<i class="{"sel" if k == sel else ""}"><s>GPU {k}</s>{mark(100, 66 if name.endswith("01") else 64, 64)}</i>' for k in range(4))
+        return f'<div class="cd mc"><b>{name}</b><span>4× H100 SXM · NVLink · 2 copies of the model</span><div class="gl">{g_}</div></div>'
+    stg = "".join(f'<div class="sg2{" sel" if n == "Attention" else ""}"><b>{n}</b>{mark(h, w, w - 2, k + 1)}</div>' for k, (n, h, w) in enumerate((("Embed", 30, 50), ("Attention", 96, 70), ("MLP", 100, 68), ("Norm", 26, 40), ("Logits", 52, 62), ("Sample", 34, 80))))
+    path = (f'<div class="ist-info"><span class="chip">{ic_("sliders-horizontal")}daytime-chat {ic_("chevron-down")}</span><span>64 users at once</span><span>first token within 2 s</span><span class="grow"></span>{legend}</div>'
+            '<div class="ist-path"><div class="lanes">'
+            + lane("Input", 70, card("Chat", "64 users at once", "1,200 tokens in · 300 out", "busiest 09:00 to 18:00"))
+            + lane("Routing", 22, card("Router", "by kind of input", "to the H100 machines") + card("Batch", "64 requests a step", "waits for a full batch", cls="warnc"), True)
+            + lane("Machines and GPUs", 55, gcard("h100-prod-01", 0) + gcard("h100-prod-02"))
+            + lane("Output", 64, card("Replies", "streamed", "first token within 2 s") + card("In production", "within its limit this week", cls="okc"))
+            + '</div><div class="req"><h6>One request, start to finish</h6><div class="rb"><i class="w" style="flex:30">waits for a batch</i><i style="flex:22">reads the prompt</i><i class="d" style="flex:40">writes the reply, one decode step a token</i><i style="flex:8">sent</i></div><p>The wait is the part with the least slack. A build acts on the reply: each decode step below.</p></div>'
+            + f'<div class="ladder"><span>Fleet</span>{ic_("chevron-right")}<span>h100-prod-01</span>{ic_("chevron-right")}<span>GPU 0</span>{ic_("chevron-right")}<b>One decode step</b>{ic_("chevron-right")}<span>Attention</span><span class="grow"></span><em>build b-0142</em></div>'
+            f'<div class="stgs">{stg}</div></div>')
+    props_p = ('<aside class="ist-pr"><div class="hd">PROPERTIES<span>Batch</span></div>'
+               + '<h5>' + ic_("chevron-down") + 'LEAST SLACK</h5>' + kvp(("Where", "Routing"), ("Why", "requests wait for a full batch"), ("Costs", "time to first token"))
+               + '<h5>' + ic_("chevron-down") + 'PROPOSED</h5><p class="pp">' + ic_("sparkles") + 'Send a batch when it is full or after a short wait, whichever comes first. Predicted to bring the first token well inside the limit.</p>'
+               + '<h5>' + ic_("chevron-down") + 'STAGE · ATTENTION</h5><div class="mk-big">' + mark(100, 70, 68) + '<div><span>today</span><span>fastest possible</span></div></div>'
+               + kvp(("Runs", "28 times a step"), ("Limited by", "memory"), ("Build", "b-0142"), ("Answers", tag("Same tokens", "ok")), ("Predicted", tag("Matches measured", "ok")))
+               + '</aside>')
+
+    # 3. a scenario: a short list of edits, the table before and after
+    def mini(title, cells, cls=""):
+        r = "".join(f'<tr><td class="wl"><b>{n}</b></td><td class="{c1}">{m1}</td><td class="{c2}">{m2}</td><td class="lim {lc}">{lim}</td></tr>' for n, m1, c1, m2, c2, lim, lc in cells)
+        return f'<div class="mini {cls}"><h6>{title}</h6><table><tr><th></th><th>H100 SXM</th><th>L40S</th><th>Limit</th></tr>{r}</table></div>'
+    before = mini("Today", [("nightly-batch", "", "no", mark(92, 18, 20), "", "late", "bad"), ("rag-answers", mark(70, 0, 64), "", "", "no", "met", "ok"), ("daytime-chat", mark(46, 66, 64), "", "", "no", "met", "ok")])
+    after = mini("With this scenario", [("nightly-batch", mark(62, 0, 58), "chg", "", "no", "met", "ok"), ("rag-answers", mark(70, 0, 64), "", "", "no", "met", "ok"), ("daytime-chat", mark(46, 66, 64), "", "", "no", "met at twice the users", "ok")], "aft")
+    ask = (f'<div class="ist-bot qa"><div class="bt"><span class="on">{ic_("sparkles")}Ask</span><span class="grow"></span><span class="mu">uses your model key</span></div>'
+           f'<div class="say"><p class="me">what if chat doubles while the batch runs overnight on the H100s?</p><p class="it" data-step="2">{ic_("check")}Added edit 2. Every limit is still met. The path with the least slack is routing for daytime-chat.</p></div></div>')
+    holds = ('<div class="holds"><h6>What holds, and what it rests on</h6>'
+             + chg("check", "ok", "nightly-batch done by 06:00", "predicted on H100 SXM · the build is not made yet", tag("Predicted", "pr"))
+             + chg("check", "ok", "daytime-chat first token within 2 s at 128 users", "build b-0142 · predictions on this machine have matched", tag("Trusted here", "ok"))
+             + chg("check", "ok", "rag-answers first token within 3 s", "unchanged by this scenario", tag("Unchanged"))
+             + chg("triangle-alert", "warn", "Least slack: routing for daytime-chat", "requests wait for a full batch", tag("Open the path")) + '</div>')
+    scen = (f'<div class="ist-info"><span class="chip">{ic_("copy")}batch-overnight {ic_("chevron-down")}</span><span>2 edits</span><span>{tag("Proposed by the Studio", "pr")}</span><span class="grow"></span><span class="run">{ic_("upload")}Share</span><span class="run b">{ic_("check")}Apply</span></div>'
+            f'<div class="ist-scn"><div class="eds"><h6>Edits to the plan</h6>'
+            f'<div class="sed"><i>1</i><span><b>Move nightly-batch</b> from l40s-batch-01 to the H100 machines, 22:00 to 06:00</span></div>'
+            f'<div class="sed" data-step="2"><i>2</i><span><b>Chat users</b> 64 → 128</span></div>'
+            f'<div class="sed add">{ic_("plus")}<span>Add an edit</span></div>'
+            f'<h6>What it takes</h6><div class="sed nt">{ic_("package")}<span>1 build: nightly-batch on H100 SXM</span></div><div class="sed nt">{ic_("cpu")}<span>No new hardware. l40s-batch-01 is freed.</span></div>'
+            f'<h6>To apply</h6><code class="cmd">vitalops apply batch-overnight</code></div>'
+            f'<div class="cmp">{before}<div class="arr">{ic_("chevron-right")}</div>{after}{holds}</div></div>')
+
+    # 4. changes: what needs attention, and what happened, with the evidence
+    hist = (chg("package", "ok", "Build b-0142 applied to acme-ml/chat-server", "branch vitalops/daytime-chat · pull request #418 · by Claude Code", tag("Merged", "ok"))
+            + chg("check", "ok", "b-0142 checked on h100-prod-01", "same tokens · repository checks passed · predicted matches measured", tag("Evidence", ""), 1)
+            + chg("sparkles", "", "Your agent found 1 change beyond b-0142", "tokenizer ran on the GPU thread between steps · sent to VitalOps", tag("In Carnot 0.5", "ok"), 2)
+            + chg("git-branch", "", "Plan written to acme-ml/chat-server", "vitalops.lock · by the client", tag("Committed", "")))
+    changes = (f'<div class="ist-info"><span>Needs attention <b>3</b></span><span>History</span><span class="grow"></span><span class="chip">{ic_("list-filter")}Everyone and every agent</span></div>'
+               f'<div class="ist-chg"><h6>Needs attention</h6>{attention}<h6>Earlier</h6>{hist}</div>')
+    props_c = ('<aside class="ist-pr"><div class="hd">EVIDENCE<span>b-0142</span></div>'
+               + '<h5>' + ic_("chevron-down") + 'BUILT FOR</h5>' + kvp(("Workload", "daytime-chat"), ("Model", "Qwen2.5-7B"), ("Machines", "H100 SXM"), ("Carnot", "0.4"))
+               + '<h5>' + ic_("chevron-down") + 'CHECKS</h5>' + kvp(("Answers", tag("Same tokens", "ok")), ("Repository", tag("Checks passed", "ok")), ("Predicted", tag("Matches measured", "ok")))
+               + '<h5>' + ic_("chevron-down") + 'THE MARK</h5><div class="mk-big">' + mark(100, 66, 64) + '<div><span>today</span><span>fastest possible</span></div></div>'
+               + '<h5>' + ic_("chevron-down") + 'IN THE REPOSITORY</h5>' + kvp(("Branch", "vitalops/daytime-chat"), ("Pull request", "#418"), ("By", "Claude Code"), ("Lock file", "vitalops.lock"))
+               + '<h5>' + ic_("chevron-down") + 'FOUND BY YOUR AGENT</h5>' + kvp(("Changes", "1"), ("Reported", tag("Sent to VitalOps")), ("Fixed in", tag("Carnot 0.5", "ok")))
+               + '</aside>')
     mid = lambda html: f'<div class="ist-page amain">{html}</div>'
-    # what the agent found beyond the build goes back to VitalOps and into the next Carnot
-    build = build.replace('    <div class="blk">' + bh("vitalops.lock", "in the branch", ("copy",)),
-                          f'    <div class="blk">{bh("Found by your agent", "beyond the build")}<table class="tbl"><tr><th>Change</th><th>By</th><th>Reported</th><th>Carnot</th></tr>'
-                          f'<tr data-step="5"><td>Tokenizer ran on the GPU thread between steps</td><td>Claude Code</td><td>{st("ok", "sent to VitalOps")}</td><td>{st("brand", "fixed in 0.5")}</td></tr></table></div>\n'
-                          '    <div class="blk">' + bh("vitalops.lock", "in the branch", ("copy",)))
     S = dict(
         mach=shell("st-mach", "Machines", mid(mach), status="h100-prod-01 measured", label="Inference Studio: machines connected with the client and measured", done="✓ Added", toast="h100-prod-01 is ready for chat-prod", sel="h100-prod-01"),
-        pipe=shell("st-pipe", "Pipeline", canvas, props, bottom, status="Simulated 10:12 · 1 to review", label="Inference Studio: the pipeline canvas, from inputs through a router to machines with several GPUs", done="✓ Simulated", toast="Simulation queued: nightly-batch on the H100 machines"),
-        sim=shell("st-sim", "Simulation", mid(sim), status="No GPU in use", label="Inference Studio: predicted step time for several workloads and machines", done="✓ Moved", toast="nightly-batch now runs on the H100 machines overnight", sel="nightly-batch"),
-        build=shell("st-build", "Build", mid(build), status="b-0142 committed", label="Inference Studio: a build applied to a repository by a coding agent, with its checks", done="✓ Opened", toast="Pull request #418 opened on acme-ml/chat-server", sel="b-0142"))
+        over=shell("st-over", "Overview", overview, props_o, bottom_o, status="3 need attention", label="Inference Studio: every workload on every kind of machine, most to win first", sel="nightly-batch"),
+        path=shell("st-path", "Path", path, props_p, status="daytime-chat · within its limit", label="Inference Studio: one workload's path from input to answer, down to a stage of one decode step"),
+        scen=shell("st-scen", "Scenarios", scen, "", ask, status="batch-overnight · every limit met", label="Inference Studio: a scenario as edits to the plan, with the table before and after", sel="nightly-batch"),
+        chg=shell("st-chg", "Changes", changes, props_c, status="3 need attention", label="Inference Studio: what needs attention and what happened, with the evidence for a build", sel="b-0142"))
     screen.__globals__["appbar"] = old_bar
     return S
 
@@ -968,27 +1024,31 @@ def inference_page():
                  "Inference Studio measures your GPU, works out how fast your model can run on it, and sends your coding agent the code that gets there. You review a pull request.",
                  [],
                  [("btn-w", BOOK, "Book a walkthrough", "calendar", True), ("btn-g", "#tour", "See how it works", "play", False)],
-                 shot=g["carousel"]([S["pipe"].replace('id="st-pipe"', 'id="st-pipe-h"'), S["build"].replace('id="st-build"', 'id="st-build-h"')], "Pipeline · inputs, routing, machines and GPUs on one canvas"))
+                 shot=g["carousel"]([S["over"].replace('id="st-over"', 'id="st-over-h"'), S["path"].replace('id="st-path"', 'id="st-path-h"')], "Overview · every workload on every kind of machine, most to win first"))
     step = g["tour_step"]
     steps = [
      step("01 · Connect", "w-connect", "Measure the machine you run on",
           "Install the client on each machine with GPUs and sign in with a key from the Studio. It runs short measurements on the GPU and sends the results to your project. The Studio opens in any browser, so the machine can be a server you only reach over SSH.",
           S["mach"], "NVIDIA H100, L40S and RTX-class GPUs. <code>pip install vitalops</code>. Claude Code and other coding agents, over MCP or the command line.",
           [("key", "One key from the Studio signs the client in."), ("monitor", "Open the Studio from any machine, not only the one being measured."), ("bot", "Your coding agent can install and run the client for you.")], label="What you do"),
-     step("02 · Describe", "w-describe", "Describe the traffic. See the pipeline.",
-          "Say in plain words who uses the model and what they need. The Studio turns that into workloads you can edit, and draws the pipeline: each kind of input, how requests are routed and batched, every machine and each GPU in it, and where the answers go. Select a GPU to see where one decode step spends its time, today and with a build.",
-          S["pipe"], "Several inputs, several machines, several GPUs in a machine. Your own model key for the plain-words part: Claude and other models.",
-          [("sparkles", "Plain words in, workloads out. You can edit every number."), ("workflow", "One canvas for the whole path, from input to answer."), ("cpu", "For each GPU: today, with the build, and the fastest it can go.")], label="What it shows"),
-     step("03 · Simulate", "w-simulate", "Try a change before you run it",
-          "Move a workload to another machine, change the batch size, add users. The Studio predicts the result without using your GPUs and flags what will miss its limit. When you do run it, the measurement is shown beside the prediction.",
-          S["sim"], "Every machine in the project. Compare two GPUs before renting the second.",
-          [("play", "A prediction takes no GPU time."), ("columns-3", "Workloads and machines side by side."), ("badge-check", "Each prediction is later checked against a measurement.")], label="Why it helps"),
-     step("04 · Build", "w-build", "Your agent applies the build",
-          "The Studio sends code built for one workload on one machine. Your coding agent cuts a branch, fits the code into your repository, checks on your GPU that the answers are unchanged, runs your repository's own checks and commits. Anything your agent improves beyond the build is reported to us, and the next release does it for everyone.",
-          S["build"], "GitHub and GitLab. Claude Code and other coding agents. The checks your repository already defines.",
-          [("git-branch", "A branch and a pull request, reviewed like any other."), ("badge-check", "Answers checked on your GPU before the commit."), ("chart-line", "Predicted and measured time, side by side.")], label="What you get"),
+     step("02 · Overview", "w-overview", "See where there is most to win",
+          "One table holds every workload on every kind of machine you have. Each cell carries the same bar: where you are today, what a build is predicted to give, what it gave when measured, and the fastest this machine can go. The longest bars are where the effort pays. The Studio also proposes where each workload should run.",
+          S["over"], "Several models, several kinds of input, several machines, several GPUs in a machine.",
+          [("columns-3", "Every workload and every machine in one view."), ("sparkles", "Placements proposed from what the Studio has measured."), ("list-checks", "What is out of date, with the one command that fixes it.")], label="What it shows"),
+     step("03 · Path", "w-path", "Follow one workload from input to answer",
+          "Open a cell to see that workload's path: the input, how requests are routed and batched, each machine and each GPU, and the output. The Studio lays it out and marks the part with the least slack. From a GPU you can go down to one decode step and to each stage of it.",
+          S["path"], "Any workload in the project. Production is watched by the client that is already there.",
+          [("workflow", "The whole path, laid out for you."), ("triangle-alert", "The bottleneck is marked, wherever it is."), ("cpu", "Down to one stage of one step on one GPU.")], label="What it shows"),
+     step("04 · Scenarios", "w-scenarios", "Try a change before you make it",
+          "A scenario is a short list of edits to the plan: move a workload, add users, change a batch size. Type it in plain words or change a number. The Studio shows the table before and after and which limits hold, without using your GPUs.",
+          S["scen"], "Your own model key for the plain-words part: Claude and other models.",
+          [("copy", "A what-if is a few edits you can read."), ("play", "A prediction takes no GPU time."), ("check", "Applying it is one command for your agent.")], label="Why it helps"),
+     step("05 · Changes", "w-changes", "Your agent applies it. You see the evidence.",
+          "The Studio sends code built for one workload on one kind of machine. Your coding agent fits it into your repository on a branch, checks on your GPU that the answers are unchanged, runs your repository's checks and opens a pull request. Anything your agent improves beyond the build is reported to us, and the next release does it for everyone.",
+          S["chg"], "GitHub and GitLab. Claude Code and other coding agents. The checks your repository already defines.",
+          [("git-branch", "A branch and a pull request, reviewed like any other."), ("badge-check", "Answers checked on your GPU before the commit."), ("chart-line", "Predicted and measured, side by side.")], label="What you get"),
     ]
-    tabs = "".join(f'<a href="#{i}"{" class=on" if n == 0 else ""}><i>{n + 1:02d}</i>{t}</a>' for n, (i, t) in enumerate((("w-connect", "Connect"), ("w-describe", "Describe"), ("w-simulate", "Simulate"), ("w-build", "Build"))))
+    tabs = "".join(f'<a href="#{i}"{" class=on" if n == 0 else ""}><i>{n + 1:02d}</i>{t}</a>' for n, (i, t) in enumerate((("w-connect", "Connect"), ("w-overview", "Overview"), ("w-path", "Path"), ("w-scenarios", "Scenarios"), ("w-changes", "Changes"))))
     tour = (f'<section class="tour" id="tour" aria-labelledby="h-tour"><div class="wrap"><h2 class="sr-only" id="h-tour">Walkthrough</h2><span class="k tour-k" aria-hidden="true">Walkthrough</span></div>'
             f'<div class="tour-bar"><nav class="wrap" aria-label="Walkthrough steps">{tabs}</nav></div>{"".join(steps)}</section>')
     stack = f"""<section class="dk-sheet dk-flow dk-alt" id="stack"><div class="dk-head">The stack</div><div class="dk-inner">
