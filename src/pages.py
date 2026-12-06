@@ -1040,7 +1040,7 @@ def studio_screens():
     return S
 
 FAQ_STUDIO = [
- ("How is this different from running Claude ourselves?", "Your agent can try a change and time it. The Studio tells you how fast your model can run on your GPU, predicts a change before you spend GPU time on it, and sends code built from measurements of your machine. Your agent then applies that code and checks it."),
+ ("How is this different from running Claude ourselves?", "An agent on its own improves code by trial: change something, time it, try again. Inference Studio runs on Carnot, our proprietary compiler built on the physics of the chip. Carnot measures your GPU and works out the machine code for your model in one pass, with no trial runs on your hardware. It also tells you the fastest your model can run on that GPU, so you know how close you are. Your agent then applies the code and checks it."),
  ("What leaves my machine?", "Measurements of your GPU, and a description of the computation your model performs. Your weights and your prompts stay where they are."),
  ("Which coding agents does it work with?", "Any agent that can run a command or use MCP, Claude Code included. The agent installs the client, describes your model to the Studio, and applies the build to your repository."),
  ("How do I know the faster code gives the same answers?", "Every build is checked on your own GPU against the code it replaces before your agent commits it. The Studio shows the predicted time beside the measured one."),
