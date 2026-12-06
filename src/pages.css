@@ -786,37 +786,7 @@ body.nav-open{overflow:hidden}
 .cs-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 2px}
 .cs-h span{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}.cs-side.us .cs-h span{color:#9fbcff}
 .cs-h em{font-style:normal;font-size:12px;color:var(--ink4)}.cs-side.us .cs-h em{color:#7483a6}
-.cs-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
-.cs-c{display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.cs-v{position:relative;height:96px;background:#0d1122;overflow:hidden}
-.cs-ct{padding:9px 12px 10px}.cs-ct b{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink)}.cs-ct b .ic{width:15px;height:15px;color:var(--brand)}
-.cs-ct em{display:block;font-style:normal;font-size:12.5px;color:var(--ink3);margin-top:1px}
-/* GPUs: two photographs, crossfading */
-.cs-ph{position:absolute;inset:0;margin:0;animation:cs-fade 6s infinite;animation-delay:var(--d);opacity:0}
-.cs-ph img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) brightness(.9)}
-.cs-ph figcaption{position:absolute;left:8px;bottom:6px;font:500 10px var(--mono);letter-spacing:.1em;color:#fff;background:rgba(11,16,32,.7);padding:2px 6px;border-radius:4px}
-@keyframes cs-fade{0%,45%{opacity:1}55%,100%{opacity:0}}
-/* client: a terminal that probes */
-.cs-term{position:absolute;inset:0;padding:10px 12px;font:10.5px/1.55 var(--mono);color:#c5cee0}
-.cs-term p{margin:0;opacity:0;animation:cs-line 7s infinite}.cs-term b{color:#34d399}
-.cs-term .t1{animation-delay:0s}.cs-term .t2{animation-delay:.8s}.cs-term .t3{animation-delay:1.6s}.cs-term .t4{animation-delay:2.4s}.cs-term .t5{animation-delay:3.2s;color:#9fbcff}
-.cs-term i{display:inline-block;vertical-align:middle;height:5px;width:0;margin-left:6px;background:#6f8bff;border-radius:2px;max-width:60px;animation:cs-bar 7s infinite;animation-delay:inherit}
-.cs-term p i{--m:calc(var(--w) * .6)}
-@keyframes cs-line{0%{opacity:0}6%,88%{opacity:1}96%,100%{opacity:0}}
-@keyframes cs-bar{0%{width:0}12%,100%{width:calc(var(--w) * .6)}}
-.cs-py{position:absolute;right:8px;top:8px;width:22px;height:22px;color:#ffd43b;opacity:.9}.cs-py .lg{width:22px;height:22px}
-/* agent: the agents customers use */
-.cs-ag{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:0 8px}
-.cs-ag span{display:grid;justify-items:center;gap:6px;color:#7483a6;animation:cs-ag 6s infinite;animation-delay:var(--d)}
-.cs-ag .lg{width:26px;height:26px}.cs-ag em{font-style:normal;font-size:10.5px;white-space:nowrap}
-@keyframes cs-ag{0%,30%{color:#fff;transform:scale(1.08)}36%,100%{color:#7483a6;transform:none}}
-/* repository: a branch gains commits */
-.cs-git{position:absolute;inset:6px 4px;width:calc(100% - 8px);height:calc(100% - 12px)}
-.cs-git path{fill:none;stroke-width:3;stroke-linecap:round}.cs-git .m{stroke:#3a4466}.cs-git .b{stroke:#6f8bff;stroke-dasharray:120;stroke-dashoffset:120;animation:cs-br 6s infinite}
-.cs-git circle{fill:#0d1122;stroke:#7f8bb0;stroke-width:2.5}.cs-git .n1,.cs-git .n2{stroke:#6f8bff;opacity:0;animation:cs-dot 6s infinite}.cs-git .n2{animation-delay:.6s;stroke:#34d399}
-.cs-git text{font:9px var(--mono);fill:#9fbcff}.cs-git .pr{fill:#34d399;opacity:0;animation:cs-dot 6s infinite;animation-delay:1.2s}
-@keyframes cs-br{0%{stroke-dashoffset:120}25%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:120}}
-@keyframes cs-dot{0%,25%{opacity:0}35%,90%{opacity:1}100%{opacity:0}}
+.cs-g{display:grid;grid-template-columns:1fr;gap:10px;flex:1;align-content:center}
 /* the wires */
 .cs-mid{display:flex;flex-direction:column;justify-content:center;gap:20px;padding:0 4px}
 .cs-w{display:grid;gap:6px}
@@ -865,7 +835,6 @@ body.nav-open{overflow:hidden}
 .st-3 .tk{opacity:.35}
 .cs-cap{margin:0;font-size:13px;line-height:1.45;color:#a7b1c6}.cs-cap b{color:#fff}
 @media (max-width:980px){.cs-d{grid-template-columns:1fr;gap:14px}.cs-mid{padding:0}}
-@media (prefers-reduced-motion:reduce){.cs-line s,.cs-ph,.cs-term p,.cs-term i,.cs-ag span,.cs-git *,.tk{animation:none!important}.cs-ph:first-child,.cs-term p,.cs-git .n1,.cs-git .n2,.cs-git .pr{opacity:1}.cs-git .b{stroke-dashoffset:0}.cs-term i{width:calc(var(--w) * .6)}}
 /* the stack in 3D (pages.js adds .stk3d on wide screens with motion allowed): the slabs lie face up in a pile;
    the one being read stands up and faces you; scrolling lays it back down and stands up the next */
 .stk.stk3d{height:380vh;padding:0}
@@ -886,24 +855,7 @@ body.nav-open{overflow:hidden}
 .stk3d .stk-dots{display:flex;position:absolute;right:0;top:50%;flex-direction:column;gap:8px;transform:translateY(-50%)}
 .stk3d .stk-dots i{width:7px;height:7px;border-radius:50%;background:#2b3557;transition:background .3s,transform .3s}
 .stk3d .stk-dots i.on{background:#9fbcff;transform:scale(1.3)}
-.cs-gpu{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
-/* the four parts on the customer's side as strips: a small picture, then the words */
 .cs-g{grid-template-columns:1fr;gap:8px}
-.cs-c{flex-direction:row;align-items:center}
-.cs-v{width:188px;height:66px;flex:none;margin:7px;border-radius:8px}
-.cs-ct{padding:6px 12px 6px 6px}
-.cs-term{padding:6px 10px;font-size:9.5px;line-height:1.45}
-.cs-term .t4{animation-delay:2.4s;color:#9fbcff}
-.cs-term i{max-width:44px}
-.cs-py,.cs-py .lg{width:16px;height:16px}.cs-py{right:7px;top:6px}
-.cs-ag{padding:0 4px}
-.cs-ag span{gap:4px;color:#e6ebf5;opacity:.45;animation:cs-ag2 6s infinite;animation-delay:var(--d)}
-.cs-ag .lg{width:20px;height:20px}.cs-ag em{font-size:9.5px;color:#c5cee0}
-.cs-ag .a0 .lg{color:#D97757}.cs-ag .a1 .lg{color:#ffffff}.cs-ag .a2 .lg{color:#8E75B2}
-@keyframes cs-ag2{0%,30%{opacity:1;transform:scale(1.08)}36%,100%{opacity:.45;transform:none}}
-.cs-git{inset:2px 4px;height:calc(100% - 4px)}
-.cs-gpu{object-position:50% 58%}
-@media (prefers-reduced-motion:reduce){.cs-ag span{opacity:1}}
 /* smoother morph from floating numbers to the chip: fixed pill size so width and height can travel, the drift
    eased out through a registered property instead of snapping off, and text that wraps instead of re-flowing */
 @property --amp{syntax:'<number>';inherits:false;initial-value:0}
@@ -918,3 +870,13 @@ body.nav-open{overflow:hidden}
 .st-1 .cs-cvs .tk,.st-2 .cs-cvs .tk,.st-3 .cs-cvs .tk{flex-direction:row;padding:2px;font-size:8.5px;width:calc(var(--gw) * 1%);height:calc(var(--gh) * 1%);border-radius:4px}
 .st-2 .cs-cvs .tk{animation:cs-drift2 4.2s ease-in-out infinite alternate,cs-heat 1.6s ease-in-out infinite alternate;animation-delay:calc(var(--d) * -4),calc(var(--d) * 2)}
 .cs-cvs .tk{border-radius:11px}.st-1 .cs-cvs .tk,.st-2 .cs-cvs .tk,.st-3 .cs-cvs .tk{border-radius:4px}
+/* the customer's side, plain: one mark and two lines per part, nothing moving */
+.cs-s{display:flex;align-items:center;gap:14px;padding:13px 16px;background:var(--white);border:1px solid var(--line);border-radius:12px}
+.cs-m{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--bg);border:1px solid var(--line2);flex:none}
+.cs-m .lg,.cs-m .ic{width:22px;height:22px}.cs-m .ic{color:var(--brand)}
+.cs-s.cs-agent .cs-m .lg{color:#D97757}
+.cs-s b{display:block;font-size:15px;color:var(--ink)}.cs-s em{display:block;font-style:normal;font-size:13px;color:var(--ink3)}
+.cs-s code{font:12px var(--mono);color:var(--brandD)}
+
+@media (prefers-reduced-motion:reduce){.cs-line s,.tk{animation:none!important}}
+.cs-cvs .tk{width:128px}

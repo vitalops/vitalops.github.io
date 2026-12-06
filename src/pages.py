@@ -1116,6 +1116,8 @@ def inference_page():
             '<circle cx="30" cy="58" r="5"/><circle cx="70" cy="58" r="5"/><circle cx="110" cy="58" r="5"/><circle cx="160" cy="58" r="5"/>'
             '<circle class="n1" cx="132" cy="26" r="5"/><circle class="n2" cx="170" cy="26" r="5"/>'
             '<text x="120" y="13">vitalops/daytime-chat</text><text class="pr" x="168" y="80">pull request</text></svg>')
+    def strip(mark, title, line, cls=""):
+        return f'<div class="cs-s {cls}"><span class="cs-m">{mark}</span><span><b>{title}</b><em>{line}</em></span></div>'
     def card(icon, title, line, vis, cls=""):
         return f'<div class="cs-c {cls}"><div class="cs-v">{vis}</div><div class="cs-ct"><b>{ic(icon)}{title}</b><em>{line}</em></div></div>'
     toks = [("hbm.read", "3.2 TB/s", 6, 14, 4, 12, 13, 34), ("hbm.size", "80 GB", 30, 70, 4, 54, 13, 34),
@@ -1138,10 +1140,10 @@ def inference_page():
            '<h2>Your machine probes. Our server answers. Your agent applies.</h2>'
            '<p class="cs-lede">Carnot runs on our server. The VitalOps client and your own coding agent run with you. Numbers go up, code comes back, and the change lands as a pull request.</p>'
            '<div class="cs-d"><div class="cs-side you"><div class="cs-h"><span>Your machines</span><em>weights, prompts and code stay here</em></div><div class="cs-g">'
-           + card("cpu", "Your GPUs", "H100, L40S, RTX and more", gpus, "gp")
-           + card("terminal", "VitalOps client", "probes each GPU", term)
-           + card("bot", "Your coding agent", "the one you already use", agents)
-           + card("git-branch", "Your repository", "a branch and a pull request", repo)
+           + strip(lg("nvidia"), "Your GPUs", "H100, L40S, RTX and more")
+           + strip(lg("python"), "VitalOps client", "<code>pip install vitalops</code> · probes each GPU")
+           + strip(G["lg"]("claude", mono=True), "Your coding agent", "Claude Code, Codex, Gemini CLI or another", "cs-agent")
+           + strip(ic("git-branch"), "Your repository", "a branch and a pull request")
            + '</div></div><div class="cs-mid">'
            + wire("1", "probe results", "up") + wire("2", "what your model computes", "up") + wire("3", "machine code", "down")
            + '<p class="cs-4"><span class="cs-no">4</span>your agent applies it, checks the answers on your GPU and opens a pull request</p>'
