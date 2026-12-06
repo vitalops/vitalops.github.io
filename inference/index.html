@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <title>Inference | VitalOps</title>
-<meta name="description" content="A dedicated endpoint for your open-weight model, tuned to what your application tolerates and run for you on VitalOps Cloud.">
+<meta name="description" content="A dedicated endpoint for your open-weight model, tuned to what your application tolerates and run for you on VitalOps Cloud. If we don&#x27;t beat your baseline, you don&#x27;t pay.">
 <link rel="canonical" href="https://vitalops.ai/inference/">
 <meta name="theme-color" content="#f5f6fa">
 <link rel="icon" type="image/svg+xml" href="../assets/vo-mark.svg">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VitalOps">
 <meta property="og:title" content="Inference | VitalOps">
-<meta property="og:description" content="A dedicated endpoint for your open-weight model, tuned to what your application tolerates and run for you on VitalOps Cloud.">
+<meta property="og:description" content="A dedicated endpoint for your open-weight model, tuned to what your application tolerates and run for you on VitalOps Cloud. If we don&#x27;t beat your baseline, you don&#x27;t pay.">
 <meta property="og:url" content="https://vitalops.ai/inference/">
 <meta property="og:image" content="https://vitalops.ai/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/vo.css?v=26229a5a1b"><link rel="stylesheet" href="../assets/css/pages.css?v=fe2e681bb5">
+<link rel="stylesheet" href="../assets/css/vo.css?v=26229a5a1b"><link rel="stylesheet" href="../assets/css/pages.css?v=92b634383c">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -37,35 +37,126 @@
   <a class="logo" href="../" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
 </div></header>
 <main id="main" tabindex="-1">
-<section class="vz vi"><div class="wrap">
-  <h1 class="vi-h1">Your model, tuned for your application, run for you.</h1>
-  <p class="vz-say">Bring an open-weight model or your own fine-tune. Tell us what matters and how good the answers must stay. We tune the model to that and serve it from GPUs reserved for you.</p>
-  <p class="vi-cta"><a class="btn btn-p" href="https://calendly.com/abhijith-vitalops/30min" target="_blank" rel="noopener">Book 30 minutes</a><a class="vz-u" href="mailto:hello@vitalops.ai">hello@vitalops.ai</a></p>
-  <div class="vz-carnot">
-    <h2 class="vz-label">How it works</h2>
-    <ol class="vi-steps"><li><h3><i>01</i>You set the floor</h3><p>Quality is whatever you check it with today: an evaluation set, logged traffic, a reviewer's judgement. If you have no check yet, we build one with you before anything changes.</p></li><li><h3><i>02</i>You name the goal</h3><p>Lower cost, faster replies, or more users on the same budget. Pick one. The other two get limits.</p></li><li><h3><i>03</i>We tune</h3><p>Number formats, engine settings, draft-model decoding, caching. Each change is measured against your goal and your floor, on your traffic. A change that falls below the floor is thrown away.</p></li><li><h3><i>04</i>We run it</h3><p>A dedicated endpoint with an OpenAI-compatible API, on GPUs reserved for you. You get a report: what changed, what it costs now, and quality before and after.</p></li></ol>
+<section class="dk-sheet dk-dark dk-cover"><div class="dk-head">Inference</div><div class="dk-inner">
+  <h1>Your model, tuned for your application, run for you.</h1>
+  <p class="dk-lede">Bring an open-weight model or your own fine-tune. Tell us what matters and how good the answers must stay. We tune the model to that and serve it from GPUs reserved for you.</p>
+  <p class="dk-cta"><a class="btn btn-p" href="https://calendly.com/abhijith-vitalops/30min" target="_blank" rel="noopener">Book 30 minutes</a><a class="dk-u" href="mailto:hello@vitalops.ai">hello@vitalops.ai</a></p>
+  <div class="dk-stats">
+    <div class="dk-stat"><b>Your goal</b><span>Cost, speed or capacity. You pick; the other two get limits.</span></div>
+    <div class="dk-stat"><b>Your quality floor</b><span>Checked before and after every change, on your own traffic.</span></div>
+    <div class="dk-stat"><b>Paid on results</b><span>If we don't beat your baseline, you don't pay.</span></div>
+  </div></div></section>
+<section class="dk-sheet"><div class="dk-head">Where the money goes<span class="dk-no">02 / 10</span></div><div class="dk-inner">
+  <h2>An open-weight model is free to download and expensive to run well.</h2>
+  <p class="dk-lede">The weights cost nothing. What you pay for is GPU time, and how much of it each answer takes depends on choices most teams never get to make.</p>
+  <div class="dk-grid dk-g4">
+    <div class="dk-item"><span class="dk-label">A shared API</span><p>Everyone gets the same model at the same settings. It cannot be adjusted to what your application needs, and the price per token is the provider's.</p></div>
+    <div class="dk-item"><span class="dk-label">Your own server</span><p>An open engine with its default settings works on the first day. The defaults are chosen to be safe for any model and any traffic. Yours is one model and one kind of traffic.</p></div>
+    <div class="dk-item"><span class="dk-label">Tuning by hand</span><p>Number formats, batching, caching and draft models interact. Finding the combination that suits one workload takes weeks from people who are hard to hire.</p></div>
+    <div class="dk-item"><span class="dk-label">Quality, unchecked</span><p>Each of those changes can make answers worse. Without a check that runs every time, nobody finds out until a user does.</p></div>
+  </div></div></section>
+<section class="dk-sheet dk-alt"><div class="dk-head">What you get<span class="dk-no">03 / 10</span></div><div class="dk-inner">
+  <div class="dk-split">
+    <div class="dk-stack">
+      <h2>A dedicated endpoint for your model.</h2>
+      <p class="dk-lede">Your application calls it the way it calls any model API. Behind it is your model, on GPUs no one else shares, set up for the one thing you asked us to improve.</p>
+      <p class="dk-note">Each deployment is scoped with you. There is no signup form and no price list, because no two are the same.</p>
+    </div>
+    <div class="dk-panel dk-dark">
+      <span class="dk-label">The endpoint</span>
+      <ul class="dk-ticks">
+        <li>An OpenAI-compatible API: change the address, keep your code</li>
+        <li>Your open-weight model or your own fine-tune</li>
+        <li>GPUs reserved for you, on AWS</li>
+        <li>Tuned to the goal you named, inside the limits you set</li>
+        <li>Quality checked against your floor before anything goes live</li>
+        <li>A report of every change: what it did to the goal and to quality</li>
+      </ul>
+    </div>
+  </div></div></section>
+<section class="dk-sheet"><div class="dk-head">Your goal<span class="dk-no">04 / 10</span></div><div class="dk-inner">
+  <h2>You say what to improve. The rest become limits.</h2>
+  <p class="dk-lede">A voice agent, a nightly batch job and a product in the middle of a growth spurt want different things from the same model.</p>
+  <div class="dk-grid dk-g3">
+    <div class="dk-card"><span class="dk-n">Cost</span><h3>The same answers for less</h3><p>Measured as cost per million tokens, against what you pay your provider or spend on your own setup today.</p><span class="dk-label">Suits</span><p>Batch pipelines, document processing, anything where the bill grows with volume.</p></div>
+    <div class="dk-card"><span class="dk-n">Speed</span><h3>Faster replies</h3><p>Measured as time to the first token and tokens per second, at the request sizes your users send.</p><span class="dk-label">Suits</span><p>Voice, chat, coding assistants, agents that wait on each step.</p></div>
+    <div class="dk-card"><span class="dk-n">Capacity</span><h3>More users on the same GPUs</h3><p>Measured as requests served per GPU while replies stay inside your latency limit.</p><span class="dk-label">Suits</span><p>Products whose traffic is growing faster than their budget.</p></div>
+  </div></div></section>
+<section class="dk-sheet dk-alt"><div class="dk-head">Your quality floor<span class="dk-no">05 / 10</span></div><div class="dk-inner">
+  <h2>We work with the check you have, and build what is missing.</h2>
+  <p class="dk-lede">You decide what good enough means. Before anything changes we agree on how it is checked and where the floor is. A change that falls below the floor is thrown away.</p>
+  <div class="dk-grid dk-g3">
+    <div class="dk-card"><span class="dk-n">If you have an evaluation set</span><h3>We run it</h3><p>On your current setup first, to fix the floor. Then again after every change, so each one has a before and an after.</p></div>
+    <div class="dk-card"><span class="dk-n">If you have logged traffic</span><h3>We build the check from it</h3><p>Real requests are replayed through the tuned model and compared with what your current model answered. You decide how close is close enough.</p></div>
+    <div class="dk-card"><span class="dk-n">If you have neither</span><h3>We write one with you</h3><p>Your team picks examples and says which answers are acceptable. That becomes the check, and it stays yours afterwards.</p></div>
+  </div></div></section>
+<section class="dk-sheet"><div class="dk-head">What we tune<span class="dk-no">06 / 10</span></div><div class="dk-inner">
+  <h2>Every lever is measured against your goal and against your floor.</h2>
+  <table class="dk-lt">
+    <thead><tr><th>Lever</th><th>What it changes</th><th>What it can cost</th></tr></thead>
+    <tbody>
+      <tr><td>Number formats</td><td>Weights and cached state stored in fewer bits, so less memory moves for each token.</td><td>Accuracy. How much depends on the model and on where the bits are taken.</td></tr>
+      <tr><td>Batching and scheduling</td><td>How requests share a GPU, and how long prompts are read without holding up short replies.</td><td>Latency for one request, traded against throughput for all.</td></tr>
+      <tr><td>Draft-model decoding</td><td>A small model proposes several tokens and the main model checks them in one pass.</td><td>Nothing in the answers. The gain depends on how often the draft is right for your traffic.</td></tr>
+      <tr><td>Prefix caching</td><td>A system prompt or shared context is read once and reused across requests.</td><td>GPU memory held for the cache.</td></tr>
+      <tr><td>Hardware choice</td><td>Which GPU, and how many, for your model size and request mix.</td><td>Nothing in the answers. It sets the bill.</td></tr>
+    </tbody>
+  </table>
+  <p class="dk-note">These are known techniques. What we add is the search over their combinations for one workload, with the quality check run on every candidate.</p></div></section>
+<section class="dk-sheet dk-alt"><div class="dk-head">Why per application<span class="dk-no">07 / 10</span></div><div class="dk-inner">
+  <div class="dk-split">
+    <div class="dk-stack">
+      <h2>Your application can trade accuracy for speed. A shared API cannot.</h2>
+      <p class="dk-lede">In the decode steps we have measured, most of the time goes to moving the model's weights through memory. Faster arithmetic does not change that. Storing the weights in fewer bits does, and fewer bits cost accuracy.</p>
+      <p class="dk-lede">How much accuracy can be spent, and where, depends on what your application does with the answer. A provider serving one model to everyone has to assume the strictest customer.</p>
+    </div>
+    <div class="dk-rows">
+      <div class="dk-row"><span class="dk-label">A classifier or router</span><p>Only the chosen label matters. Small shifts in the model's confidence change nothing the user sees.</p></div>
+      <div class="dk-row"><span class="dk-label">A support assistant</span><p>Wording can vary. Facts taken from your documents cannot.</p></div>
+      <div class="dk-row"><span class="dk-label">A code reviewer</span><p>One wrong token breaks the output. There is little to spend, so the gain comes from scheduling and caching.</p></div>
+    </div>
+  </div></div></section>
+<section class="dk-sheet"><div class="dk-head">The guarantee<span class="dk-no">08 / 10</span></div><div class="dk-inner">
+  <div class="dk-split">
+    <div class="dk-stack">
+      <h2>If we don't beat your baseline, you don't pay.</h2>
+      <p class="dk-lede">The baseline, the measure and the floor are agreed before any work starts, so the result is not a matter of opinion.</p>
+    </div>
+    <div class="dk-steps">
+      <div class="dk-step"><span class="dk-n">01</span><b>Baseline</b><span>We measure your current setup together, on your traffic, for the goal you named.</span></div>
+      <div class="dk-step"><span class="dk-n">02</span><b>Terms</b><span>The measure, the limits and the quality floor are written down, with the fee.</span></div>
+      <div class="dk-step"><span class="dk-n">03</span><b>Tuning</b><span>We tune. Every candidate is checked against the floor.</span></div>
+      <div class="dk-step"><span class="dk-n">04</span><b>The same test</b><span>The baseline measurement is run again on the tuned endpoint.</span></div>
+      <div class="dk-step"><span class="dk-n">05</span><b>Result</b><span>If it beats the baseline with quality at or above the floor, it goes live. If not, there is no fee.</span></div>
+    </div>
+  </div></div></section>
+<section class="dk-sheet dk-alt"><div class="dk-head">Where it runs<span class="dk-no">09 / 10</span></div><div class="dk-inner">
+  <h2>On VitalOps Cloud today, in your own cloud and on your own hardware next.</h2>
+  <div class="dk-grid dk-g3">
+    <div class="dk-card"><span class="dk-pill dk-good">Today</span><h3>VitalOps Cloud</h3><p>We rent and run the GPUs, on AWS. Your endpoint has its own machines. You get an address and a key.</p></div>
+    <div class="dk-card"><span class="dk-pill">Planned</span><h3>Your cloud account</h3><p>The same endpoint, deployed where your data already is, under your access rules and on your bill.</p></div>
+    <div class="dk-card"><span class="dk-pill">Planned</span><h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
   </div>
-  <div class="vz-carnot">
-    <h2 class="vz-label">Why per application</h2>
-    <p class="vz-big">A shared API gives everyone the same model. It has nothing to trade.</p>
-    <p class="vz-sub">In the decode steps we have measured, most of the time goes to moving the model's weights through memory. Faster arithmetic does not change that. Storing the weights in fewer bits does, and fewer bits cost accuracy.</p>
-    <p class="vz-sub">How much accuracy you can spend, and where, depends on what your application does with the answers. A support bot, a code reviewer and a nightly batch job tolerate different things. That is what we tune.</p>
-  </div>
-  <div class="vz-carnot">
-    <h2 class="vz-label">Where it runs</h2>
-    <ul class="vi-rows"><li><b>VitalOps Cloud</b><span>We rent and run the GPUs, on AWS.</span><em>Today</em></li><li><b>Your cloud account</b><span>The same endpoint, deployed where your data already is.</span><em>Planned</em></li><li><b>Your hardware</b><span>On premises.</span><em>Planned</em></li></ul>
-  </div>
-  <div class="vz-carnot">
-    <h2 class="vz-label">What is underneath</h2>
-    <p class="vz-sub">Today, open engines: vLLM and SGLang, configured for your model and your traffic.</p>
-    <p class="vz-sub">In development: our own engine, built on <a class="vz-u" href="../">Carnot</a>, which measures a machine and derives the code that fits it.</p>
-  </div>
-  <div class="vz-carnot">
-    <h2 class="vz-label">Starting</h2>
-    <p class="vz-sub">Every deployment is scoped with you, so there is no signup form. Tell us the model, the traffic, and what you need from it.</p>
-    <p class="vi-cta"><a class="btn btn-p" href="https://calendly.com/abhijith-vitalops/30min" target="_blank" rel="noopener">Book 30 minutes</a><a class="vz-u" href="mailto:hello@vitalops.ai">hello@vitalops.ai</a></p>
-  </div>
-</div></section>
+  <div class="dk-grid dk-g2">
+    <div class="dk-item"><span class="dk-label">The engine today</span><p>Open engines, vLLM and SGLang, configured for your model and your traffic. They are mature, and the tuning above applies to them as they are.</p></div>
+    <div class="dk-item"><span class="dk-label">In development</span><p>Our own engine, built on <a class="dk-u" href="../">Carnot</a>: a compiler that measures a machine and derives the code that fits it. It is research, and we will say so until it serves a customer.</p></div>
+  </div></div></section>
+<section class="dk-sheet dk-dark"><div class="dk-head">Next steps<span class="dk-no">10 / 10</span></div><div class="dk-inner">
+  <div class="dk-split">
+    <div class="dk-stack">
+      <h2>Start with 30 minutes.</h2>
+      <p class="dk-lede">Tell us the model, the traffic and what you need from it. We will say plainly whether we think there is a gain worth having.</p>
+      <p class="dk-cta"><a class="btn btn-p" href="https://calendly.com/abhijith-vitalops/30min" target="_blank" rel="noopener">Book 30 minutes</a></p>
+      <dl class="dk-contact"><div><dt>Email</dt><dd><a href="mailto:hello@vitalops.ai">hello@vitalops.ai</a></dd></div><div><dt>Web</dt><dd>vitalops.ai</dd></div></dl>
+    </div>
+    <div class="dk-steps">
+      <div class="dk-step"><span class="dk-n">01</span><b>A call</b><span>Your model, your traffic, your goal, and how you check quality today.</span></div>
+      <div class="dk-step"><span class="dk-n">02</span><b>A baseline</b><span>Measured together on your current setup.</span></div>
+      <div class="dk-step"><span class="dk-n">03</span><b>A proposal</b><span>Scope, measure, floor and fee, in writing.</span></div>
+      <div class="dk-step"><span class="dk-n">04</span><b>Tuning</b><span>With your quality check run on every change.</span></div>
+      <div class="dk-step"><span class="dk-n">05</span><b>Your endpoint</b><span>Live on VitalOps Cloud, with the report.</span></div>
+    </div>
+  </div></div></section>
 </main>
 <footer class="vz-foot"><div class="wrap vz-foot-in">
   <nav aria-label="Links"><a href="../inference/">Inference</a><a href="https://www.cimo.dev" target="_blank" rel="noopener">cimo</a><a href="https://www.scramjit.dev" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:hello@vitalops.ai">hello@vitalops.ai</a></nav>
