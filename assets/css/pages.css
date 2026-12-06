@@ -985,3 +985,5 @@ body.nav-open{overflow:hidden}
 .stk-l.s2,.stk-l.s3,.stk-l.s4{padding-right:50px}
 .stk-l:hover,.stk-l:focus-within{z-index:10}
 }
+.stk-in{display:flex;align-items:center;gap:6px}.stk-in .stk-a{transform:none!important;margin:0!important}
+.stk-cm > .stk-a{margin-left:76px!important}
