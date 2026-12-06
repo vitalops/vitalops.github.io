@@ -1,6 +1,6 @@
 # Site source
 
-Every page (`index.html`, `products/`, `solutions/`, `lab/`, `platform/`, `services/`, `security/`, `company/`, `credits/`) and the shared files under `assets/css/` and `assets/js/site.js`, `assets/js/play.js` are generated. Edit the files here, then rebuild:
+Every page (today three are built: `index.html`, `studio/` and `credits/`, plus a redirect at `inference/`; the older pages' functions stay in `pages.py`, unbuilt) and the shared files under `assets/css/` and `assets/js/site.js`, `assets/js/play.js` are generated. Edit the files here, then rebuild:
 
 ```sh
 python3 src/build.py          # writes every page; needs only Python 3
@@ -31,5 +31,51 @@ Conventions worth keeping:
 
 - Site and app share no class names. A collision shows up as one side's styles bleeding into the other.
 - Everything the mocks do on screen is scripted playback driven by `data-step` attributes; nothing is recorded.
-- The photos under `assets/stock/` are from Pexels under the Pexels licence, which needs no attribution. The photos under `assets/photos/` are from Wikimedia Commons; several are CC BY or CC BY-SA, so keep the credits page linked from the footer.
+- The photos under `assets/stock/` are from Pexels under the Pexels licence, which needs no attribution. The photos under `assets/photos/` are from Wikimedia Commons; several are CC BY or CC BY-SA. The footer link to the credits page was removed at the founder's request on 2026-12-06; the page is still built at `/credits/`. **Open:** those photos (the GPU in the Studio page's "How it works", among others) need attribution somewhere a reader can find it, or replacing with images that need none.
 - The live demos are estimators built on first-order physics. They never quote a VitalOps result.
+
+## Deploying
+
+GitHub Pages serves `main` at vitalops.ai. Work on a branch, then:
+
+```sh
+(ulimit -v 3000000; python3 src/build.py)        # the laptop is a 7 GB WSL guest: cap the build
+git add -A && git commit -m "..."
+git checkout main && git merge --ff-only <branch> && git push origin main && git checkout <branch>
+```
+
+The push takes 15 to 45 seconds to go live. Confirm it with `curl -s "https://vitalops.ai/studio/?nc=$RANDOM"`
+and a grep for the new text or the new `pages.css?v=` hash. The remote URL holds an access token: pipe push output
+through `sed -E 's#https://[^@]*@#https://***@#g'` and never print it.
+
+The founder reviews the live site, so a requested change is deployed as soon as it is built and checked in a
+screenshot. Ask first before deploying something that was not asked for, or a large rewrite.
+
+## Checking a change by eye
+
+Serve the folder (`python3 -m http.server 8765`) and screenshot with headless Edge from WSL:
+
+```sh
+"/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --hide-scrollbars \
+  --window-size=1440,800 --screenshot='C:\Users\<you>\AppData\Local\Temp\shot.png' http://localhost:8765/studio/ </dev/null
+```
+
+What was learned doing this:
+
+- **Shoot one section on its own.** Copy the built page's `<head>` (scripts removed), the icon sprite and one
+  `<section>` into a throwaway `studio/_shot.html`, screenshot it, delete it.
+- **Animated or scripted states are not reliable in headless screenshots** (the virtual clock runs fast, classes set
+  by script are often missed). Bake the state into the throwaway page instead (for example
+  `cs-stg st-3`, with `transition:none`), and check computed styles with a script that writes into the page and
+  `--dump-dom`.
+- **`html{scroll-behavior:smooth}`** makes programmatic scrolling in tests slow; use `behavior:'instant'`.
+- **Class collisions with `app.css`** (`.ph`, `.ask`, `.ed`, `.ag` so far) made cards vanish or jump columns. Give
+  new site classes a section prefix (`cs-`, `stk-`, `ist-`).
+- Not yet checked on the Studio page: phone widths, and the animations' pacing in a real browser.
+
+## What the copy may say
+
+The site sells the product as it will be, in the present tense. Engine names behind the product (vLLM, SGLang),
+build status, and "today / planned" splits stay in the hub (`vitalops/hq`, OFFERING.md). No invented results,
+figures or customers; sample data inside a mock screen is fine. The guarantee line is quoted exactly: "If we don't
+beat your baseline, you don't pay." Write copy through the checklist in `src/tools/llm_tells_checklist.md`.
