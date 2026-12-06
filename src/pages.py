@@ -1108,7 +1108,7 @@ def inference_page():
     # The server panel plays four stages (pages.js): named numbers float, morph into the blocks of a chip, a solver
     # runs over it, and code comes out. Values are sample figures for a GPU of the H100's class.
     wire = lambda n, text, d: f'<div class="cs-w {d}"><span class="cs-lb"><span class="cs-no">{n}</span>{text}</span><i class="cs-line"><s></s></i></div>'
-    gpus = "".join(f'<figure class="cs-ph" style="--d:{-k * 3}s"><img src="{{R}}assets/photos/hw/{n}.webp" alt="" width="1200" height="800"><figcaption>{c}</figcaption></figure>' for k, (n, c) in enumerate((("h100", "H100"), ("l40s", "L40S"))))
+    gpus = '<img class="cs-gpu" src="{R}assets/photos/hw/l40s.webp" alt="" width="1200" height="800">'
     term = ('<div class="cs-term"><span class="cs-py">' + lg("python") + '</span>'
             '<p class="t1"><b>$</b> vitalops probe</p><p class="t2">memory <i style="--w:92%"></i></p><p class="t3">compute <i style="--w:78%"></i></p><p class="t4">launches <i style="--w:64%"></i></p><p class="t5">sent · 4 GPUs</p></div>')
     agents = '<div class="cs-ag">' + "".join(f'<span style="--d:{k * 2}s">{lg(s)}<em>{n}</em></span>' for k, (s, n) in enumerate((("anthropic", "Claude Code"), ("openai", "Codex"), ("google", "Gemini CLI")))) + '</div>'
