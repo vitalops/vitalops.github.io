@@ -1103,7 +1103,7 @@ def inference_page():
              + slab("s2", "What makes it fast", "Carnot", "The compiler that knows your chip.", "Carnot probes your GPU and builds a model of how it behaves. From that model it works out the machine code for your workload in one pass, and the fastest that workload can run there.", m_carnot)
              + slab("s3", "Open source", "scramjit", "Ordinary Python, compiled and proved.", "Compiles the Python you already have to native speed, plain loops included, with no rewrite into array code. It also checks that code against formal proofs, so it is shown correct as well as fast.", m_scram, "scramjit.dev")
              + slab("s4", "Open source", "cimo", "One compiler for CPUs and GPUs.", "Other compilers are black boxes, and Carnot cannot optimize through what it cannot see. cimo is ours from source to machine code, on CPUs and GPUs alike, so nothing between your model and the hardware is out of reach.", m_cimo, "cimo.dev")
-             + '</div><div class="stk-chip"><span>your CPUs and GPUs</span></div></div></section>')
+             + '</div><div class="stk-chip"><span>your CPUs and GPUs</span></div><div class="stk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></section>')
     # how the work is split: the client and the customer's agent on their machine, Carnot on our server.
     # The server panel plays four stages (pages.js): named numbers float, morph into the blocks of a chip, a solver
     # runs over it, and code comes out. Values are sample figures for a GPU of the H100's class.

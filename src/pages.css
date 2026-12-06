@@ -866,3 +866,23 @@ body.nav-open{overflow:hidden}
 .cs-cap{margin:0;font-size:13px;line-height:1.45;color:#a7b1c6}.cs-cap b{color:#fff}
 @media (max-width:980px){.cs-d{grid-template-columns:1fr;gap:14px}.cs-mid{padding:0}}
 @media (prefers-reduced-motion:reduce){.cs-line s,.cs-ph,.cs-term p,.cs-term i,.cs-ag span,.cs-git *,.tk{animation:none!important}.cs-ph:first-child,.cs-term p,.cs-git .n1,.cs-git .n2,.cs-git .pr{opacity:1}.cs-git .b{stroke-dashoffset:0}.cs-term i{width:calc(var(--w) * .6)}}
+/* the stack in 3D (pages.js adds .stk3d on wide screens with motion allowed): the slabs lie face up in a pile;
+   the one being read stands up and faces you; scrolling lays it back down and stands up the next */
+.stk.stk3d{height:380vh;padding:0}
+.stk3d .wrap{position:sticky;top:64px;height:calc(100vh - 64px);display:flex;flex-direction:column;padding-top:clamp(20px,4vh,44px);box-sizing:border-box}
+.stk3d h2{margin:8px 0 6px;font-size:clamp(24px,2.6vw,36px)}.stk3d .stk-lede{margin:0 0 8px;font-size:15.5px}
+.stk3d .stk-top{display:none}
+.stk3d .stk-stack{position:relative;flex:1;min-height:0;display:block;perspective:1500px;perspective-origin:50% 10%}
+.stk3d .stk-l{position:absolute;left:50%;top:0;margin:0;transform-origin:50% 50%;will-change:transform;
+  transition:transform .8s cubic-bezier(.3,.7,.2,1),box-shadow .8s ease,opacity .5s ease;
+  transform:translate(-50%,calc(var(--pile) + var(--i) * var(--gap))) rotateX(64deg);z-index:calc(10 + var(--i))}
+.stk3d .stk-l:hover{transform:translate(-50%,calc(var(--pile) + var(--i) * var(--gap))) rotateX(64deg)}
+.stk3d .stk-l .stk-t p,.stk3d .stk-l .stk-t b,.stk3d .stk-l .stk-u,.stk3d .stk-l .stk-m{transition:opacity .5s ease}
+.stk3d .stk-l:not(.on) .stk-t p,.stk3d .stk-l:not(.on) .stk-t b,.stk3d .stk-l:not(.on) .stk-u,.stk3d .stk-l:not(.on) .stk-m{opacity:.18}
+.stk3d .stk-l.on,.stk3d .stk-l.on:hover{transform:translate(-50%,var(--up)) rotateX(0deg) translateZ(30px);z-index:40;box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1px color-mix(in srgb,var(--c) 50%,transparent)}
+.stk3d .stk-chip{position:absolute;left:0;right:0;bottom:clamp(12px,3vh,28px);margin:0;transform:perspective(1500px) rotateX(66deg);transform-origin:50% 100%}
+.stk3d .stk-chip span{border-radius:14px;border-top:1px solid #1d2540;padding:22px 0}
+.stk-dots{display:none}
+.stk3d .stk-dots{display:flex;position:absolute;right:0;top:50%;flex-direction:column;gap:8px;transform:translateY(-50%)}
+.stk3d .stk-dots i{width:7px;height:7px;border-radius:50%;background:#2b3557;transition:background .3s,transform .3s}
+.stk3d .stk-dots i.on{background:#9fbcff;transform:scale(1.3)}
