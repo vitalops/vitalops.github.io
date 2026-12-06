@@ -953,6 +953,7 @@ def studio_screens():
     return S
 
 FAQ_STUDIO = [
+ ("How is this different from running Claude ourselves?", "Your agent can try a change and time it. The Studio tells you how fast your model can run on your GPU, predicts a change before you spend GPU time on it, and sends code built from measurements of your machine. Your agent then applies that code and checks it."),
  ("What leaves my machine?", "Measurements of your GPU, and a description of the computation your model performs. Your weights and your prompts stay where they are."),
  ("Which coding agents does it work with?", "Any agent that can run a command or use MCP, Claude Code included. The agent installs the client, describes your model to the Studio, and applies the build to your repository."),
  ("How do I know the faster code gives the same answers?", "Every build is checked on your own GPU against the code it replaces before your agent commits it. The Studio shows the predicted time beside the measured one."),
@@ -1019,7 +1020,7 @@ def bare_top(root):
 
 def bare_foot(root):
     return f"""<footer class="vz-foot"><div class="wrap vz-foot-in">
-  <nav aria-label="Links"><a href="{root}inference/">Inference</a><a href="{root}credits/">Photo credits</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
+  <nav aria-label="Links"><a href="{root}inference/">Inference Studio</a><a href="{root}credits/">Photo credits</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
   <p>© 2026 VitalOps Inc</p>
 </div></footer>"""
 
@@ -1148,7 +1149,10 @@ def vision_page():
     <ol class="vz-steps3">{lis}</ol>
     <p class="vz-note">Carnot's first target is AI inference, on GPUs and CPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
   </div>
-  <p class="vz-today">Don't want to wait 5 years? Inference Studio makes your model as fast as your GPU allows, today. <a class="vz-u" href="{{R}}inference/">Inference Studio</a></p>
+  <a class="vz-card" href="{{R}}inference/">
+    <span class="vz-card-t"><small>Don't want to wait 5 years?</small><b>Inference Studio makes your model as fast as your GPU allows, today.</b><em>Inference Studio <i aria-hidden="true">→</i></em></span>
+    <span class="vz-card-s"><img src="{{R}}assets/studio-shot.webp" alt="The Inference Studio pipeline view" width="2264" height="1416" loading="lazy"></span>
+  </a>
 </div></section>"""
     page("", "VitalOps · Fast and correct",
          "VitalOps builds compilers for software that is fast and correct. Inference Studio makes your model as fast as your GPU allows, today.",
