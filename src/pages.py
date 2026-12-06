@@ -1155,7 +1155,7 @@ def inference_page():
            + '</div><div class="cs-side us"><div class="cs-h"><span>VitalOps server</span><em>Carnot stays here</em></div>'
            '<div class="cs-stg st-0"><div class="cs-tabs"><span>probe results</span><span>model of the chip</span><span>solve</span><span>compile</span></div>'
            f'<div class="cs-cvs">{flow}{tk}{conv}<div class="cs-pg"><u>your model</u>matmul → norm → attention → mlp</div><div class="cs-cc"><b>compiler</b><small>model + program in, machine code out</small></div><div class="cs-ptx">{ptx}</div></div>'
-           '<p class="cs-cap"><b>Carnot</b> works out the code in one pass, and the fastest your model can run on that GPU.</p></div></div></div>'
+           '<p class="cs-cap"><b>Carnot</b> writes the machine code in one pass, with no trial runs on your GPU. It also tells you how fast your model could possibly run there.</p></div></div></div>'
            '</div></section>')
     body = hero + logo_strip() + tour + how + stack
     body = re.sub(r'((?:href|src)=")(?!https?:|mailto:|#|\{R\}|/|\.\./)', r'\1{R}', body)
