@@ -1094,15 +1094,15 @@ def inference_page():
     m_carnot = f'<div class="stk-row">{pill("probe")}{arr}{pill("model")}{arr}{pill("solve")}{arr}{pill("machine code", "hot")}</div><small>one pass, no trial runs</small>'
     m_scram = (f'<pre class="stk-code"><i>for</i> row <i>in</i> rows:\n    total += score(row)</pre>'
                f'<div class="stk-row">{arr}{pill("native speed", "hot")}{pill("proved correct", "hot")}</div>')
-    m_cimo = f'<div class="stk-row stk-cm"><span class="stk-in">{pill("C")}{arr}{pill("cimo", "hot")}</span>{arr}<span class="stk-fork stk-tg">' + "".join(pill(x, "hot") for x in ("x86-64", "Arm64", "RISC-V", "PTX", "AMDGPU", "SPIR-V")) + '</span></div><small>nothing in between that we cannot see into</small>'
+    m_cimo = f'<div class="stk-row stk-cm"><span class="stk-in">{pill("C")}{arr}{pill("cimo", "hot")}</span>{arr}<span class="stk-fork stk-tg">' + "".join(pill(x, "hot") for x in ("x86-64", "Arm64", "RISC-V", "PTX", "AMDGPU", "SPIR-V")) + '</span></div>'
     stack = ('<section class="stk" id="stack"><div class="wrap"><span class="stk-k">The stack</span>'
              '<h2>We own every layer between your model and the chip.</h2>'
              '<p class="stk-lede">A layer we do not own is a layer we cannot make faster. So each one is ours, and the two that everything rests on are open source.</p>'
              '<div class="stk-top"><span>your model · your traffic</span></div><div class="stk-stack">'
-             + slab("s1", "What you use", "Inference Studio", "See it, try it, decide.", "Every workload on every machine you run, what a change would do before you make it, and the evidence once it is made.", m_studio)
-             + slab("s2", "What makes it fast", "Carnot", "The compiler that knows your chip.", "Carnot probes your GPU and builds a model of how it behaves. From that model it works out the machine code for your workload in one pass, and the fastest that workload can run there.", m_carnot)
-             + slab("s3", "Open source", "scramjit", "Ordinary Python, compiled and proved.", "Compiles the Python you already have to native speed, plain loops included, with no rewrite into array code. It also checks that code against formal proofs, so it is shown correct as well as fast.", m_scram, "scramjit.dev")
-             + slab("s4", "Open source", "cimo", "One compiler for CPUs and GPUs.", "Other compilers are black boxes, and Carnot cannot optimize through what it cannot see. cimo is ours from source to machine code, on CPUs and GPUs alike, so nothing between your model and the hardware is out of reach.", m_cimo, "cimo.dev")
+             + slab("s1", "What you use", "Inference Studio", "See it, try it, decide.", "Every workload on every machine, and what a change would do before you make it.", m_studio)
+             + slab("s2", "What makes it fast", "Carnot", "The compiler that knows your chip.", "Probes your GPU, models how it behaves, and works out the machine code in one pass.", m_carnot)
+             + slab("s3", "Open source", "scramjit", "Ordinary Python, compiled and proved.", "Your Python, plain loops included, at native speed and checked against formal proofs.", m_scram, "scramjit.dev")
+             + slab("s4", "Open source", "cimo", "One compiler for CPUs and GPUs.", "Ours from source to machine code, so Carnot never has to optimize around a black box.", m_cimo, "cimo.dev")
              + '</div><div class="stk-chip"><span>your CPUs and GPUs</span></div></div></section>')
     # how the work is split: the client and the customer's agent on their machine, Carnot on our server.
     # The server panel plays four stages (pages.js): named numbers float, morph into the blocks of a chip, a solver

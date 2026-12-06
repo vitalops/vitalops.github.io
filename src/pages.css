@@ -987,3 +987,24 @@ body.nav-open{overflow:hidden}
 }
 .stk-in{display:flex;align-items:center;gap:6px}.stk-in .stk-a{transform:none!important;margin:0!important}
 .stk-cm > .stk-a{margin-left:76px!important}
+/* flat tiles again: side by side, no overlap or turn; a small lift on hover */
+@media (min-width:981px){
+.stk-stack{gap:14px;perspective:none;padding:0}
+.stk-l,.stk-l.s1,.stk-l.s2,.stk-l.s3,.stk-l.s4{transform:none;margin-left:0;padding:16px 16px 14px;gap:10px;box-shadow:0 18px 30px -22px rgba(0,0,0,.8);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.stk-l:hover,.stk-l:focus-within{transform:translateY(-4px);box-shadow:0 22px 36px -20px rgba(0,0,0,.9)}
+}
+.stk-t h3{font-size:19px}.stk-t b{font-size:13.5px;margin-bottom:2px}.stk-t p{font-size:13px;line-height:1.45;margin:0}
+.stk-m{padding:8px 10px;gap:5px}
+.stk-bars{gap:4px}
+.stk-code{margin:0}
+.stk-row:has(.stk-tg){flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}
+.stk-row:has(.stk-tg) > .stk-a{transform:none!important;margin-left:0!important}
+.stk-tg{gap:4px}.stk-tg .stk-p{padding:2px 6px;font-size:10px}
+.stk-l.s3 .stk-row{flex-wrap:nowrap;gap:4px}.stk-l.s3 .stk-row .stk-p{padding:3px 7px;font-size:10px;white-space:nowrap}
+.stk-bars small{padding-left:44px}.stk-bars small span{font-size:8.5px}
+.stk-l .stk-m{margin-top:auto}
+.stk-bars small{box-sizing:border-box;width:100%;min-width:0}
+/* cimo itself as a solid block, set apart from the outlined languages it reads and writes */
+.stk-in .stk-p.hot{background:#38bdf8;border-color:#38bdf8;color:#06121d;font-weight:600;border-radius:5px;padding:3px 9px}
+.stk-in .stk-p:first-child{border-radius:5px}
+.stk-bars small span:last-child{white-space:normal;text-align:right;max-width:58px;line-height:1.15}
