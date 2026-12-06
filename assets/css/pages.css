@@ -730,3 +730,9 @@ body.nav-open{overflow:hidden}
 .ist .fn.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.ist .fn.warnc{border-color:#8a6d2a}.ist .fn.okc{border-color:#1f5a45}
 .ist .fn .tag{align-self:flex-start;margin-top:auto}
 .ist .fn .gr{display:flex;gap:5px;margin-top:auto}.ist .fn .gr i{flex:1;padding:4px 4px;background:#0d1017;border:1px solid #2c3546;border-radius:4px}.ist .fn .gr i.sel{border-color:var(--ac)}.ist .fn .gr .mk{height:6px;min-width:0}
+/* the banner recording: one screen, four places, a cursor */
+.mock.rec .app:not(.on){display:none}
+.mock.rec .vo-cursor{filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));transition:transform .9s cubic-bezier(.3,.7,.2,1),opacity .3s ease}
+.mock.rec .vo-ripple{border-color:#c7d2ff}
+.ist .cg.hov,.ist .sed.hov{background:#161d30}.ist .run.hov,.ist-tabs span.hov{color:#fff;background:#1c2540}
+.rec .car-bar{margin-top:12px}

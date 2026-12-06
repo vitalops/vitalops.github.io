@@ -1029,6 +1029,13 @@ def studio_screens():
         path=shell("st-path", "Path", path, props_p, status="daytime-chat · within its limit", label="Inference Studio: one workload's path from input to answer, down to a stage of one decode step"),
         scen=shell("st-scen", "Scenarios", scen, "", ask, status="batch-overnight · every limit met", label="Inference Studio: a scenario as edits to the plan, with the table before and after", sel="nightly-batch"),
         chg=shell("st-chg", "Changes", changes, props_c, status="3 need attention", label="Inference Studio: what needs attention and what happened, with the evidence for a build", sel="b-0142"))
+    # the banner: one screen that plays like a recording; a cursor clicks through the four places (pages.js)
+    def app_of(key, html):
+        m = re.search(r'<div class="app" aria-hidden="true">(.*)</figure></div>$', html, re.S)
+        return f'<div class="app{" on" if key == "over" else ""}" data-scr="{key}" aria-hidden="true">' + re.sub(r' data-step="?\d+"?', "", m.group(1))
+    S["rec"] = ('<div class="rec"><div class="frame"><figure class="mock dark ist rec" data-rec id="st-rec" role="img" aria-label="Inference Studio: a session that opens a proposal as a scenario, follows the path of a workload and reads the evidence for a build">'
+                + "".join(app_of(k, S[k]) for k in ("over", "scen", "path", "chg"))
+                + '</figure></div><div class="car-bar"><span class="car-title">Overview · every workload on every kind of machine</span></div></div>')
     screen.__globals__["appbar"] = old_bar
     return S
 
@@ -1048,7 +1055,7 @@ def inference_page():
                  "Inference Studio measures your GPU, works out how fast your model can run on it, and sends your coding agent the code that gets there. You review a pull request.",
                  [],
                  [("btn-w", BOOK, "Book a walkthrough", "calendar", True), ("btn-g", "#tour", "See how it works", "play", False)],
-                 shot=g["carousel"]([S["over"].replace('id="st-over"', 'id="st-over-h"'), S["path"].replace('id="st-path"', 'id="st-path-h"')], "Overview · every workload on every kind of machine, most to win first"))
+                 shot=S["rec"])
     step = g["tour_step"]
     steps = [
      step("01 · Connect", "w-connect", "Measure the machine you run on",
