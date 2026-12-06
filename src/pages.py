@@ -682,19 +682,23 @@ INFER_SHEETS = [
   </div>"""),
 
 ("alt", "Deployment and security", """
+  <div class="dk-bgph dk-hd" style="background-image:url('{R}assets/photos/aisle-white.webp')"></div>
   <h2>VitalOps Cloud, or your own infra.</h2>
   <div class="dk-grid dk-g3">
-    <div class="dk-card dk-pc">__PH_CLOUD__<span class="dk-pill">Managed</span><h3>VitalOps Cloud</h3><p>We host it. Your application calls one address.</p>
+    <div class="dk-card"><div class="dk-chead"><div><span class="dk-n">Managed</span><h3>VitalOps Cloud</h3></div><div class="dk-by">__IC_SHIELD__<b>Managed by us</b></div></div>
+      <p>We host it. Your application calls one address.</p>
       <ul class="dk-ticks"><li>Nothing for your team to install or keep up to date</li><li>GPUs reserved for your endpoint</li><li>Capacity that follows your traffic</li><li>Encrypted in transit</li></ul></div>
-    <div class="dk-card dk-pc">__PH_BYOC__<span class="dk-pill">BYOC</span><h3>Your cloud</h3><p>The same endpoint, running in your own cloud account.</p>
+    <div class="dk-card"><div class="dk-chead"><div><span class="dk-n">BYOC</span><h3>Your cloud</h3></div><div class="dk-by">__LG_CLOUDS__</div></div>
+      <p>The same endpoint, running in your own cloud account.</p>
       <ul class="dk-ticks"><li>Runs in your AWS, Azure or Google Cloud account</li><li>Prompts and outputs stay inside your tenancy</li><li>Under your own network and access rules</li><li>Paid from your existing cloud commitment</li></ul></div>
-    <div class="dk-card dk-pc">__PH_PREM__<span class="dk-pill">On-prem</span><h3>Your data centre</h3><p>The same endpoint, installed on GPU servers inside your network.</p>
+    <div class="dk-card"><div class="dk-chead"><div><span class="dk-n">On-prem</span><h3>Your data centre</h3></div><div class="dk-by">__IC_SERVER__<b>Your servers</b></div></div>
+      <p>The same endpoint, installed on GPU servers inside your network.</p>
       <ul class="dk-ticks"><li>Runs with no internet connection</li><li>Prompts, outputs and weights never leave your network</li><li>Tuned to the GPUs you own</li><li>New versions arrive as releases your team applies</li></ul></div>
   </div>
-  <div class="dk-grid dk-g3">
-    <div class="dk-item"><span class="dk-label">Your weights stay yours</span><p>A fine-tune you bring is used only to serve your endpoint.</p></div>
-    <div class="dk-item"><span class="dk-label">Never used for training</span><p>Your prompts and outputs are used only to check your endpoint's quality.</p></div>
-    <div class="dk-item"><span class="dk-label">Not shared</span><p>No other customer's requests run on your GPUs.</p></div>
+  <div class="dk-panel dk-dark dk-trust">
+    <div>__IC_LOCK__<div><b>Your weights stay yours</b><span>a fine-tune you bring is used only to serve your endpoint</span></div></div>
+    <div>__IC_SHIELD__<div><b>Never used for training</b><span>your prompts and outputs are used only to check your endpoint's quality</span></div></div>
+    <div>__IC_SERVER__<div><b>Not shared</b><span>no other customer's requests run on your GPUs</span></div></div>
   </div>"""),
 
 ("dark", "Next steps", """
@@ -758,7 +762,7 @@ def inference_page():
     offer = sheet("One goal", "offer") + sheet("The quality floor", alt=True) + sheet("The guarantee")
     deploy = sheet("Deployment and security", "deploy", alt=True)
     for k, v in (("__FIG_COST__", FIG_COST), ("__FIG_SPEED__", FIG_SPEED), ("__FIG_CAP__", FIG_CAP), ("__FIG_REPORT__", FIG_REPORT),
-                 ("__PH_CLOUD__", dk_photo("aisle-white", "Racks in a data centre")), ("__PH_BYOC__", dk_photo("gpu-cluster", "A GPU cluster")), ("__PH_PREM__", dk_photo("technician", "A technician at a server rack"))):
+                 ("__IC_SHIELD__", ic("shield-check")), ("__IC_SERVER__", ic("server")), ("__IC_LOCK__", ic("lock")), ("__LG_CLOUDS__", lg("amazonwebservices") + lg("googlecloud") + "<b>Your account</b>")):
         offer = offer.replace(k, v); deploy = deploy.replace(k, v)
     body = hero + logo_strip() + offer + lifecycle() + ladder + tour + deploy + OSS + svc + clients
     # written for the site root: every relative link and asset gets the page's root prefix
