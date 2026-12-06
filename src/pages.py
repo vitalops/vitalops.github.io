@@ -617,7 +617,7 @@ INFER_SHEETS = [
       <ul class="dk-ticks">
         <li>An OpenAI-compatible API: change the address, keep your code</li>
         <li>Your open-weight model or your own fine-tune</li>
-        <li>GPUs reserved for you, on AWS</li>
+        <li>GPUs reserved for you</li>
         <li>Tuned to the goal you named, inside the limits you set</li>
         <li>Quality checked against your floor before anything goes live</li>
         <li>A report of every change: what it did to the goal and to quality</li>
@@ -659,6 +659,7 @@ INFER_SHEETS = [
       <tr><td>Batching and scheduling</td><td>How requests share a GPU, and how long prompts are read without holding up short replies.</td><td>Latency for one request, traded against throughput for all.</td></tr>
       <tr><td>Draft-model decoding</td><td>A small model proposes several tokens and the main model checks them in one pass.</td><td>Nothing in the answers. The gain depends on how often the draft is right for your traffic.</td></tr>
       <tr><td>Prefix caching</td><td>A system prompt or shared context is read once and reused across requests.</td><td>GPU memory held for the cache.</td></tr>
+      <tr><td>Compiled kernels</td><td>GPU code generated for your model on your GPU, in place of general-purpose library code.</td><td>Nothing in the answers.</td></tr>
       <tr><td>Hardware choice</td><td>Which GPU, and how many, for your model size and request mix.</td><td>Nothing in the answers. It sets the bill.</td></tr>
     </tbody>
   </table>
@@ -697,7 +698,7 @@ INFER_SHEETS = [
 ("alt", "Where it runs", """
   <h2>On VitalOps Cloud, or on your own infrastructure.</h2>
   <div class="dk-grid dk-g3">
-    <div class="dk-card dk-pc">__PH_CLOUD__<h3>VitalOps Cloud</h3><p>We rent and run the GPUs, on AWS. Your endpoint has its own machines. You get an address and a key.</p></div>
+    <div class="dk-card dk-pc">__PH_CLOUD__<h3>VitalOps Cloud</h3><p>We rent and run the GPUs. Your endpoint has its own machines. You get an address and a key.</p></div>
     <div class="dk-card dk-pc">__PH_BYOC__<h3>Your cloud account</h3><p>The same endpoint, deployed where your data already is, under your access rules and on your bill.</p></div>
     <div class="dk-card dk-pc">__PH_PREM__<h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
   </div>"""),
@@ -739,7 +740,7 @@ def inference_page():
                  ("__PH_CLOUD__", dk_photo("aisle-white", "Racks in a data centre")), ("__PH_BYOC__", dk_photo("gpu-cluster", "A GPU cluster")), ("__PH_PREM__", dk_photo("technician", "A technician at a server rack"))):
         body = body.replace(k, v)
     page("inference/", "Inference | VitalOps",
-         "A dedicated endpoint for your open-weight model, tuned to what your application tolerates and run for you on VitalOps Cloud. If we don't beat your baseline, you don't pay.",
+         "A dedicated endpoint for your open-weight model, tuned to what your application tolerates, on VitalOps Cloud or your own infrastructure. If we don't beat your baseline, you don't pay.",
          "inference", body, ctaband=False, bare=True)
 
 # ───────────────────────── vision (the home page) ─────────────────────────

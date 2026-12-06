@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <title>Inference | VitalOps</title>
-<meta name="description" content="A dedicated endpoint for your open-weight model, tuned to what your application tolerates and run for you on VitalOps Cloud. If we don&#x27;t beat your baseline, you don&#x27;t pay.">
+<meta name="description" content="A dedicated endpoint for your open-weight model, tuned to what your application tolerates, on VitalOps Cloud or your own infrastructure. If we don&#x27;t beat your baseline, you don&#x27;t pay.">
 <link rel="canonical" href="https://vitalops.ai/inference/">
 <meta name="theme-color" content="#f5f6fa">
 <link rel="icon" type="image/svg+xml" href="../assets/vo-mark.svg">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VitalOps">
 <meta property="og:title" content="Inference | VitalOps">
-<meta property="og:description" content="A dedicated endpoint for your open-weight model, tuned to what your application tolerates and run for you on VitalOps Cloud. If we don&#x27;t beat your baseline, you don&#x27;t pay.">
+<meta property="og:description" content="A dedicated endpoint for your open-weight model, tuned to what your application tolerates, on VitalOps Cloud or your own infrastructure. If we don&#x27;t beat your baseline, you don&#x27;t pay.">
 <meta property="og:url" content="https://vitalops.ai/inference/">
 <meta property="og:image" content="https://vitalops.ai/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -67,7 +67,7 @@
       <ul class="dk-ticks">
         <li>An OpenAI-compatible API: change the address, keep your code</li>
         <li>Your open-weight model or your own fine-tune</li>
-        <li>GPUs reserved for you, on AWS</li>
+        <li>GPUs reserved for you</li>
         <li>Tuned to the goal you named, inside the limits you set</li>
         <li>Quality checked against your floor before anything goes live</li>
         <li>A report of every change: what it did to the goal and to quality</li>
@@ -106,6 +106,7 @@
       <tr><td>Batching and scheduling</td><td>How requests share a GPU, and how long prompts are read without holding up short replies.</td><td>Latency for one request, traded against throughput for all.</td></tr>
       <tr><td>Draft-model decoding</td><td>A small model proposes several tokens and the main model checks them in one pass.</td><td>Nothing in the answers. The gain depends on how often the draft is right for your traffic.</td></tr>
       <tr><td>Prefix caching</td><td>A system prompt or shared context is read once and reused across requests.</td><td>GPU memory held for the cache.</td></tr>
+      <tr><td>Compiled kernels</td><td>GPU code generated for your model on your GPU, in place of general-purpose library code.</td><td>Nothing in the answers.</td></tr>
       <tr><td>Hardware choice</td><td>Which GPU, and how many, for your model size and request mix.</td><td>Nothing in the answers. It sets the bill.</td></tr>
     </tbody>
   </table>
@@ -160,7 +161,7 @@
 <section class="dk-sheet dk-alt"><div class="dk-head">Where it runs<span class="dk-no">09 / 10</span></div><div class="dk-inner">
   <h2>On VitalOps Cloud, or on your own infrastructure.</h2>
   <div class="dk-grid dk-g3">
-    <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/aisle-white.webp" alt="Racks in a data centre" loading="lazy"><h3>VitalOps Cloud</h3><p>We rent and run the GPUs, on AWS. Your endpoint has its own machines. You get an address and a key.</p></div>
+    <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/aisle-white.webp" alt="Racks in a data centre" loading="lazy"><h3>VitalOps Cloud</h3><p>We rent and run the GPUs. Your endpoint has its own machines. You get an address and a key.</p></div>
     <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/gpu-cluster.webp" alt="A GPU cluster" loading="lazy"><h3>Your cloud account</h3><p>The same endpoint, deployed where your data already is, under your access rules and on your bill.</p></div>
     <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/technician.webp" alt="A technician at a server rack" loading="lazy"><h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
   </div></div></section>
