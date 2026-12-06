@@ -695,12 +695,20 @@ INFER_SHEETS = [
     </div>
   </div>"""),
 
-("alt", "Where it runs", """
-  <h2>On VitalOps Cloud, or on your own infrastructure.</h2>
+("alt", "Deployment and security", """
+  <h2>VitalOps Cloud, or your own infra.</h2>
   <div class="dk-grid dk-g3">
-    <div class="dk-card dk-pc">__PH_CLOUD__<h3>VitalOps Cloud</h3><p>We rent and run the GPUs. Your endpoint has its own machines. You get an address and a key.</p></div>
-    <div class="dk-card dk-pc">__PH_BYOC__<h3>Your cloud account</h3><p>The same endpoint, deployed where your data already is, under your access rules and on your bill.</p></div>
-    <div class="dk-card dk-pc">__PH_PREM__<h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
+    <div class="dk-card dk-pc">__PH_CLOUD__<span class="dk-pill">Managed</span><h3>VitalOps Cloud</h3><p>We host it. Your application calls one address.</p>
+      <ul class="dk-ticks"><li>Nothing for your team to install or keep up to date</li><li>GPUs reserved for your endpoint</li><li>Capacity that follows your traffic</li><li>Encrypted in transit</li></ul></div>
+    <div class="dk-card dk-pc">__PH_BYOC__<span class="dk-pill">BYOC</span><h3>Your cloud</h3><p>The same endpoint, running in your own cloud account.</p>
+      <ul class="dk-ticks"><li>Runs in your AWS, Azure or Google Cloud account</li><li>Prompts and outputs stay inside your tenancy</li><li>Under your own network and access rules</li><li>Paid from your existing cloud commitment</li></ul></div>
+    <div class="dk-card dk-pc">__PH_PREM__<span class="dk-pill">On-prem</span><h3>Your data centre</h3><p>The same endpoint, installed on GPU servers inside your network.</p>
+      <ul class="dk-ticks"><li>Runs with no internet connection</li><li>Prompts, outputs and weights never leave your network</li><li>Tuned to the GPUs you own</li><li>New versions arrive as releases your team applies</li></ul></div>
+  </div>
+  <div class="dk-grid dk-g3">
+    <div class="dk-item"><span class="dk-label">Your weights stay yours</span><p>A fine-tune you bring is used only to serve your endpoint.</p></div>
+    <div class="dk-item"><span class="dk-label">Never used for training</span><p>Your prompts and outputs are used only to check your endpoint's quality.</p></div>
+    <div class="dk-item"><span class="dk-label">Not shared</span><p>No other customer's requests run on your GPUs.</p></div>
   </div>"""),
 
 ("dark", "Next steps", """

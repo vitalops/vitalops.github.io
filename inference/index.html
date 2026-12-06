@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/vo.css?v=26229a5a1b"><link rel="stylesheet" href="../assets/css/pages.css?v=2664d98d3d">
+<link rel="stylesheet" href="../assets/css/vo.css?v=26229a5a1b"><link rel="stylesheet" href="../assets/css/pages.css?v=3497f4a153">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -158,12 +158,20 @@
       <div class="dk-step"><span class="dk-n">05</span><b>Result</b><span>If it beats the baseline with quality at or above the floor, it goes live. If not, there is no fee.</span></div>
     </div>
   </div></div></section>
-<section class="dk-sheet dk-alt"><div class="dk-head">Where it runs<span class="dk-no">09 / 10</span></div><div class="dk-inner">
-  <h2>On VitalOps Cloud, or on your own infrastructure.</h2>
+<section class="dk-sheet dk-alt"><div class="dk-head">Deployment and security<span class="dk-no">09 / 10</span></div><div class="dk-inner">
+  <h2>VitalOps Cloud, or your own infra.</h2>
   <div class="dk-grid dk-g3">
-    <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/aisle-white.webp" alt="Racks in a data centre" loading="lazy"><h3>VitalOps Cloud</h3><p>We rent and run the GPUs. Your endpoint has its own machines. You get an address and a key.</p></div>
-    <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/gpu-cluster.webp" alt="A GPU cluster" loading="lazy"><h3>Your cloud account</h3><p>The same endpoint, deployed where your data already is, under your access rules and on your bill.</p></div>
-    <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/technician.webp" alt="A technician at a server rack" loading="lazy"><h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
+    <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/aisle-white.webp" alt="Racks in a data centre" loading="lazy"><span class="dk-pill">Managed</span><h3>VitalOps Cloud</h3><p>We host it. Your application calls one address.</p>
+      <ul class="dk-ticks"><li>Nothing for your team to install or keep up to date</li><li>GPUs reserved for your endpoint</li><li>Capacity that follows your traffic</li><li>Encrypted in transit</li></ul></div>
+    <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/gpu-cluster.webp" alt="A GPU cluster" loading="lazy"><span class="dk-pill">BYOC</span><h3>Your cloud</h3><p>The same endpoint, running in your own cloud account.</p>
+      <ul class="dk-ticks"><li>Runs in your AWS, Azure or Google Cloud account</li><li>Prompts and outputs stay inside your tenancy</li><li>Under your own network and access rules</li><li>Paid from your existing cloud commitment</li></ul></div>
+    <div class="dk-card dk-pc"><img class="dk-ph" src="../assets/photos/technician.webp" alt="A technician at a server rack" loading="lazy"><span class="dk-pill">On-prem</span><h3>Your data centre</h3><p>The same endpoint, installed on GPU servers inside your network.</p>
+      <ul class="dk-ticks"><li>Runs with no internet connection</li><li>Prompts, outputs and weights never leave your network</li><li>Tuned to the GPUs you own</li><li>New versions arrive as releases your team applies</li></ul></div>
+  </div>
+  <div class="dk-grid dk-g3">
+    <div class="dk-item"><span class="dk-label">Your weights stay yours</span><p>A fine-tune you bring is used only to serve your endpoint.</p></div>
+    <div class="dk-item"><span class="dk-label">Never used for training</span><p>Your prompts and outputs are used only to check your endpoint's quality.</p></div>
+    <div class="dk-item"><span class="dk-label">Not shared</span><p>No other customer's requests run on your GPUs.</p></div>
   </div></div></section>
 <section class="dk-sheet dk-dark"><div class="dk-head">Next steps<span class="dk-no">10 / 10</span></div><div class="dk-inner">
   <div class="dk-split">
