@@ -695,11 +695,11 @@ INFER_SHEETS = [
   </div>"""),
 
 ("alt", "Where it runs", """
-  <h2>On VitalOps Cloud today, in your own cloud and on your own hardware next.</h2>
+  <h2>On VitalOps Cloud, or on your own infrastructure.</h2>
   <div class="dk-grid dk-g3">
-    <div class="dk-card dk-pc">__PH_CLOUD__<span class="dk-pill dk-good">Today</span><h3>VitalOps Cloud</h3><p>We rent and run the GPUs, on AWS. Your endpoint has its own machines. You get an address and a key.</p></div>
-    <div class="dk-card dk-pc">__PH_BYOC__<span class="dk-pill">Planned</span><h3>Your cloud account</h3><p>The same endpoint, deployed where your data already is, under your access rules and on your bill.</p></div>
-    <div class="dk-card dk-pc">__PH_PREM__<span class="dk-pill">Planned</span><h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
+    <div class="dk-card dk-pc">__PH_CLOUD__<h3>VitalOps Cloud</h3><p>We rent and run the GPUs, on AWS. Your endpoint has its own machines. You get an address and a key.</p></div>
+    <div class="dk-card dk-pc">__PH_BYOC__<h3>Your cloud account</h3><p>The same endpoint, deployed where your data already is, under your access rules and on your bill.</p></div>
+    <div class="dk-card dk-pc">__PH_PREM__<h3>Your hardware</h3><p>On premises, for teams whose data may not leave the building.</p></div>
   </div>
   <div class="dk-grid dk-g2">
     <div class="dk-item"><span class="dk-label">The engine today</span><p>Open engines, vLLM and SGLang, configured for your model and your traffic. The tuning above applies to them as they are.</p></div>
@@ -719,7 +719,7 @@ INFER_SHEETS = [
       <div class="dk-step"><span class="dk-n">02</span><b>A baseline</b><span>Measured together on your current setup.</span></div>
       <div class="dk-step"><span class="dk-n">03</span><b>A proposal</b><span>Scope, measure, floor and fee, in writing.</span></div>
       <div class="dk-step"><span class="dk-n">04</span><b>Tuning</b><span>With your quality check run on every change.</span></div>
-      <div class="dk-step"><span class="dk-n">05</span><b>Your endpoint</b><span>Live on VitalOps Cloud, with the report.</span></div>
+      <div class="dk-step"><span class="dk-n">05</span><b>Your endpoint</b><span>Live, with the report.</span></div>
     </div>
   </div>"""),
 ]
