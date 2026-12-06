@@ -95,21 +95,16 @@ def drop(label, root, items, base, cur, foot=""):
             f'<div class="nav-panel">{"".join(rows)}{foot}</div></div>')
 
 def nav(root, cur):
-    def link(href, text, key):
-        on = ' class="is-current" aria-current="page"' if cur == key else ""
-        return f'<a class="nav-a" href="{root}{href}"{on}>{text}</a>'
-    pfoot = f'<a class="nav-foot" href="{root}platform/">{ic("layers")}How the products fit together<em>{ic("arrow-up-right")}</em></a>'
-    sfoot = f'<a class="nav-foot" href="{root}lab/">{ic("play")}Try the live demos<em>{ic("arrow-up-right")}</em></a>'
+    def link(href, text):
+        return f'<a class="nav-a" href="{root}{href}">{text}</a>'
     return f"""<header class="vnav" id="top"><a class="skip" href="#main">Skip to content</a><div class="wrap vnav-in">
   <a class="logo" href="{root or './'}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
   <nav class="nav-links" id="navLinks" aria-label="Main">
-    {link("inference/", "Inference", "inference")}
-    {drop("Products", root, PRODUCTS, "products", cur, pfoot)}
-    {drop("Solutions", root, SOLUTIONS, "solutions", cur, sfoot)}
-    {link("lab/", "Live demos", "lab")}
-    {link("services/", "Services", "services")}
-    {link("security/", "Security", "security")}
-    {link("company/", "Company", "company")}
+    {link("inference/#offer", "What you get")}
+    {link("inference/#lifecycle", "How it works")}
+    {link("inference/#tour", "Walkthrough")}
+    {link("inference/#deploy", "Deployment")}
+    {link("inference/#services", "Services")}
   </nav>
   <div class="nav-act">
     <button class="nav-burger" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -118,16 +113,14 @@ def nav(root, cur):
 </div></header>"""
 
 def footer(root):
-    col = lambda items, base: "".join(f'<a href="{root}{base}/{k}/">{v["name"]}</a>' for k, v in items.items())
     return f"""<footer class="vfoot"><div class="wrap">
   <div class="foot-grid">
     <div class="foot-brand"><a class="logo" href="{root or './'}"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
-      <p>Compilers for software that is fast and correct, and inference optimisation for open-weight models.</p>
+      <p>Compilers for software that is fast and correct, and inference for open-weight models.</p>
       <p class="foot-soc"><a href="https://github.com/vitalops" target="_blank" rel="noopener" aria-label="GitHub">{lg("github")}</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener" aria-label="X">X</a><a href="mailto:{MAIL}">{MAIL}</a></p></div>
-    <div><h4>Products</h4>{col(PRODUCTS, "products")}</div>
-    <div><h4>Solutions</h4>{col(SOLUTIONS, "solutions")}</div>
-    <div><h4>Resources</h4><a href="{root}inference/">Inference optimisation</a><a href="{root}lab/">Live demos</a><a href="{root}oss/">vitalops CLI (open source)</a><a href="{root}platform/">Platform</a><a href="{root}platform/#stack">Supported stack</a><a href="{root}services/">Services</a><a href="{root}services/#engage">How we engage</a><a href="https://www.cimo.dev" target="_blank" rel="noopener">cimo</a><a href="https://www.scramjit.dev" target="_blank" rel="noopener">scramjit</a></div>
-    <div><h4>Company</h4><a href="{root}company/">About</a><a href="{root}security/">Security</a><a href="{BOOK}" target="_blank" rel="noopener">Book a review</a><a href="mailto:{MAIL}">Contact</a><a href="{root}credits/">Photo credits</a></div>
+    <div><h4>Inference</h4><a href="{root}inference/#offer">What you get</a><a href="{root}inference/#lifecycle">How it works</a><a href="{root}inference/#tour">Walkthrough</a><a href="{root}inference/#deploy">Deployment and security</a><a href="{root}inference/#services">Services</a></div>
+    <div><h4>Open source</h4><a href="{root}oss/">vitalops CLI</a><a href="https://www.cimo.dev" target="_blank" rel="noopener">cimo</a><a href="https://www.scramjit.dev" target="_blank" rel="noopener">scramjit</a></div>
+    <div><h4>Company</h4><a href="{BOOK}" target="_blank" rel="noopener">Book a review</a><a href="mailto:{MAIL}">Contact</a><a href="{root}credits/">Photo credits</a></div>
   </div>
   <p class="foot-legal">© <span id="yr">2026</span> VitalOps Inc · vitalops.ai</p>
 </div></footer>"""
@@ -141,8 +134,8 @@ def cta(h2=None, lede=None):
     <div class="hero-cta"><a class="btn btn-p" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book an inference review</a><a class="btn btn-s" href="mailto:{MAIL}">{ic("send")}{MAIL}</a></div></div>
   <ol class="cta2-steps">
     <li><b>{ic("calendar")}Review</b><span>A free 30-minute call. We look at your model, hardware and target and give you an honest estimate.</span></li>
-    <li><b>{ic("flask-conical")}Sprint</b><span>Two weeks at a fixed fee, on your hardware. If we can't beat your current setup, you don't pay.</span></li>
-    <li><b>{ic("server")}Run</b><span>We run Serve and monitoring for you and keep re-tuning as traffic changes, under an agreed SLO.</span></li>
+    <li><b>{ic("flask-conical")}Tune</b><span>We tune your model to your goal and your quality floor. If we don't beat your baseline, you don't pay.</span></li>
+    <li><b>{ic("server")}Run</b><span>We run the endpoint and its monitoring for you and keep re-tuning as traffic changes, under an agreed SLO.</span></li>
   </ol>
 </div></section>"""
 
@@ -259,19 +252,19 @@ def vig(k):
 
 STAGES = [
  dict(k="plan", n="01", t="Plan", h="Choose the hardware", photo="racks-art",
-      d="Plan simulates your traffic on each GPU type you're considering and prices the result. You can compare options on latency and cost per million tokens before committing to a purchase or a cloud contract.",
+      d="We simulate your traffic on each GPU type you're considering and price the result. You can compare options on latency and cost per million tokens before committing to a purchase or a cloud contract.",
       dl=["GPU type and count per SLO", "Cost per million tokens by option", "Buy-versus-rent break-even", "Headroom for next year's traffic"],
       res=[("−38%", "hardware spend against the first quote"), ("±8%", "forecast against measured throughput")], prods=["plan", "sim"]),
  dict(k="optimize", n="02", t="Optimise", h="Tune the model and server", photo="racks-teal",
-      d="Optimize tries changes to the serving engine, quantisation, scheduling, speculative decoding and kernels on your target GPU. Each change is checked against your eval set, and the best configuration is saved as a bundle that can be rerun.",
+      d="We try changes to the serving engine, quantisation, scheduling, speculative decoding and kernels on your target GPU. Each change is checked against your eval set, and the best configuration is saved as a bundle that can be rerun.",
       dl=["Verified configuration bundle", "Custom kernels, SASS-checked", "Eval report against your floor", "Draft model trained on your traffic"],
       res=[("3.3×", "throughput on the same GPUs"), ("0", "points below your accuracy floor")], prods=["optimize", "sim"]),
  dict(k="deploy", n="03", t="Deploy", h="Roll it out", photo="gpu-cluster",
-      d="Serve deploys the bundle to your cloud or data centre as a canary, with one-click rollback. For devices, Edge exports and signs the model for each target. Production runs the same configuration that was benchmarked.",
+      d="The bundle is deployed to VitalOps Cloud, your cloud or your data centre as a canary, with one-click rollback. For devices, the model is exported and signed for each target. Production runs the same configuration that was benchmarked.",
       dl=["OpenAI-compatible endpoints", "Canary rollouts and rollback", "Device exports: GGUF, MLX, ExecuTorch, TensorRT", "Signed over-the-air updates"],
       res=[("Seconds", "to roll back a release"), ("1", "endpoint for every model you run")], prods=["serve", "edge"]),
  dict(k="operate", n="04", t="Operate", h="Monitor and adjust", photo="racks-dark",
-      d="Monitoring tracks time to first token, tokens per second, KV-cache hit rate, cost per million tokens and output quality. When something gets worse it suggests a fix, which can go back through Optimize. Fleet handles scheduling for agent workloads.",
+      d="Monitoring tracks time to first token, tokens per second, KV-cache hit rate, cost per million tokens and output quality. When something gets worse it suggests a fix, which goes back through tuning. Agent workloads get their own scheduling.",
       dl=["Inference-native dashboards and alerts", "Alerts with a proposed fix", "Continuous re-optimisation", "Capacity checks before a launch"],
       res=[("< 1 h", "from a regression to a proposed fix"), ("−69%", "cost per million tokens over a year")], prods=["serve", "fleet"]),
 ]
@@ -285,13 +278,10 @@ def lifecycle():
         panels.append(f"""<div class="lc-panel" id="lc-{s["k"]}" role="tabpanel" aria-labelledby="lct-{s["k"]}"{"" if i == 0 else " hidden"}>
   <div class="lc-a"><div class="lc-ph" style="background-image:url('{{R}}assets/photos/{s["photo"]}.webp')"></div><h3>{s["h"]}</h3><p>{s["d"]}</p></div>
   <div class="lc-b"><h4>Deliverables</h4><ul class="lc-dl">{dl}</ul></div>
-  <div class="lc-b"><h4>Results</h4><ul class="lc-res">{res}</ul></div>
-  <div class="lc-b"><h4>Products</h4><div class="lc-pr">{pr}</div></div>
 </div>""")
     return f"""<section class="life" id="lifecycle"><div class="wrap">
-  {sec_head("How it fits together", "From buying hardware to running in production", "Click a stage to see what it produces and which products are involved.")}
+  {sec_head("How it fits together", "From buying hardware to running in production", "Click a stage to see what it produces.")}
   <div class="lc"><div class="lc-rail" role="tablist" aria-label="Lifecycle stages">{rail}</div>{"".join(panels)}</div>
-  <p class="lc-also">This works the same way for data-centre GPUs and for edge devices: <a href="{{R}}solutions/gpu-clouds/">GPU clouds and data centres {ic("arrow-up-right")}</a> <a href="{{R}}solutions/robotics/">devices in the field {ic("arrow-up-right")}</a></p>
 </div></section>"""
 
 # ───────────────────────── the Plan screen ─────────────────────────
@@ -545,11 +535,11 @@ $ vitalops plan meta-llama/Llama-3.3-70B-Instruct --gpu h100 --users 64
 
 # ───────────────────────── home ─────────────────────────
 FAQ_HOME = [
- ("Do we have to send you our weights or data?", "No. Everything runs in your cloud account or data centre, and evals run on your data where it is. During sprints our engineers work inside your environment."),
+ ("Do we have to send you our weights or data?", "Only if you choose VitalOps Cloud. In your own cloud account or data centre everything runs there, and evals run on your data where it is."),
  ("Which models can you speed up?", "Open-weight models and your own fine-tunes, including Llama, Qwen, DeepSeek, Mistral, Gemma, GLM, Whisper, vision-language models, and embedding and reranker models. We can't speed up closed API models, but we can help with routing, caching and batching around them."),
- ("How do you make sure the faster model is still correct?", "You set a minimum score on your eval set. Every candidate configuration is tested against it over several seeds and rejected if it falls short, however fast it is. Custom kernels are compared numerically with the reference and inspected at the SASS level."),
- ("Can we start with one product?", "Yes. Most teams start with an Optimize sprint on one model, or use Plan before buying hardware. Bundles can also be exported to standard vLLM, SGLang and TensorRT-LLM."),
- ("Do you support AMD or non-NVIDIA hardware?", "We support AMD MI300-class GPUs through ROCm, writing kernels in Triton where we can. Edge supports Apple, Qualcomm, Arm and Hailo devices. Sim only models NVIDIA GPUs for now."),
+ ("How do you make sure the faster model is still correct?", "You set a minimum score on your eval set. Every candidate configuration is tested against it over several seeds and rejected if it falls short, however fast it is."),
+ ("How is it priced?", "Each deployment is scoped with you, so there is no price list. If we don't beat your baseline, you don't pay."),
+ ("Do you support AMD or non-NVIDIA hardware?", "We support AMD MI300-class GPUs through ROCm. On devices we support Apple, Qualcomm, Arm and Hailo."),
 ]
 
 # The inference page: sheets, in the manner of a sales deck (a labelled header with the sheet number, one large
@@ -729,27 +719,58 @@ INFER_SHEETS = [
   </div>"""),
 ]
 
+TOUR_FOLD = [  # product names in the walkthrough become what we do
+ ('<i>01</i>Optimize</a>', '<i>01</i>Tune</a>'), ('<i>03</i>Serve</a>', '<i>03</i>Roll out</a>'), ('<i>04</i>Monitoring</a>', '<i>04</i>Monitor</a>'),
+ ('<i>05</i>Edge</a>', '<i>05</i>Devices</a>'), ('<i>06</i>Fleet</a>', '<i>06</i>Agents</a>'),
+ ("01 · Optimize", "01 · Tune"), ("02 · Optimize · Kernels", "02 · Kernels"), ("03 · Serve", "03 · Roll out"), ("04 · Serve · Monitoring", "04 · Monitor"), ("05 · Edge", "05 · Devices"), ("06 · Fleet", "06 · Agents"),
+ ("You give Optimize a model, a target GPU, a latency target and an eval set. It tries different", "You give us a model, a target GPU, a latency target and an eval set. We try different"),
+ ("ranks the candidates in a simulator, then benchmarks the best ones", "rank the candidates in a simulator, then benchmark the best ones"),
+ ("Optimize benchmarks kernel candidates on real GPUs when they're available. When they aren't, it can use Sim, our GPU simulator.", "We benchmark kernel candidates on real GPUs when they're available. When they aren't, we use our GPU simulator."),
+ ("Serve is an OpenAI-compatible server that runs the bundles Optimize produces.", "Your endpoint is an OpenAI-compatible server that runs the tuned bundle."),
+ ("It runs in your cloud account or data centre, including air-gapped setups.", "It runs on VitalOps Cloud, in your cloud account or in your data centre, including air-gapped setups."),
+ ("Serve tracks time to first token", "We track time to first token"),
+ ("it can pass a suggested fix to Optimize", "a suggested fix goes back through tuning"),
+ ("Edge picks the largest model", "For devices, we pick the largest model"),
+ ("Fleet schedules agents across your GPUs, sends requests to GPUs that already have their prompt cached, and frees an agent's slot", "We schedule agents across your GPUs, send requests to GPUs that already have their prompt cached, and free an agent's slot"),
+]
+
 def inference_page():
-    n = len(INFER_SHEETS)
-    out = []
-    for i, (cls, label, inner) in enumerate(INFER_SHEETS):
-        klass = " ".join(("dk-sheet",) + tuple("dk-" + c for c in cls.split()))
-        # the whole background is set inline: a url() inside a custom property resolves against the stylesheet, not the page
-        style = (' style="background-image:linear-gradient(90deg,rgba(11,16,32,.95) 0%,rgba(11,16,32,.86) 45%,rgba(11,16,32,.5) 100%),'
-                 'linear-gradient(0deg,rgba(11,16,32,.88),rgba(11,16,32,0) 40%),url(\'{R}assets/photos/racks-teal.webp\')"') if "cover" in cls else ""
-        no = "" if i == 0 else f'<span class="dk-no">{i + 1:02d} / {n:02d}</span>'
-        out.append(f'<section class="{klass}"{style}><div class="dk-head">{label}{no}</div><div class="dk-inner">{inner}</div></section>')
-    body = "\n".join(out).replace("__BOOK__", BOOK).replace("__MAIL__", MAIL)
-    models = "".join(f'<li>{lg(slug) if slug else ""}{name}</li>' for name, slug in (
-        ("Llama", "meta"), ("Qwen", "qwen"), ("DeepSeek", "deepseek"), ("Mistral", "mistralai"), ("Gemma", "google"), ("GLM", "zhipu"),
-        ("Kimi", "kimi"), ("Whisper", "openai"), ("Vision models", None), ("Embeddings and rerankers", None), ("Your fine-tunes", None)))
-    body = body.replace("__MODELS__", models)
-    for k, v in (("__FIG_COST__", FIG_COST), ("__FIG_SPEED__", FIG_SPEED), ("__FIG_CAP__", FIG_CAP), ("__FIG_TRADE__", FIG_TRADE), ("__FIG_REPORT__", FIG_REPORT),
+    g = G
+    hero = phero("racks-teal", "AI inference engineering",
+                 "Faster, cheaper inference for <em>open-weight models</em>",
+                 "Bring an open-weight model or your own fine-tune. We tune it to your goal and your quality floor, and run it on VitalOps Cloud or your own infra. Every change is tested against your evals before it ships.",
+                 [],
+                 [("btn-w", BOOK, "Book an inference review", "calendar", True), ("btn-g", "#lifecycle", "See how it works", "play", False)],
+                 shot=g["carousel"]([g["SCREEN_HERO"], g["SCREEN_IDE"]], "A tuning run · the runs list · a run ships to production as the clip plays"))
+    html = g["HTML"]
+    def cut(start, end):
+        i = html.index(start); j = html.index(end, i) + len(end)
+        return html[i:j]
+    ladder = cut('<section class="ladder"', "</section>")
+    tour = cut('<section class="tour"', '<span id="usecases"></span>').replace('<span id="usecases"></span>', "")
+    for a, b in TOUR_FOLD:
+        assert a in tour, a
+        tour = tour.replace(a, b)
+    svc = cut('<section class="svc"', "</section>").replace("We built the products from client work, and we still take on projects at a fixed scope and price for teams who'd rather have us do it.",
+                                                            "We also take on single projects at a fixed scope and price.")
+    clients = cut('<section class="clients"', "</section>")
+    # the offering, as sheets: one goal, the quality floor, the guarantee; deployment further down
+    sheets = {label: (cls, inner) for cls, label, inner in INFER_SHEETS}
+    def sheet(label, id_="", alt=False):
+        inner = sheets[label][1]
+        return f'<section class="dk-sheet dk-flow{" dk-alt" if alt else ""}"{f" id={chr(34)}{id_}{chr(34)}" if id_ else ""}><div class="dk-head">{label}</div><div class="dk-inner">{inner}</div></section>'
+    offer = sheet("One goal", "offer") + sheet("The quality floor", alt=True) + sheet("The guarantee")
+    deploy = sheet("Deployment and security", "deploy", alt=True)
+    for k, v in (("__FIG_COST__", FIG_COST), ("__FIG_SPEED__", FIG_SPEED), ("__FIG_CAP__", FIG_CAP), ("__FIG_REPORT__", FIG_REPORT),
                  ("__PH_CLOUD__", dk_photo("aisle-white", "Racks in a data centre")), ("__PH_BYOC__", dk_photo("gpu-cluster", "A GPU cluster")), ("__PH_PREM__", dk_photo("technician", "A technician at a server rack"))):
-        body = body.replace(k, v)
+        offer = offer.replace(k, v); deploy = deploy.replace(k, v)
+    body = hero + logo_strip() + offer + lifecycle() + ladder + tour + deploy + OSS + svc + clients
+    # written for the site root: every relative link and asset gets the page's root prefix
+    body = re.sub(r'((?:href|src)=")(?!https?:|mailto:|#|\{R\}|/|\.\./)', r'\1{R}', body)
+    body = re.sub(r"url\((['\"]?)assets/", r"url(\1{R}assets/", body)
     page("inference/", "Inference | VitalOps",
-         "A dedicated endpoint for your open-weight model, tuned to what your application tolerates, on VitalOps Cloud or your own infrastructure. If we don't beat your baseline, you don't pay.",
-         "inference", body, ctaband=False, bare=True)
+         "A dedicated endpoint for your open-weight model, tuned to your goal and your quality floor, on VitalOps Cloud or your own infrastructure. If we don't beat your baseline, you don't pay.",
+         "inference", body, faqs=FAQ_HOME)
 
 # ───────────────────────── vision (the home page) ─────────────────────────
 # Few words on purpose: the bet, Carnot by name only, and one line on what can be bought today.

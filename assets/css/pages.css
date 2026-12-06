@@ -538,6 +538,8 @@ body.nav-open{overflow:hidden}
 .dk-models{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 22px;opacity:.62}
 .dk-models li{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:#cbd5e1}
 .dk-models .lg{width:16px;height:16px;flex:none;color:#cbd5e1!important}
+.dk-sheet.dk-flow{min-height:0;padding-block:clamp(48px,8vh,84px)}
+.dk-flow .dk-inner{flex:none}
 /* the bare header sits on the first, dark sheet */
 .vz-top:has(+ main .dk-cover){background:#0b1020;padding:22px 0}
 .vz-top:has(+ main .dk-cover) .logo{color:#fff}
