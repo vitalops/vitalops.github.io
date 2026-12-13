@@ -5,7 +5,7 @@ scripts) and hands its globals to build(). Shared CSS and JS are written once un
 content hash on the link, so a change reaches browsers instead of being served from cache.
 Copy lives here; the content of each mock screen lives in app.py (and SCREEN_PLAN below)."""
 from urllib.parse import quote
-import hashlib, html as H, json, os, re
+import hashlib, html as H, json, math, os, re
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1209,14 +1209,17 @@ def bare_top(root, cur=""):
         nav = '<nav class="sd-nav" aria-label="On this page">' + "".join(f'<a href="#{i}">{t}</a>' for i, t in SADI_NAV) + "</nav>"
     signin = f'<a class="sd-btn t sm" href="{root}sadi/signin/">Sign in</a>'
     trial = f'<a class="sd-btn p sm" href="{root}sadi/trial/">Start free trial</a>'
-    act = {"sadi": signin + trial, "trial": signin, "signin": trial}.get(cur, "")
+    have = '<span class="sd-have">Already have an account?</span>'
+    act = {"sadi": signin + trial, "trial": have + signin, "signin": trial}.get(cur, "")
+    if cur in ("trial", "signin"):   # the form pages fit one screen: a thinner bar and footer
+        w += " sd-slim"
     act = f'<span class="sd-acts">{act}</span>' if act else ""
     return f"""<header class="vz-top{w}"><a class="skip" href="#main">Skip to content</a><div class="wrap vz-top-in">
   <a class="logo" href="{root or './'}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>{nav}{act}
 </div></header>"""
 
 def bare_foot(root, cur=""):
-    w = " sd-w" if cur in SD_PAGES else ""
+    w = (" sd-w" if cur in SD_PAGES else "") + (" sd-slim" if cur in ("trial", "signin") else "")
     return f"""<footer class="vz-foot{w}"><div class="wrap vz-foot-in">
   <nav aria-label="Links"><a href="{root}sadi/">Sadi</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
   <p>© 2026 VitalOps Inc</p>
@@ -1355,7 +1358,7 @@ def vision_page():
 </div></section>"""
     page("", "VitalOps · Fast and correct",
          "VitalOps builds compilers for software that is fast and correct. Sadi, our inference expert, makes your model as fast as your GPU allows, today.",
-         "home", body, ctaband=False, bare=True)
+         "home", body + SADI_EYES_JS, ctaband=False, bare=True)
 
 # ───────────────────────── Sadi (the product's page) ─────────────────────────
 # The expert agent that the customer's coding agent talks to. The page says what the product will be, in the
@@ -1374,6 +1377,14 @@ SADI_FLAME = ('<path class="sd-fl" fill="url(#sd-fg)" d="M68 3C67 20 84 30 94 50
               '<g class="sd-eyes"><ellipse cx="48" cy="88" rx="4.8" ry="6.4" fill="#0f172a"/><ellipse cx="68" cy="88" rx="4.8" ry="6.4" fill="#0f172a"/>'
               '<circle cx="46.6" cy="85.4" r="1.7" fill="#fff"/><circle cx="66.6" cy="85.4" r="1.7" fill="#fff"/></g>')
 SADI_BOX = "0 0 120 124"
+# Only on the mascot drawn in full, and hidden until wanted. Two brows: shown when it disagrees with what was typed
+# on the trial form. Two spirals in place of its eyes: shown when the pointer has been swished about too much.
+def _sadi_spiral(cx, cy, flip=1, r=6.5, turns=1.85, n=26):
+    pts = [(r * i / n * math.cos(turns * 2 * math.pi * i / n) * flip, r * i / n * math.sin(turns * 2 * math.pi * i / n)) for i in range(n + 1)]
+    return f'<g transform="translate({cx} {cy})"><path d="M' + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + '"/></g>'
+SADI_DIZZY = ('<g class="sd-dz" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+              + _sadi_spiral(48, 88) + _sadi_spiral(68, 88, flip=-1) + '</g>')
+SADI_BROWS = '<g class="sd-brows" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"><path d="M41 74L53 78.5"/><path d="M75 74L63 78.5"/></g>'
 # once per page that shows the mascot: the gradient, and the flame as a symbol for the small avatars
 SADI_DEFS = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{SADI_GRAD}<symbol id="sd-flame" viewBox="{SADI_BOX}">{SADI_FLAME}</symbol></defs></svg>'
 
@@ -1382,13 +1393,13 @@ def sadi_flame(big=False, deco=False):
     its eyes blink. deco: decoration only, hidden from a screen reader (inside the home page's card)."""
     if big:
         a11y = 'aria-hidden="true"' if deco else 'role="img" aria-label="Sadi, a small blue flame with a face"'
-        return f'<svg class="sd-m big" viewBox="{SADI_BOX}" {a11y}>{SADI_FLAME}</svg>'
+        return f'<svg class="sd-m big" viewBox="{SADI_BOX}" {a11y}>{SADI_FLAME}{SADI_BROWS}{SADI_DIZZY}</svg>'
     return f'<svg class="sd-m" viewBox="{SADI_BOX}" aria-hidden="true"><use href="#sd-flame"/></svg>'
 
 # The marks in the boxes under "How it works", each in its company's own colour (the founder, 2026-12-13).
 # Colours are the ones Simple Icons lists; Azure's and OpenAI's, which that set no longer carries, are the
 # companies' published ones.
-SADI_MARK_HEX = {"claude": "#D97757", "openai": "#000000", "cursor": "#000000", "opencode": "#000000",
+SADI_MARK_HEX = {"claude": "#D97757", "openai": "#000000", "cursor": "#000000", "opencode": "#000000", "antigravity": "#000000",
                  "microsoftazure": "#0078D4", "googlecloud": "#4285F4", "modal": "#7FEE64"}
 
 def sadi_mark(slug):
@@ -1474,7 +1485,8 @@ SADI_SESSION = [
 # The coding agents shown under the first screen: the mark's file in icons/brands, and the product's name.
 # The founder asked for them by name (2026-12-13). The marks are drawn in the page's own ink, as a row of
 # "works with", which claims no partnership.
-SADI_AGENTS = [("claude", "Claude Code"), ("openai", "Codex"), ("cursor", "Cursor"), ("opencode", "opencode")]
+# Antigravity is Google's (the founder, 2026-12-13); its mark is from LobeHub's set, which Simple Icons lacks
+SADI_AGENTS = [("claude", "Claude Code"), ("openai", "Codex"), ("cursor", "Cursor"), ("antigravity", "Antigravity"), ("opencode", "opencode")]
 
 def sadi_term(card=False):
     """The mock session: Claude Code in a terminal with a light theme, drawn with only what Claude Code draws (the
@@ -1508,7 +1520,7 @@ def sadi_term(card=False):
 FAQ_SADI = [
  ("How is this different from letting our coding agent tune the model on its own?", "An agent on its own improves code by trial: change something, time it, try again. It cannot tell how much faster the model could still go. Sadi uses Carnot, our compiler built on the physics of the chip. Carnot takes probes of your GPU and builds a model of how it behaves. From that, Carnot works out the fastest your model can run there, with no trial runs on your hardware. So Sadi can tell your agent what to change, and what each change should give before any GPU time goes into it."),
  ("Do we have to learn a new tool?", "No. Sadi has no app and no chat window of its own. Your team keeps working in the coding agent it already uses, and that agent talks to Sadi."),
- ("Which coding agents does it work with?", "Claude Code, Codex, Cursor, opencode, and any other agent that can run a shell command. For an agent whose shell has no network access, the client also runs as a local MCP server: <code>vitalops sadi mcp</code>."),
+ ("Which coding agents does it work with?", "Claude Code, Codex, Cursor, Antigravity, opencode, and any other agent that can run a shell command. For an agent whose shell has no network access, the client also runs as a local MCP server: <code>vitalops sadi mcp</code>."),
  ("What does our agent send to Sadi?", "Its messages, the files it chooses to attach, and the results file of each job. The skill tells your agent never to send a password, a key or a token."),
  ("Does Sadi log in to our GPU machine?", "No. Sadi cannot reach it. Every measurement there is a job that your own agent chose to run."),
  ("How do we know a faster version gives the same answers?", "Each change is checked on your own GPU against the code it replaces, before your agent commits it. Sadi tells the agent how to run the check."),
@@ -1736,7 +1748,7 @@ def sadi_page():
     box = lambda cls, name, extra, *lines: f'<div class="sd-box {cls}"><b>{name}</b>' + "".join(f"<span>{l}</span>" for l in lines) + extra + "</div>"
     # three computers: the laptop talks to Sadi, the agent carries jobs to the GPU machine, and no line joins Sadi to that machine.
     # The laptop and the GPU machine are joined by one arrow with two heads: jobs and results both travel over SSH (the founder, 2026-12-13)
-    sdmap = ('<div class="sd-map" role="img" aria-label="Your laptop, with your coding agent (Claude Code, Codex, Cursor, opencode or another) and the vitalops client, exchanges messages with Sadi at VitalOps. '
+    sdmap = ('<div class="sd-map" role="img" aria-label="Your laptop, with your coding agent (Claude Code, Codex, Cursor, Antigravity, opencode or another) and the vitalops client, exchanges messages with Sadi at VitalOps. '
              'Your agent carries each job from the laptop to your GPU machine and brings the results back, both over SSH. The GPU machine can be in AWS, Azure, Google Cloud, Modal or your own racks. Sadi has no connection to it.">'
              '<span class="sd-cap you">Your side</span><span class="sd-cap us">VitalOps</span>'
              + box("lap", "Your laptop", marks(*(m for m, _ in SADI_AGENTS)), "your coding agent", "the vitalops client")
@@ -1838,7 +1850,7 @@ def sadi_page():
     body = SADI_DEFS + '<div class="sd">' + hero + how + sadi_tunes() + carnot + numbers + trust + faq(FAQ_SADI).replace('<span class="k">Questions</span>', "", 1).replace('<section class="faq">', '<section class="faq" id="questions">', 1) + end + "</div>" + SADI_NAV_JS
     page("sadi/", "Sadi | VitalOps",
          "Sadi is an expert in fast inference that your coding agent talks to. You keep working in the agent you already use, and it asks Sadi how fast your model can run on your GPU and what to change to get there.",
-         "sadi", body, faqs=FAQ_SADI, ctaband=False, bare=True, og="og-sadi.png")
+         "sadi", body + SADI_EYES_JS, faqs=FAQ_SADI, ctaband=False, bare=True, og="og-sadi.png")
 
 # ───────────────────────── other pages ─────────────────────────
 def lab_page():
@@ -1957,14 +1969,23 @@ def write_assets():
 # to the visitor. A password field is never looked at: the eyes turn up and away, and the script reads neither the
 # field's text nor its length (the sign-in page's rule is that its script never reads the password). The eyes move
 # with the translate property, so the blink (a transform) keeps running. Nothing moves with reduced motion.
+# What the mascot's eyes do, on every page that draws it in full (the founder, 2026-12-13). They follow the pointer,
+# stay on it two seconds after it stops, then come back to the visitor. On a form they rest on the end of what is
+# being typed. Swish the pointer about for a couple of seconds and it goes dizzy: spirals for eyes and a wobble,
+# then it recovers. A password field is never looked at: the eyes turn up and away, and neither that field's text
+# nor its length is read. Nothing runs when the visitor asks for less motion.
 SADI_EYES_JS = """<script>(function(){
-var m=document.querySelector('.sd-form-w .sd-m.big'),f=document.querySelector('.sd-form-w form');
-if(!m||!f||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var eyes=m.querySelector('.sd-eyes'),typed=0,t=null,cv=document.createElement('canvas').getContext('2d');
-function turn(x,y,slow){eyes.style.transitionDuration=slow?'.4s':'.12s';eyes.style.translate=x.toFixed(2)+'px '+y.toFixed(2)+'px';}
-function look(x,y){var r=m.getBoundingClientRect(),k=r.width/120,dx=x-(r.left+58*k),dy=y-(r.top+88*k),d=Math.sqrt(dx*dx+dy*dy)||1,s=Math.min(1,d/130);
-  turn(dx/d*4.6*s,dy/d*(dy<0?5.2:3.4)*s);}
-function back(ms){clearTimeout(t);t=setTimeout(function(){turn(0,0,true);},ms);}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var all=[],typed=0,dizzy=false,heat=0,px=null,py=0,pt=0,cv=document.createElement('canvas').getContext('2d');
+[].forEach.call(document.querySelectorAll('.sd-m.big'),function(m){
+  var eyes=m.querySelector('.sd-eyes'),brows=m.querySelector('.sd-brows'),t=null,o={m:m};if(!eyes)return;
+  o.turn=function(x,y,slow){var d=slow?'.4s':'.12s',p=x.toFixed(2)+'px '+y.toFixed(2)+'px';eyes.style.transitionDuration=d;eyes.style.translate=p;
+    if(brows){brows.style.transitionDuration=d;brows.style.translate=p;}};
+  o.look=function(x,y){if(dizzy)return;var r=m.getBoundingClientRect(),k=r.width/120,dx=x-(r.left+58*k),dy=y-(r.top+88*k),d=Math.sqrt(dx*dx+dy*dy)||1,s=Math.min(1,d/130);
+    o.turn(dx/d*4.6*s,dy/d*(dy<0?5.2:3.4)*s);};
+  o.back=function(ms){clearTimeout(t);t=setTimeout(function(){o.turn(0,0,true);},ms);};
+  all.push(o);});
+if(!all.length)return;
 function end(el){var r=el.getBoundingClientRect(),cs=getComputedStyle(el),pl=parseFloat(cs.paddingLeft)||0,pt=parseFloat(cs.paddingTop)||0,
     lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.4,inner=Math.max(r.width-pl*2,1),n=null;
   try{n=el.selectionStart;}catch(e){}
@@ -1972,14 +1993,52 @@ function end(el){var r=el.getBoundingClientRect(),cs=getComputedStyle(el),pl=par
   cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;w=cv.measureText(lines[lines.length-1]).width;
   if(el.tagName==='TEXTAREA')return[r.left+pl+w%inner,Math.min(r.bottom-8,r.top+pt+lh*(lines.length-1+Math.floor(w/inner)+.5))];
   return[r.left+pl+Math.min(w,inner),r.top+r.height/2];}
-function field(e){var el=e.target;if(!el.matches||!el.matches('input,textarea'))return;typed=Date.now();
-  if(el.type==='password')turn(4.2,-4.8);
-  else if(el.type==='radio'){var b=(el.closest('label')||el).getBoundingClientRect();look(b.left+b.width/2,b.top+b.height/2);}
-  else{var p=end(el);look(p[0],p[1]);}
-  back(2000);}
-f.addEventListener('input',field);f.addEventListener('focusin',field);f.addEventListener('keyup',field);f.addEventListener('change',field);
-document.addEventListener('mousemove',function(e){if(Date.now()-typed<1200)return;look(e.clientX,e.clientY);back(2000);},{passive:true});
+var f=document.querySelector('.sd-form-w form'),me=null;
+all.forEach(function(o){if(o.m.closest('.sd-form-w'))me=o;});
+function field(e){var el=e.target;if(!el.matches||!el.matches('input,textarea'))return;if(e.type==='change'&&el.type!=='radio')return;typed=Date.now();
+  if(el.type==='password')me.turn(4.2,-4.8);
+  else if(el.type==='radio'){var b=(el.closest('label')||el).getBoundingClientRect();me.look(b.left+b.width/2,b.top+b.height/2);}
+  else{var p=end(el);me.look(p[0],p[1]);}
+  me.back(2000);}
+if(f&&me)['input','focusin','keyup','change'].forEach(function(k){f.addEventListener(k,field);});
+function spin(){dizzy=true;heat=0;all.forEach(function(o){o.turn(0,0,true);o.m.classList.add('dizzy');});
+  setTimeout(function(){dizzy=false;heat=0;all.forEach(function(o){o.m.classList.remove('dizzy');});},2900);}
+document.addEventListener('mousemove',function(e){var now=Date.now();
+  if(px!==null)heat=Math.max(0,heat-Math.min(now-pt,500)*1.4)+Math.sqrt((e.clientX-px)*(e.clientX-px)+(e.clientY-py)*(e.clientY-py));
+  px=e.clientX;py=e.clientY;pt=now;
+  if(dizzy)return;
+  if(heat>4200){spin();return;}
+  if(now-typed<1200)return;
+  all.forEach(function(o){o.look(e.clientX,e.clientY);o.back(2000);});},{passive:true});
 })();</script>"""
+
+TRIAL_HINT = "A work or school address has a better chance of getting a trial."
+TRIAL_WARN = "Personal address. A work or school one has a better chance."
+# Mail domains anyone can sign up at. An address at one is still accepted: the hint turns amber, and the mascot frowns
+# and shakes its head once. Only whole domains are listed, so a company's own "mail." or "me." host never matches.
+OPEN_MAIL = ("gmail.com googlemail.com ymail.com rocketmail.com myyahoo.com msn.com icloud.com me.com mac.com aol.com proton.me "
+             "protonmail.com pm.me mail.com email.com ya.ru mail.ru bk.ru inbox.ru list.ru rambler.ru zoho.com zohomail.com zohomail.in "
+             "fastmail.com fastmail.fm hey.com tutanota.com tuta.io tuta.com tutamail.com duck.com qq.com 163.com 126.com sina.com "
+             "foxmail.com rediffmail.com web.de t-online.de freenet.de naver.com hanmail.net daum.net seznam.cz libero.it virgilio.it "
+             "orange.fr wanadoo.fr free.fr laposte.net sfr.fr comcast.net verizon.net att.net sbcglobal.net bellsouth.net cox.net "
+             "charter.net earthlink.net btinternet.com sky.com talktalk.net shaw.ca rogers.com bigpond.com uol.com.br bol.com.br "
+             "terra.com.br mailfence.com posteo.de mailbox.org disroot.org hushmail.com pobox.com runbox.com onmail.com "
+             "yopmail.com mailinator.com guerrillamail.com")
+SADI_TRIAL_JS = """<script>(function(){
+var f=document.getElementById('trial');if(!f)return;
+var em=f.querySelector('#t-email'),box=em.parentNode,say=box.querySelector('.sd-tip span'),m=document.querySelector('.sd-form-w .sd-m.big'),
+    open=' __OPEN__ ',fam=/^(yahoo|hotmail|outlook|live|gmx|yandex)\\.(com?\\.)?[a-z]{2,3}$/,warned=false;
+function check(){var v=em.value.trim().toLowerCase(),i=v.lastIndexOf('@'),d=i<0?'':v.slice(i+1),w=!!d&&(open.indexOf(' '+d+' ')>=0||fam.test(d));
+  if(w===warned)return;warned=w;box.classList.toggle('warn',w);say.textContent=w?'__WARN__':'__HINT__';
+  if(!m)return;m.classList.toggle('no',w);m.classList.remove('shake');
+  if(w){void m.getBoundingClientRect();m.classList.add('shake');}}
+em.addEventListener('input',check);em.addEventListener('change',check);check();
+var pk=f.querySelector('.sd-pk'),other=pk.querySelector('.sd-other'),last=null;
+pk.addEventListener('click',function(e){var r=e.target;if(r.type!=='radio')return;
+  if(r===last){r.checked=false;last=null;}else{last=r;other.value='';}});
+other.addEventListener('input',function(){if(!other.value)return;last=null;
+  [].forEach.call(pk.querySelectorAll('input[type=radio]'),function(r){r.checked=false;});});
+})();</script>""".replace("__OPEN__", OPEN_MAIL).replace("__WARN__", TRIAL_WARN).replace("__HINT__", TRIAL_HINT)
 
 def sadi_trial_page():
     """The form behind "Start free trial". A trial starts by onboarding: a person here sets the account up and
@@ -1989,20 +2048,24 @@ def sadi_trial_page():
         attrs = f'name="{name}" id="t-{name}"' + (f' autocomplete="{ac}"' if ac else "") + (" required" if req else "") + (f' placeholder="{ph}"' if ph else "")
         box = f'<textarea {attrs} rows="2"></textarea>' if area else f'<input type="{kind}" {attrs}>'
         return f'<label class="sd-f" for="t-{name}"><span>{label}{opt}</span>{box}</label>'
-    # the coding agent: the four the page names, each with its mark, and "Other" with a line to write in (the founder,
+    # the coding agent: the ones the page names, each with its mark, and a line to write another in (the founder,
     # 2026-12-13: "a drop down, with popular ones, and their icons", or the icons laid out, with free text for the rest)
     agents = ('<fieldset class="sd-f sd-pick"><legend>Your coding agent<em>optional</em></legend><div class="sd-pk">'
               + "".join(f'<label><input type="radio" name="agent" value="{n}"><span>{sadi_mark(m).replace("<svg ", "<svg aria-hidden=\"true\" ")}{n}</span></label>' for m, n in SADI_AGENTS)
-              + '<label><input type="radio" name="agent" value="Other"><span>Other</span></label></div>'
-              '<input class="sd-other" type="text" name="agent_other" id="t-agent_other" placeholder="Which one?" aria-label="Your coding agent, if it is not listed"></fieldset>')
+              + '<input class="sd-other" type="text" name="agent_other" id="t-agent_other" placeholder="Other" aria-label="Another coding agent"></div></fieldset>')
+    # the address: a work or school one has a better chance (the founder, 2026-12-13). An open domain is still taken;
+    # the line under the field turns amber and the mascot frowns and shakes its head
+    email = ('<div class="sd-f"><label for="t-email">Work email</label>'
+             '<input type="email" name="email" id="t-email" autocomplete="email" required aria-describedby="t-email-h">'
+             f'<p class="sd-tip" id="t-email-h" aria-live="polite">{ic("triangle-alert")}<span>{TRIAL_HINT}</span></p></div>')
+    note = "" if TRIAL_POST else f'<p class="sd-form-note">Opens your mail client addressed to <a href="mailto:{MAIL}">{MAIL}</a>.</p>'
     form = (f'<form class="sd-form" id="trial" method="post" action="{TRIAL_POST or "mailto:" + MAIL}"{"" if TRIAL_POST else " enctype=text/plain"}>'
             + '<div class="sd-f2">' + field("name", "Name", ac="name") + field("company", "Company", ac="organization") + '</div>'
-            + field("email", "Work email", kind="email", ac="email")
+            + email
             + field("setup", "What you run", req=False, area=True, ph="The model, how you serve it, and which GPUs")
             + agents
             + '<label class="sd-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>'
-            + '<button class="sd-btn p" type="submit">Start free trial</button>'
-            + ("" if TRIAL_POST else f'<p class="sd-form-note">Opens your mail client addressed to <a href="mailto:{MAIL}">{MAIL}</a>.</p>')
+            + f'<div class="sd-go"><button class="sd-btn p" type="submit">Start free trial</button>{note}</div>'
             + '<p class="sd-form-msg" role="status" aria-live="polite"></p></form>'
             + ('<div class="sd-done" hidden tabindex="-1"><h2>Your request is in</h2><p>We write back to <b></b>, usually within a working day.</p></div>' if TRIAL_POST else
                f'<div class="sd-done" hidden tabindex="-1"><h2>One step left</h2><p>An email to {MAIL} with your answers has opened in your mail client. Send it, and we write back to <b></b>, usually within a working day.</p>'
@@ -2010,7 +2073,7 @@ def sadi_trial_page():
     body = SADI_DEFS + f"""<div class="sd"><section class="sd-try"><div class="wrap sd-try-in">
   <div class="sd-try-t">
     <h1>Start your free trial</h1>
-    <p class="sd-say">Tell us what you run. We set up your <a href="{{R}}sadi/">Sadi</a> account and write back, usually within a working day.</p>
+    <p class="sd-say">Tell us what you run. We set up your VitalOps account and write back, usually within a working day. The same account will work for the services we add after <a href="{{R}}sadi/">Sadi</a>.</p>
     <ul class="sd-keeps">
       <li>The trial has every capability, up to a usage limit.</li>
       <li>Sadi's agent runs on your own Anthropic API key. Anthropic bills you for what it uses.</li>
@@ -2033,7 +2096,7 @@ def sadi_trial_page():
     var d={{}};new FormData(f).forEach(function(v,k){{d[k]=String(v).trim();}});
     if(d.website){{ok(d.email);return;}}
     delete d.website;d.page='sadi/trial';
-    d.agent=(!d.agent||d.agent==='Other')?(d.agent_other||''):d.agent;delete d.agent_other;
+    d.agent=d.agent_other||d.agent||'';delete d.agent_other;
     if(f.action.indexOf('mailto:')===0){{
       var b='Name: '+d.name+'\nCompany: '+d.company+'\nWork email: '+d.email+'\nWhat we run: '+d.setup+'\nOur coding agent: '+d.agent+'\n';
       location.href=f.action+'?subject='+encodeURIComponent('Sadi trial: '+d.company)+'&body='+encodeURIComponent(b);
@@ -2046,8 +2109,8 @@ def sadi_trial_page():
   }});
 }})();</script>"""
     page("sadi/trial/", "Start a free trial of Sadi | VitalOps",
-         "Start a free trial of Sadi, the inference expert your coding agent talks to. Tell us what you run and we set your account up.",
-         "trial", body + SADI_EYES_JS, ctaband=False, bare=True, og="og-sadi.png")
+         "Start a free trial of Sadi, the inference expert your coding agent talks to. Tell us what you run and we set your VitalOps account up.",
+         "trial", body + SADI_TRIAL_JS + SADI_EYES_JS, ctaband=False, bare=True, og="og-sadi.png")
 
 def sadi_signin_page():
     """Where "Sign in" leads: a sign-in form, as the founder asked (2026-12-13). Sadi has no web console yet, and

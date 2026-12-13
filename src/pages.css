@@ -1355,59 +1355,96 @@ body.nav-open{overflow:hidden}
 .vz-card-s .sd-term{font-size:12.5px}
 
 /* the trial form and the sign-in page */
-.sd-try{padding:clamp(18px,5vh,72px) 0 clamp(64px,11vh,120px)}
-.sd-try-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);grid-template-rows:auto 1fr;column-gap:clamp(28px,6vw,96px);align-items:start}
-.sd-try-t{grid-area:1/1}.sd-try-in .sd-form-w{grid-area:1/2/3/3}.sd-call{grid-area:2/1}
+.sd-try{padding:calc(2px + var(--sy)*.11) 0 calc(10px + var(--sy)*.1)}
+.sd-try-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);grid-template-rows:auto 1fr;column-gap:clamp(28px,6vw,96px);align-items:start}
+.sd-try-t{grid-area:1/1;padding-top:calc(10px + var(--sy)*.0333)}.sd-try-in .sd-form-w{grid-area:1/2/3/3}.sd-call{grid-area:2/1}
 /* the other way in: a call. A card under the left column's text; on a phone it comes after the form */
-.sd-call{display:flex;align-items:center;gap:18px 22px;max-width:30em;margin-top:clamp(22px,4vh,34px);padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.sd-call{display:flex;align-items:center;gap:18px 22px;max-width:30em;margin-top:calc(10px + var(--sy)*.08);padding:calc(12px + var(--sy)*.02) 20px;background:#fff;border:1px solid var(--line);border-radius:14px}
 .sd-call b{display:block;font-size:17px;line-height:1.3;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
 .sd-call p{margin:5px 0 0;font-size:15px;line-height:1.5;color:var(--ink2)}
 .sd-call .sd-btn{flex:none}
-@media (max-width:1100px){.sd-call{flex-direction:column;align-items:flex-start}}
-.sd-try h1{font-size:clamp(34px,min(4.6vw,8vh),56px)}
+@media (max-width:1100px){.sd-call{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px}.sd-call>div{display:contents}.sd-call b{grid-area:1/1}.sd-call .sd-btn{grid-area:1/2}.sd-call p{grid-area:2/1/3/3;margin:0}}
+@media (max-width:520px){.sd-call{display:flex;flex-direction:column;align-items:flex-start;gap:14px}.sd-call>div{display:block}.sd-call p{margin-top:5px}}
+.sd-try h1{font-size:clamp(34px,4.6vw,calc(40px + var(--sy)*.0533))}
 .sd-say b{font-weight:600;color:var(--ink)}
 .sd-say a{color:inherit;text-decoration:underline;text-decoration-color:var(--ink4);text-underline-offset:3px}.sd-say a:hover{color:var(--brandD)}
-.sd-try .sd-keeps{margin-top:clamp(20px,4vh,34px);max-width:30em}
-.sd-try .sd-keeps li{padding:14px 0;font-size:16px}
-.sd-form-w{position:relative;margin-top:clamp(40px,7vh,58px)}
-.sd-form-w .sd-m.big{z-index:0;right:26px;bottom:auto;top:-84px;width:92px;filter:none}
-.sd-form-w .sd-eyes{transition:translate .12s ease-out}
-.sd-form,.sd-done{position:relative;padding:clamp(20px,3vw,30px);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 34px 60px -44px rgba(11,16,32,.4)}
-.sd-form{display:grid;gap:14px}
+.sd-try .sd-keeps{margin-top:calc(10px + var(--sy)*.08);max-width:30em}
+.sd-try .sd-keeps li{padding:calc(7px + var(--sy)*.0233) 0;font-size:16px}
+.sd-form-w{position:relative;margin-top:60px}
+.sd-form-w .sd-m.big{z-index:0;right:26px;bottom:auto;top:calc(11px - (70px + var(--sy)*.0733)*1.0333);width:calc(70px + var(--sy)*.0733);filter:none}
+
+.sd-form,.sd-done{position:relative;padding:min(clamp(20px,3vw,30px),calc(16px + var(--sy)*.0467));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 34px 60px -44px rgba(11,16,32,.4)}
+.sd-form{display:grid;gap:calc(9px + var(--sy)*.0167)}
 /* the form gives way to the panel after it is used: without this, display:grid above would keep a hidden form on the page */
 .sd-form[hidden]{display:none}
 .sd-f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.sd-f{display:grid;gap:6px;font:600 14px/1.3 var(--font);color:var(--ink)}
+.sd-f{display:grid;gap:calc(4px + var(--sy)*.0067);font:600 14px/1.3 var(--font);color:var(--ink)}
 .sd-f em{margin-left:7px;font-style:normal;font-weight:400;color:var(--ink3)}
-.sd-f input,.sd-f textarea{width:100%;box-sizing:border-box;margin:0;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:400 16px/1.4 var(--font);color:var(--ink)}
-.sd-f textarea{display:block;resize:vertical;min-height:70px}
+.sd-f input,.sd-f textarea{width:100%;box-sizing:border-box;margin:0;padding:calc(6px + var(--sy)*.0133) 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:400 16px/1.4 var(--font);color:var(--ink)}
+.sd-f textarea{display:block;resize:vertical;min-height:calc(58px + var(--sy)*.04)}
 .sd-f input:focus,.sd-f textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand100)}
 .sd-f ::placeholder{color:var(--ink4);opacity:1}
-/* the coding agent: chips to pick from, each with its mark; "Other" shows a line to write in */
+/* the coding agent: chips to pick from, each with its mark, and a line to write another one in */
 .sd-pick{min-width:0;margin:0;padding:0;border:0}
-.sd-pick legend{padding:0;margin-bottom:6px}
-.sd-pk{display:flex;flex-wrap:wrap;gap:8px}
+.sd-pick legend{padding:0;margin-bottom:calc(4px + var(--sy)*.0067)}
+.sd-pk{display:flex;flex-wrap:wrap;gap:calc(6px + var(--sy)*.0067)}
 .sd-pk label{position:relative;display:block;cursor:pointer}
-.sd-pk input{position:absolute;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
-.sd-pk span{display:flex;align-items:center;gap:8px;min-height:42px;box-sizing:border-box;padding:0 13px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:500 15px/1.2 var(--font);color:var(--ink2);white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
-.sd-pk .lg{width:18px;height:18px;flex:none}
+.sd-pk label input{position:absolute;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.sd-pk span{display:flex;align-items:center;gap:7px;min-height:calc(32px + var(--sy)*.0333);box-sizing:border-box;padding:0 11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:500 14px/1.2 var(--font);color:var(--ink2);white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.sd-pk .lg{width:17px;height:17px;flex:none}
 .sd-pk label:hover span{border-color:var(--ink4)}
-.sd-pk input:checked+span{border-color:var(--brand);background:var(--brand50);color:var(--ink);box-shadow:inset 0 0 0 1px var(--brand)}
-.sd-pk input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
-.sd-pick .sd-other{margin-top:8px}
-.sd-pick:not(:has(input[value="Other"]:checked)) .sd-other{display:none}
+.sd-pk label input:checked+span{border-color:var(--brand);background:var(--brand50);color:var(--ink);box-shadow:inset 0 0 0 1px var(--brand)}
+.sd-pk label input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+.sd-pk .sd-other{flex:1 1 96px;width:auto;min-width:0;min-height:calc(32px + var(--sy)*.0333);padding:0 11px;font-size:14px}
+/* under the address: a grey line of advice that turns amber when the address is at a domain anyone can sign up at */
+.sd-f>label{display:block}
+.sd-tip{display:flex;align-items:center;gap:6px;margin:0;font:400 13px/1.3 var(--font);color:var(--ink3)}
+.sd-tip svg{display:none;flex:none;width:14px;height:14px;color:#d97706}
+.sd-f.warn .sd-tip{color:#b45309}.sd-f.warn .sd-tip svg{display:block}
+.sd-f.warn input{border-color:#f59e0b}.sd-f.warn input:focus{border-color:#f59e0b;box-shadow:0 0 0 3px #fde68a}
 .sd-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.sd-form .sd-btn{justify-content:center;margin-top:4px;padding:14px 18px;font-size:16px;cursor:pointer}
+.sd-form .sd-btn{justify-content:center;margin-top:calc(var(--sy)*.0133);padding:calc(10px + var(--sy)*.0133) 18px;font-size:16px;cursor:pointer}
+.sd-go{display:grid;gap:calc(9px + var(--sy)*.0167)}
 .sd-form .sd-btn[disabled]{opacity:.6;cursor:default}
 .sd-form-note{margin:-2px 0 0;text-align:center;font-size:14px;line-height:1.45;color:var(--ink3)}.sd-form-note a{color:var(--ink2);text-decoration:underline}
 .sd-form-msg{margin:0;font-size:14px;line-height:1.45;color:var(--ink3)}.sd-form-msg:empty{display:none}
 .sd-form-msg.err{color:#b42318}.sd-form-msg a{color:inherit;text-decoration:underline}
+/* The two form pages fit one window without scrolling, from about 600 pixels of height up. --sy runs from 0 on a
+   short window to 300px on a tall one, and the spacing above is written in terms of it. A page in one column (a phone)
+   scrolls anyway and keeps the roomy sizes. */
+:root{--sy:300px}
+@media (min-width:981px){:root{--sy:clamp(0px,100vh - 620px,300px)}}
+body:has(.sd-try){display:flex;flex-direction:column;min-height:100vh}
+body:has(.sd-try)>main{flex:1 0 auto}
+.vz-top.sd-w.sd-slim{padding:calc(8px + var(--sy)*.06) 0}
+.vz-foot.sd-slim{padding:calc(6px + var(--sy)*.04) 0 calc(8px + var(--sy)*.05)}
+.vz-foot.sd-slim nav a{padding:calc(2px + var(--sy)*.0133) 0}
+.sd-have{margin-right:2px;font-size:14px;color:var(--ink3)}
+@media (max-width:560px){.sd-have{display:none}}
+@media (min-width:981px) and (max-height:679px){
+  .sd-go{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px}
+  .sd-go .sd-form-note{margin:0;text-align:left;font-size:13px;line-height:1.35}
+}
+/* the mascot's moods. Brows: it disagrees (an open mail domain on the trial form). Spirals for eyes: it is dizzy */
+.sd-brows,.sd-dz{opacity:0;transition:opacity .2s,translate .12s ease-out}
+.sd-m.big .sd-eyes{transition:translate .12s ease-out,opacity .2s}
+.sd-m.no .sd-brows{opacity:1}
+.sd-m.dizzy .sd-dz{opacity:1}.sd-m.dizzy .sd-eyes{opacity:0}
+.sd-dz path{transform-origin:0 0}
+@media (prefers-reduced-motion:no-preference){
+  .sd-m.dizzy .sd-dz path{animation:sd-spin .8s linear infinite}
+  .sd-form-w .sd-m.big.shake{transform-origin:50% 100%;animation:sd-no .8s ease-in-out}
+  .sd-m.big.dizzy,.sd-form-w .sd-m.big.dizzy{transform-origin:50% 92%;animation:sd-woozy 2.9s ease-in-out}
+}
+@keyframes sd-spin{to{rotate:360deg}}
+@keyframes sd-woozy{0%,100%{rotate:0deg}12%{rotate:8deg}30%{rotate:-7deg}48%{rotate:6deg}66%{rotate:-4deg}84%{rotate:2deg}}
+@keyframes sd-no{0%,100%{translate:0 0;rotate:0deg}14%{translate:-6px 0;rotate:-6deg}32%{translate:6px 0;rotate:6deg}50%{translate:-5px 0;rotate:-5deg}68%{translate:4px 0;rotate:4deg}84%{translate:-2px 0;rotate:-2deg}}
 .sd-done h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em;color:var(--ink)}
 .sd-done p{margin:10px 0 0;font-size:16px;line-height:1.55;color:var(--ink2)}
 .sd-done:focus{outline:none}
 .sd-done a{font-weight:600;color:var(--brand)}
 .sd-sign{max-width:420px!important}
-.sd-sign .sd-form-w{margin-top:clamp(70px,12vh,110px)}
+.sd-sign .sd-form-w{margin-top:calc(62px + var(--sy)*.16)}
 .sd-sign .sd-form h1{margin:0 0 4px;font-size:26px;line-height:1.15;letter-spacing:-.03em}
 .sd-sign .sd-f>span{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .sd-forgot{font-weight:500;font-size:13px;color:var(--brand)}.sd-forgot:hover{color:var(--brandD)}
@@ -1432,6 +1469,7 @@ body.nav-open{overflow:hidden}
   .sd-try-in{grid-template-columns:1fr;grid-template-rows:none;max-width:560px}
   .sd-try-t,.sd-try-in .sd-form-w,.sd-call{grid-area:auto}.sd-call{max-width:none;margin-top:26px}
   .sd-form-w{margin-top:76px}
+  .sd-pk span,.sd-pk .sd-other{min-height:44px}.sd-pk .sd-other{font-size:16px}
 }
 @media (max-width:880px){.sd-steps{grid-template-columns:minmax(0,1fr);gap:32px;max-width:560px}}
 @media (max-width:760px){

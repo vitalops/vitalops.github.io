@@ -138,9 +138,9 @@ Its parts, and where each lives:
   place the page read "like a flat text file". Below 900 pixels the bar has two rows, and only the row of
   sections stays. Check the bar's room when a name changes. A new section gets an `id` and a line in `SADI_NAV`. The home page, the trial page and the
   sign-in page keep the plain bar.
-- **"Works with"** (`SADI_AGENTS`): Claude Code, Codex, Cursor and opencode, each with its mark from
-  `icons/brands` drawn in the page's own ink. The founder asked for them by name. The row claims that Sadi works
-  with them, and no partnership.
+- **"Works with"** (`SADI_AGENTS`): Claude Code, Codex, Cursor, Antigravity (Google's, added 2026-12-13) and
+  opencode, each with its mark from `icons/brands` drawn in the page's own ink. The founder asked for them by
+  name. The row claims that Sadi works with them, and no partnership. The trial form's picker uses the same list.
 - **"Optimizations"** (`sadi_tunes()`, `SADI_METRICS`, `SADI_KNOBS`, the section with the id `tunes`) is a desk,
   not a table. On top, seven places on a GPU are drawn as lanes; a lane in use shows a block for the prompt being
   read (prefill) and then its tokens. Picking one of four numbers (tokens per minute, time to first token, time
@@ -234,12 +234,32 @@ hub, `context/ai-slop-web-design.md`). What that changed, and now holds for Sadi
 - **Phone:** things to tap are about 44 pixels tall. At the top of Sadi's page the bar's "Start free trial" is
   quiet, since the first screen has its own; it fills once the page scrolls.
 
-The trial page (`sadi_trial_page()`): "Or talk to us first" is a card under the left column's text, with a "Book
-a call" button; on a phone it comes after the form. The coding agent is picked from chips with each agent's mark;
-"Other" shows a line to write in. **On both form pages the mascot watches** (`SADI_EYES_JS`): its eyes rest on the
-end of what is being typed, otherwise follow the pointer, stay on it two seconds after it stops, then come back
-to the visitor. **It never looks at a password field** (the eyes turn up and away), and the script reads neither
-that field's text nor its length.
+The trial page (`sadi_trial_page()`), as the founder asked for it on 2026-12-13:
+
+- **It fits one window without scrolling**, and so does the sign-in page, from about 600 pixels of height up at
+  laptop widths. The spacing of both pages is written in terms of `--sy`, a length that runs from 0 on a short
+  window to 300px on a tall one (`pages.css`, beside the form's rules). On a window under 680 pixels tall the
+  note about the mail client sits beside the button. A page in one column (a phone) scrolls and keeps the roomy
+  sizes. Anything added to the form or the left column has to be paid for: measure the page at 1280 by 600.
+- **"Or talk to us first"** is a card under the left column's text, with a "Book a call" button; on a phone it
+  comes after the form.
+- **The coding agent** is picked from chips with each agent's mark (`SADI_AGENTS`, the same list as the "Works
+  with" row), and another one can be written in the "Other" field beside them. Picking a chip clears the field,
+  typing in the field clears the chips, and a second click on a chip clears it.
+- **The address.** A grey line under "Work email" says a work or school address has a better chance of a trial.
+  An address at a domain anyone can sign up at (`OPEN_MAIL`, whole domains only) is still accepted: the line
+  turns amber, and the mascot frowns and shakes its head once.
+- **The account is a VitalOps account**, not a Sadi account, and the page says it will work for later services.
+- **The bar** says "Already have an account? Sign in".
+
+**The mascot's eyes** (`SADI_EYES_JS`, on every page that draws the mascot in full: the home page, Sadi's page and
+the two form pages). They follow the pointer, stay on it two seconds after it stops, then come back to the
+visitor. On a form they rest on the end of what is being typed. **Swish the pointer about and it goes dizzy**:
+spirals for eyes and a wobble for about three seconds. The measure is a leaky count of the pointer's travel, so
+an ordinary sweep across the page does not set it off. **It never looks at a password field** (the eyes turn up
+and away), and the script reads neither that field's text nor its length. The brows and the spirals are drawn
+only in the full-size mascot (`sadi_flame(big=True)`), hidden until wanted. Nothing moves when the visitor asks
+for less motion.
 
 The Studio's page and the pages that are not built keep their older dress.
 
