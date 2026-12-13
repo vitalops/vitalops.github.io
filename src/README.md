@@ -111,7 +111,9 @@ Its parts, and where each lives:
   compiler was named Carnot because it closes the gap between a GPU kernel and the ideal one, and the product
   people talk to got his first name. The portrait is Boilly's painting of 1813, in the public domain, from
   Wikimedia Commons (`assets/photos/sadi-carnot.webp`, listed in `photo_credits.json`). Its credit sits under the
-  picture, small and a shade lighter than the story (the founder). The card opens with CSS
+  picture, small and a shade lighter than the story (the founder). The portrait floats at the right and the story
+  wraps around it. While the card is open the mascot reads it: its eyes go up and cross from left to right three
+  times, then come back to the visitor (`sd-read`; not with reduced motion). The card opens with CSS
   alone; the script adds a tap to pin it and Escape to close it.
 - **The Carnot curve** is the site's one ornament (the founder, 2026-12-13: "here and there as abstract art, keep
   it subtle", and as the border of some panels "instead plain rectangles with round corners"). It is the graph of

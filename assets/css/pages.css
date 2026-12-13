@@ -1102,12 +1102,12 @@ body.nav-open{overflow:hidden}
 .sd-who .sd-m.big{position:static;width:100%}
 .sd-who:hover,.sd-who[aria-expanded="true"]{transform:translateY(-3px) scale(1.04)}
 .sd-who:focus-visible{outline:2px solid var(--brand);outline-offset:4px;border-radius:40%}
-.sd-pop{position:absolute;z-index:6;right:-30px;bottom:122px;display:flex;align-items:flex-start;gap:14px;width:min(384px,calc(100vw - 32px));padding:14px 17px 15px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 26px 54px -18px rgba(15,23,42,.38),0 2px 6px rgba(15,23,42,.06);text-align:left;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s,transform .18s,visibility 0s .18s}
+.sd-pop{position:absolute;z-index:6;right:-30px;bottom:122px;display:flow-root;width:min(384px,calc(100vw - 32px));padding:15px 16px 14px 17px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 26px 54px -18px rgba(15,23,42,.38),0 2px 6px rgba(15,23,42,.06);text-align:left;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s,transform .18s,visibility 0s .18s}
 .sd-who:hover+.sd-pop,.sd-who:focus-visible+.sd-pop,.sd-pop:hover,.sd-pop.on{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s}
 .sd-pop::after{content:"";position:absolute;right:38px;bottom:-7px;width:12px;height:12px;background:#fff;border:solid var(--line);border-width:0 1px 1px 0;transform:rotate(45deg)}
 .sd-pop::before{content:"";position:absolute;left:0;right:0;bottom:-20px;height:20px}
 /* the picture's credit sits under the picture, small and a shade lighter than the story (the founder, 2026-12-13) */
-.sd-pop figure{flex:none;width:84px;margin:0}
+.sd-pop figure{float:right;width:84px;margin:2px 0 4px 14px}
 .sd-pop img{display:block;width:100%;height:auto;border-radius:9px;background:#2a2f3a}
 .sd-pop figcaption{margin-top:6px;font-size:10px;line-height:1.35;color:#6b7790}
 .sd-pop h3{margin:1px 0 0;font-size:15.5px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
@@ -1120,6 +1120,9 @@ body.nav-open{overflow:hidden}
   .sd-caret{animation:vz-blink 1s steps(1) infinite}
   .sd-m.big .sd-fl,.sd-out .sd-fl{transform-box:fill-box;transform-origin:50% 100%;animation:sd-sway 2.6s ease-in-out infinite alternate}
   .sd-m.big .sd-eyes,.sd-out .sd-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:sd-blink 5.4s infinite}
+  /* while the name card is open the mascot reads it: up, across from left to right three times, then back to the
+     visitor. It moves with the translate property, so the blink (a transform) keeps running under it */
+  .sd-who:hover .sd-eyes,.sd-who:focus-visible .sd-eyes,.sd-who[aria-expanded="true"] .sd-eyes,.sd-stage:has(.sd-pop:hover) .sd-who .sd-eyes{animation:sd-blink 5.4s infinite,sd-read 4.4s ease-in-out .2s both}
   .sd-lock{transform-box:fill-box;transform-origin:50% 0;animation:sd-lock 10s ease-in-out infinite}
   .sd-jail-m{animation:sd-lean 10s ease-in-out infinite}
   .sd-bars{animation:sd-clang 10s linear infinite}
@@ -1144,6 +1147,7 @@ body.nav-open{overflow:hidden}
 @keyframes sd-lean{0%,70.5%,75%,82%,96%,100%{transform:none}72.5%{transform:translateY(-5px)}85%{transform:translateX(-3px)}88.5%{transform:translateX(7px)}91.5%{transform:translateX(5px)}}
 @keyframes sd-clang{0%,88%,95%,100%{transform:none}89%{transform:translateX(2.2px)}90.5%{transform:translateX(-1.6px)}92%{transform:translateX(1px)}93.5%{transform:translateX(-.5px)}}
 @keyframes sd-lock{0%,88%,100%{transform:none}89.5%{transform:rotate(-10deg)}92%{transform:rotate(8deg)}94.5%{transform:rotate(-5deg)}97%{transform:rotate(2deg)}}
+@keyframes sd-read{0%,100%{translate:0 0}9%{translate:-4.2px -5.6px}29%{translate:2.8px -5.6px}35%{translate:-4.2px -4.8px}55%{translate:2.8px -4.8px}61%{translate:-4.2px -4px}79%{translate:1.4px -4px}90%{translate:0 0}}
 @keyframes sd-blink{0%,45.5%,50.5%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
 
 /* sections */

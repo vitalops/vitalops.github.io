@@ -1401,16 +1401,18 @@ def sadi_why():
     called Sadi. The story is the founder's (2026-12-13): the compiler was named Carnot because it closes the gap
     to the ideal case of a GPU kernel, and the product people talk to got Sadi Carnot's first name. The portrait is
     Boilly's of 1813, in the public domain, from Wikimedia Commons; it is listed on the credits page. The card
-    opens with CSS alone; the script adds a tap to pin it and Escape to close it."""
+    opens with CSS alone; the script adds a tap to pin it and Escape to close it. The portrait floats at the right
+    and the story wraps around it. While the card is open the mascot reads it: its eyes go up and cross from left to
+    right three times, then come back to the visitor (sd-read in pages.css)."""
     return ('<button type="button" class="sd-who" aria-expanded="false" aria-controls="sd-why" aria-label="Sadi, a small blue flame with a face. Why this name?">'
             + sadi_flame(big=True, deco=True) + '</button>'
             '<div class="sd-pop" id="sd-why" role="note">'
             '<figure><img src="{R}assets/photos/sadi-carnot.webp" width="84" height="105" alt="Sadi Carnot as a young man, in a dark uniform with red piping" loading="lazy">'
             '<figcaption>Sadi Carnot, 1796–1832. Painted by Louis-Léopold Boilly, 1813.</figcaption></figure>'
-            '<div><h3>Why this name?</h3>'
+            '<h3>Why this name?</h3>'
             '<p>In 1824 Sadi Carnot worked out the most work any heat engine can give. No engine beats that limit. '
             'Our compiler closes the gap between a GPU kernel and the best that kernel could be, so we called it Carnot. '
-            'When the product you talk to needed a name, we used his first name.</p></div></div>'
+            'When the product you talk to needed a name, we used his first name.</p></div>'
             "<script>(function(){var b=document.querySelector('.sd-who'),p=document.getElementById('sd-why');if(!b||!p)return;"
             "function set(on){p.classList.toggle('on',on);b.setAttribute('aria-expanded',on?'true':'false');}"
             "b.addEventListener('click',function(){set(!p.classList.contains('on'));});"
