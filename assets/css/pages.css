@@ -1302,7 +1302,6 @@ body.nav-open{overflow:hidden}
 .sd-f.warn input{border-color:#f59e0b}.sd-f.warn input:focus{border-color:#f59e0b;box-shadow:0 0 0 3px #fde68a}
 .sd-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .sd-form .sd-btn{justify-content:center;margin-top:calc(var(--sy)*.0133);padding:calc(10px + var(--sy)*.0133) 18px;font-size:16px;cursor:pointer}
-.sd-go{display:grid;gap:calc(9px + var(--sy)*.0167)}
 .sd-form .sd-btn[disabled]{opacity:.6;cursor:default}
 .sd-form-note{margin:-2px 0 0;text-align:center;font-size:14px;line-height:1.45;color:var(--ink3)}.sd-form-note a{color:var(--ink2);text-decoration:underline}
 .sd-form-msg{margin:0;font-size:14px;line-height:1.45;color:var(--ink3)}.sd-form-msg:empty{display:none}
@@ -1316,10 +1315,6 @@ body:has(.sd-try)>main{flex:1 0 auto}
 .vz-foot.sd-slim nav a{padding:calc(2px + var(--sy)*.0133) 0}
 .sd-have{margin-right:2px;font-size:14px;color:var(--ink3)}
 @media (max-width:560px){.sd-have{display:none}}
-@media (min-width:981px) and (max-height:679px){
-  .sd-go{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px}
-  .sd-go .sd-form-note{margin:0;text-align:left;font-size:13px;line-height:1.35}
-}
 .sd-brows,.sd-dz{opacity:0;transition:opacity .2s,translate .12s ease-out}
 .sd-m.big .sd-eyes{transition:translate .12s ease-out,opacity .2s}
 .sd-m.no .sd-brows{opacity:1}

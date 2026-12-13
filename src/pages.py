@@ -2062,14 +2062,15 @@ def sadi_trial_page():
     email = ('<div class="sd-f"><label for="t-email">Work email</label>'
              '<input type="email" name="email" id="t-email" autocomplete="email" required aria-describedby="t-email-h">'
              f'<p class="sd-tip" id="t-email-h" aria-live="polite">{ic("triangle-alert")}<span>{TRIAL_HINT}</span></p></div>')
-    note = "" if TRIAL_POST else f'<p class="sd-form-note">Opens your mail client addressed to <a href="mailto:{MAIL}">{MAIL}</a>.</p>'
     form = (f'<form class="sd-form" id="trial" method="post" action="{TRIAL_POST or "mailto:" + MAIL}"{"" if TRIAL_POST else " enctype=text/plain"}>'
             + '<div class="sd-f2">' + field("name", "Name", ac="name") + field("company", "Company", ac="organization") + '</div>'
             + email
             + field("setup", "What you run", req=False, area=True, ph="The model, how you serve it, and which GPUs")
             + agents
             + '<label class="sd-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>'
-            + f'<div class="sd-go"><button class="sd-btn p" type="submit">Start free trial</button>{note}</div>'
+            # no line under the button about the mail client (the founder cut it, 2026-12-13): the panel that
+            # follows says an email has opened, and what to do if none did
+            + '<button class="sd-btn p" type="submit">Start free trial</button>'
             + '<p class="sd-form-msg" role="status" aria-live="polite"></p></form>'
             + ('<div class="sd-done" hidden tabindex="-1"><h2>Your request is in</h2><p>We write back to <b></b>, usually within a working day.</p></div>' if TRIAL_POST else
                f'<div class="sd-done" hidden tabindex="-1"><h2>One step left</h2><p>An email to {MAIL} with your answers has opened in your mail client. Send it, and we write back to <b></b>, usually within a working day.</p>'

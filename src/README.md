@@ -238,8 +238,9 @@ The trial page (`sadi_trial_page()`), as the founder asked for it on 2026-12-13:
 
 - **It fits one window without scrolling**, and so does the sign-in page, from about 600 pixels of height up at
   laptop widths. The spacing of both pages is written in terms of `--sy`, a length that runs from 0 on a short
-  window to 300px on a tall one (`pages.css`, beside the form's rules). On a window under 680 pixels tall the
-  note about the mail client sits beside the button. A page in one column (a phone) scrolls and keeps the roomy
+  window to 300px on a tall one (`pages.css`, beside the form's rules). The form has no line about the mail
+  client under its button (the founder cut it; the panel after pressing says an email has opened). A page in one
+  column (a phone) scrolls and keeps the roomy
   sizes. Anything added to the form or the left column has to be paid for: measure the page at 1280 by 600.
 - **"Or talk to us first"** is a card under the left column's text, with a "Book a call" button; on a phone it
   comes after the form. Its right side is one centred column, as the founder laid it out: Abhijith's photo
