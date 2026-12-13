@@ -1489,14 +1489,15 @@ def sadi_page():
                               f'<span class="sd-ln fro"><i></i><em>{b}</em></span></div>')
     marks = lambda *slugs: '<div class="sd-ics">' + "".join(sadi_mark(m) for m in slugs) + "</div>"
     box = lambda cls, name, extra, *lines: f'<div class="sd-box {cls}"><b>{name}</b>' + "".join(f"<span>{l}</span>" for l in lines) + extra + "</div>"
-    # three computers: the laptop talks to Sadi, the agent carries jobs to the GPU machine, and no line joins Sadi to that machine
+    # three computers: the laptop talks to Sadi, the agent carries jobs to the GPU machine, and no line joins Sadi to that machine.
+    # The laptop and the GPU machine are joined by one arrow with two heads: jobs and results both travel over SSH (the founder, 2026-12-13)
     sdmap = ('<div class="sd-map" role="img" aria-label="Your laptop, with your coding agent (Claude Code, Codex, Cursor, opencode or another) and the vitalops client, exchanges messages with Sadi at VitalOps. '
-             'Your agent carries each job from the laptop to your GPU machine, over SSH, and brings the results back. The GPU machine can be in AWS, Azure, Google Cloud, Modal or your own racks. Sadi has no connection to it.">'
+             'Your agent carries each job from the laptop to your GPU machine and brings the results back, both over SSH. The GPU machine can be in AWS, Azure, Google Cloud, Modal or your own racks. Sadi has no connection to it.">'
              '<span class="sd-cap you">Your side</span><span class="sd-cap us">VitalOps</span>'
              + box("lap", "Your laptop", marks(*(m for m, _ in SADI_AGENTS)), "your coding agent", "the vitalops client")
              + link("h", "questions, files, job results", "answers, jobs")
              + box("sadi dark", "Sadi", sadi_flame(), "answers your agent", "uses Carnot")
-             + link("v", "job, over SSH", "results")
+             + '<div class="sd-link v"><span class="sd-ln both"><i></i><em>jobs and results, over SSH</em></span></div>'
              + box("gpu", "Your GPU machine", marks("amazonwebservices", "microsoftazure", "googlecloud", "modal"), "your model and its server", "jobs run here, in any cloud or your own racks")
              + '<p class="sd-none">Sadi has no line to this machine. Your agent carries each job there and brings the results back.</p>'
              '</div>')

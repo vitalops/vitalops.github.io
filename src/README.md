@@ -110,8 +110,8 @@ Its parts, and where each lives:
   animations with a negative delay.
 - **The three computers** under "How it works" carry marks in each company's own colour (`sadi_mark()`): the
   coding agents in the laptop's box, the mascot in Sadi's, and AWS, Azure, Google Cloud and Modal in the GPU
-  machine's, as places such a machine may be. The link from the laptop to the GPU machine says "over SSH", as the
-  usual way a coding agent gets there.
+  machine's, as places such a machine may be. The laptop and the GPU machine are joined by one arrow with two heads,
+  "jobs and results, over SSH": both travel that way (the founder).
 - **`sadi/trial/`** (`sadi_trial_page()`) is the form behind every "Start free trial". A trial starts by
   onboarding: a person sets the account up and writes back. The form opens the visitor's mail client with an
   email to `hello@vitalops.ai`, their answers filled in, and says so under its button. Cadmium's site does the

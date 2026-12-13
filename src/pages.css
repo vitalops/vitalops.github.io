@@ -1148,6 +1148,9 @@ body.nav-open{overflow:hidden}
 .sd-link.v i{width:0;height:100%;border-left:1.6px dashed var(--brand)}
 .sd-link.v .to i::after{left:-5.8px;bottom:-2px;border-top-color:var(--brand);border-bottom-width:0}
 .sd-link.v .fro i::after{left:-5.8px;top:-2px;border-bottom-color:var(--brand);border-top-width:0}
+/* one line with a head at each end */
+.sd-link .both i::before{content:"";position:absolute;left:-5.8px;top:-2px;border:5px solid transparent;border-bottom-color:var(--brand);border-top-width:0}
+.sd-link.v .both i::after{left:-5.8px;bottom:-2px;border-top-color:var(--brand);border-bottom-width:0}
 .sd-none{grid-area:4/2/5/4;align-self:center;margin:0;padding-left:clamp(18px,3vw,40px);max-width:30em;font-size:14.5px;line-height:1.5;color:var(--ink3)}
 .sd-steps{list-style:none;margin:clamp(34px,5vh,52px) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(28px,5vw,72px)}
 .sd-steps h3,.sd-nums h3{display:flex;align-items:baseline;gap:10px;margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
