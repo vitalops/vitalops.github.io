@@ -102,8 +102,9 @@ Its parts, and where each lives:
   session.
 - **The mascot** is a small blue flame with a face (`SADI_FLAME`, `sadi_flame()`); Sadi Carnot's one book was on
   the motive power of fire. The build also writes it to `assets/sadi.svg`. **It is never drawn inside the
-  session's window**, since Claude Code cannot show it there. On the first screen it looks over the window's top
-  edge from behind, on the left, clear of the header's buttons. It sways and blinks in CSS.
+  session's window**, since Claude Code cannot show it there. On the first screen it sits on the window's top
+  edge, whole and in front, on the left, clear of the header's buttons. (Half hidden behind the edge it read as
+  a mistake.) It sways and blinks in CSS.
 - **"Works with"** (`SADI_AGENTS`): Claude Code, Codex, Cursor and opencode, each with its mark from
   `icons/brands` drawn in the page's own ink. The founder asked for them by name. The row claims that Sadi works
   with them, and no partnership.

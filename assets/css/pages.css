@@ -1076,9 +1076,10 @@ body.nav-open{overflow:hidden}
 .sd-in b{font-weight:400}
 .sd-caret{display:block;width:7px;height:15px;background:#1b1f27}
 .sd-hint{display:block;padding:4px 16px 9px 30px;color:#666}
-/* the mascot is outside the window: it looks over the top edge, from behind it. On the left, clear of the header's buttons */
+/* the mascot is outside the window: it sits on the top edge, whole, in front of it. On the left, clear of the header's
+   buttons and of the window's own three dots */
 .sd-m{display:block}
-.sd-m.big{position:absolute;z-index:0;left:34px;top:-70px;width:100px;height:auto;overflow:visible}
+.sd-m.big{position:absolute;z-index:2;left:74px;top:-80px;width:86px;height:auto;overflow:visible;filter:drop-shadow(0 5px 6px rgba(15,23,42,.16))}
 @media (prefers-reduced-motion:no-preference){
   .sd-term.play .sd-l{animation:sd-in .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.3s + var(--i)*.55s)}
   .sd-term.play .sd-l.r{animation-delay:calc(.58s + var(--i)*.55s)}
@@ -1252,7 +1253,7 @@ body.nav-open{overflow:hidden}
 .sd-try .sd-keeps{margin-top:clamp(20px,4vh,34px);max-width:30em}
 .sd-try .sd-keeps li{padding:14px 0;font-size:15.5px}
 .sd-form-w{position:relative;margin-top:clamp(40px,7vh,58px)}
-.sd-form-w .sd-m.big{left:auto;right:26px;top:-84px;width:92px}
+.sd-form-w .sd-m.big{z-index:0;left:auto;right:26px;top:-84px;width:92px;filter:none}
 .sd-form,.sd-done{position:relative;padding:clamp(20px,3vw,30px);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 34px 60px -44px rgba(11,16,32,.4)}
 .sd-form{display:grid;gap:14px}
 /* the form gives way to the panel after it is used: without this, display:grid above would keep a hidden form on the page */
@@ -1290,7 +1291,7 @@ body.nav-open{overflow:hidden}
 .sd-l.o .sd-caret{display:inline-block;vertical-align:-2px;margin-left:2px}
 @media (max-width:980px){
   .sd-hero-in{grid-template-columns:1fr}
-  .sd-stage{margin-top:50px}
+  .sd-stage{margin-top:78px}
   .sd-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sd-two{grid-template-columns:1fr}
   .sd-try-in{grid-template-columns:1fr;max-width:560px}
@@ -1313,7 +1314,7 @@ body.nav-open{overflow:hidden}
 @media (max-width:520px){
   .sd-nums{grid-template-columns:minmax(0,1fr)}
   .sd-term{font-size:12px}
-  .sd-m.big{left:auto;right:16px;top:-59px;width:84px}
+  .sd-m.big{left:auto;right:22px;top:-70px;width:76px}
   .sd-btn.sm{padding:8px 11px;font-size:13px}.sd-btn.t.sm{padding-left:8px;padding-right:8px}
   .sd-alt span{display:block;margin:8px 0 0}
   .sd-f2{grid-template-columns:minmax(0,1fr);gap:14px}
