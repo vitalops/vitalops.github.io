@@ -1036,6 +1036,13 @@ body.nav-open{overflow:hidden}
 
 /* the first screen fits a laptop: 1280 by 600 is a common window. Sizes follow the window's height as well as its width */
 .vz-top.sd-w{padding:clamp(14px,3.2vh,30px) 0}
+/* Sadi's page: the bar stays at the top of the window and lists the page's sections; the one in view is marked */
+.vz-top.sd-stick{position:sticky;top:0;z-index:40;padding:clamp(9px,1.9vh,14px) 0;background:rgba(245,246,250,.86);-webkit-backdrop-filter:saturate(1.5) blur(12px);backdrop-filter:saturate(1.5) blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
+.vz-top.sd-stick.on{border-bottom-color:var(--line)}
+.sd-nav{position:relative;display:flex;align-items:center;gap:clamp(14px,2.1vw,30px);margin:0 auto 0 clamp(18px,3.4vw,52px);font-size:14.5px;font-weight:500;white-space:nowrap}
+.sd-nav a{position:relative;padding:9px 0;color:var(--ink3);transition:color .15s}
+.sd-nav a:hover,.sd-nav a[aria-current]{color:var(--ink)}
+.sd-nav a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:1px;background:var(--brand)}
 .sd-hero{padding:clamp(12px,4.4vh,70px) 0 clamp(18px,3.6vh,40px)}
 /* the agents Sadi works with: the last row of the first screen */
 .sd-with{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:clamp(26px,5vh,64px);padding-top:clamp(14px,2.6vh,22px);border-top:1px solid var(--line);font-size:14px;color:var(--ink3)}
@@ -1076,10 +1083,10 @@ body.nav-open{overflow:hidden}
 .sd-in b{font-weight:400}
 .sd-caret{display:block;width:7px;height:15px;background:#1b1f27}
 .sd-hint{display:block;padding:4px 16px 9px 30px;color:#666}
-/* the mascot is outside the window: it sits on the top edge, whole, in front of it. On the left, clear of the header's
-   buttons and of the window's own three dots */
+/* the mascot is outside the window: it stands at the window's bottom left corner, whole and in front, in the gap
+   between the two columns. (On the top edge it ran into the bar's links.) */
 .sd-m{display:block}
-.sd-m.big{position:absolute;z-index:2;left:74px;top:-80px;width:86px;height:auto;overflow:visible;filter:drop-shadow(0 5px 6px rgba(15,23,42,.16))}
+.sd-m.big{position:absolute;z-index:2;left:-66px;bottom:-16px;width:88px;height:auto;overflow:visible;filter:drop-shadow(0 8px 8px rgba(15,23,42,.2))}
 @media (prefers-reduced-motion:no-preference){
   .sd-term.play .sd-l{animation:sd-in .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.3s + var(--i)*.55s)}
   .sd-term.play .sd-l.r{animation-delay:calc(.58s + var(--i)*.55s)}
@@ -1253,7 +1260,7 @@ body.nav-open{overflow:hidden}
 .sd-try .sd-keeps{margin-top:clamp(20px,4vh,34px);max-width:30em}
 .sd-try .sd-keeps li{padding:14px 0;font-size:15.5px}
 .sd-form-w{position:relative;margin-top:clamp(40px,7vh,58px)}
-.sd-form-w .sd-m.big{z-index:0;left:auto;right:26px;top:-84px;width:92px;filter:none}
+.sd-form-w .sd-m.big{z-index:0;left:auto;right:26px;bottom:auto;top:-84px;width:92px;filter:none}
 .sd-form,.sd-done{position:relative;padding:clamp(20px,3vw,30px);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 34px 60px -44px rgba(11,16,32,.4)}
 .sd-form{display:grid;gap:14px}
 /* the form gives way to the panel after it is used: without this, display:grid above would keep a hidden form on the page */
@@ -1292,6 +1299,14 @@ body.nav-open{overflow:hidden}
 @media (max-width:980px){
   .sd-hero-in{grid-template-columns:1fr}
   .sd-stage{margin-top:78px}
+  /* one column: the mascot sits on the window's top edge, on the right */
+  .sd-m.big{left:auto;right:22px;bottom:auto;top:-76px;width:82px}
+  /* the bar wraps to two rows, and only the row of sections stays at the top of the window */
+  .vz-top.sd-stick{top:-52px;padding:10px 0 4px}
+  .vz-top.sd-stick .vz-top-in{flex-wrap:wrap;row-gap:6px}
+  .vz-top.sd-stick .logo,.vz-top.sd-stick .sd-acts{height:36px}
+  .sd-nav{order:3;flex:0 0 100%;margin:0;gap:22px;overflow-x:auto;scrollbar-width:none}
+  .sd-nav::-webkit-scrollbar{display:none}
   .sd-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sd-two{grid-template-columns:1fr}
   .sd-try-in{grid-template-columns:1fr;max-width:560px}
@@ -1314,7 +1329,7 @@ body.nav-open{overflow:hidden}
 @media (max-width:520px){
   .sd-nums{grid-template-columns:minmax(0,1fr)}
   .sd-term{font-size:12px}
-  .sd-m.big{left:auto;right:22px;top:-70px;width:76px}
+  .sd-m.big{top:-70px;width:76px}
   .sd-btn.sm{padding:8px 11px;font-size:13px}.sd-btn.t.sm{padding-left:8px;padding-right:8px}
   .sd-alt span{display:block;margin:8px 0 0}
   .sd-f2{grid-template-columns:minmax(0,1fr);gap:14px}

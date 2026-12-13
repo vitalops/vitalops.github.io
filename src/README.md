@@ -102,9 +102,16 @@ Its parts, and where each lives:
   session.
 - **The mascot** is a small blue flame with a face (`SADI_FLAME`, `sadi_flame()`); Sadi Carnot's one book was on
   the motive power of fire. The build also writes it to `assets/sadi.svg`. **It is never drawn inside the
-  session's window**, since Claude Code cannot show it there. On the first screen it sits on the window's top
-  edge, whole and in front, on the left, clear of the header's buttons. (Half hidden behind the edge it read as
-  a mistake.) It sways and blinks in CSS.
+  session's window**, since Claude Code cannot show it there. It is always shown whole: half hidden behind the window's
+  edge it read as a mistake. On the first screen it stands at the window's bottom left corner, in the gap
+  between the two columns, in front. In one column it sits on the window's top edge, on the right. It sways and
+  blinks in CSS.
+- **The top bar on Sadi's page stays at the top of the window and lists the page's sections** (`SADI_NAV`,
+  `SADI_NAV_JS`): How it works, Behind Sadi, What you see, On your machines, Questions. The section in view is
+  underlined. The founder asked for it when the small labels over the headings went: with nothing in their
+  place the page read "like a flat text file". On a narrow window the bar has two rows, and only the row of
+  sections stays. A new section gets an `id` and a line in `SADI_NAV`. The home page, the trial page and the
+  sign-in page keep the plain bar.
 - **"Works with"** (`SADI_AGENTS`): Claude Code, Codex, Cursor and opencode, each with its mark from
   `icons/brands` drawn in the page's own ink. The founder asked for them by name. The row claims that Sadi works
   with them, and no partnership.

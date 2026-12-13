@@ -1192,15 +1192,24 @@ CIMO, SCRAMJIT = "https://www.cimo.dev", "https://www.scramjit.dev"
 
 SD_PAGES = ("sadi", "trial", "signin")
 
+# The sections of Sadi's page, as its top bar lists them. The bar stays at the top of the window and marks the
+# section in view. These are the names the small labels over the headings had (the founder, 2026-12-13: with the
+# labels gone and nothing in their place, "the site reads like a flat text file").
+SADI_NAV = [("how", "How it works"), ("carnot", "Behind Sadi"), ("numbers", "What you see"), ("yours", "On your machines"), ("questions", "Questions")]
+
 def bare_top(root, cur=""):
     # Sadi's pages are wider than the home page and carry their actions in the top bar
     w = " sd-w" if cur in SD_PAGES else ""
+    nav = ""
+    if cur == "sadi":
+        w += " sd-stick"
+        nav = '<nav class="sd-nav" aria-label="On this page">' + "".join(f'<a href="#{i}">{t}</a>' for i, t in SADI_NAV) + "</nav>"
     signin = f'<a class="sd-btn t sm" href="{root}sadi/signin/">Sign in</a>'
     trial = f'<a class="sd-btn p sm" href="{root}sadi/trial/">Start free trial</a>'
     act = {"sadi": signin + trial, "trial": signin, "signin": trial}.get(cur, "")
     act = f'<span class="sd-acts">{act}</span>' if act else ""
     return f"""<header class="vz-top{w}"><a class="skip" href="#main">Skip to content</a><div class="wrap vz-top-in">
-  <a class="logo" href="{root or './'}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>{act}
+  <a class="logo" href="{root or './'}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>{nav}{act}
 </div></header>"""
 
 def bare_foot(root, cur=""):
@@ -1480,6 +1489,21 @@ FAQ_SADI = [
  ("Which chips does it work on?", "Any chip. Carnot has no list of supported hardware. It probes the machine you have and builds its model of that chip from what it measures. That holds for GPUs and CPUs from any maker."),
 ]
 
+# The top bar's script on Sadi's page: a line under the bar once the page has moved, and a mark on the link of the
+# section that has reached the upper part of the window. No link is marked above the first section or in the
+# closing card. Without the script the links still work.
+SADI_NAV_JS = """<script>(function(){var h=document.querySelector('.sd-stick');if(!h)return;
+var n=h.querySelector('.sd-nav'),ls=[].slice.call(n.querySelectorAll('a')),cur=null,t=0;
+function tick(){t=0;h.classList.toggle('on',window.scrollY>8);
+  var y=window.innerHeight*.4,id='';
+  ls.forEach(function(a){var s=document.getElementById(a.getAttribute('href').slice(1));if(s&&s.getBoundingClientRect().top<=y)id=s.id;});
+  var e=document.querySelector('.sd-end');if(e&&e.getBoundingClientRect().top<=y)id='';
+  if(id===cur)return;cur=id;
+  ls.forEach(function(a){if(a.getAttribute('href')==='#'+id){a.setAttribute('aria-current','location');
+    if(n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2;}else a.removeAttribute('aria-current');});}
+window.addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(tick);},{passive:true});
+window.addEventListener('resize',tick);tick();})();</script>"""
+
 def sadi_page():
     cmd = lambda *lines: '<code class="sd-cmd">' + "\n".join(f"<b>$</b> {l}" for l in lines) + "</code>"
     hero = f"""<section class="sd-hero"><div class="wrap sd-hero-in">
@@ -1595,7 +1619,7 @@ def sadi_page():
   function stop(){{clearTimeout(t);t=null;set(0);}}
   new IntersectionObserver(function(es){{es.forEach(function(e){{e.isIntersecting?go():stop();}});}},{{threshold:.25}}).observe(s);
 }})();</script>"""
-    body = SADI_DEFS + '<div class="sd">' + hero + how + carnot + numbers + trust + faq(FAQ_SADI).replace('<span class="k">Questions</span>', "", 1) + end + "</div>"
+    body = SADI_DEFS + '<div class="sd">' + hero + how + carnot + numbers + trust + faq(FAQ_SADI).replace('<span class="k">Questions</span>', "", 1).replace('<section class="faq">', '<section class="faq" id="questions">', 1) + end + "</div>" + SADI_NAV_JS
     page("sadi/", "Sadi | VitalOps",
          "Sadi is an expert in fast inference that your coding agent talks to. You keep working in the agent you already use, and it asks Sadi how fast your model can run on your GPU and what to change to get there.",
          "sadi", body, faqs=FAQ_SADI, ctaband=False, bare=True)
