@@ -1317,6 +1317,7 @@ def vision_page():
              ("Emit native code", "Carnot writes out an implementation made for that machine. Give it a different machine and it derives a different implementation from the same logic.")]
     lis = "".join(f'<li><figure class="vz-fig">{f}</figure><h3><i>{i + 1}</i>{t}</h3><p>{p}</p></li>' for i, ((t, p), f) in enumerate(zip(steps, vision_figs())))
     body = SADI_DEFS + f"""<section class="vz"><div class="wrap">
+  {kc_plot()}
   <h1 class="vz-h1" aria-label="Fast and correct."><span aria-hidden="true"><span class="w1">Fast</span> <span class="w2">and</span> <span class="w3">correct.</span></span></h1>
   <script>(function(){{
     /* the headline plays once per load: Fast slides in, "and" appears, "correct" is typed with a typo that fixes itself */
@@ -1511,6 +1512,116 @@ FAQ_SADI = [
  ("Which chips does it work on?", "Any chip. Carnot has no list of supported hardware. It probes the machine you have and builds its model of that chip from what it measures. That holds for GPUs and CPUs from any maker."),
 ]
 
+# ───────────────────────── the Carnot curve ─────────────────────────
+# The graph of a Carnot cycle, pressure against volume, for an ideal gas: two isotherms (p·V constant) joined by two
+# adiabats (p·V^γ constant; γ = 5/3, a gas of single atoms). The founder asked for it "here and there as abstract
+# art", kept subtle, and as the border of some panels "instead plain rectangles with round corners" (2026-12-13).
+# Every curve below is computed from those two equations, none is drawn by hand. Stretching the graph along either
+# axis leaves each curve in its family, so a scaled copy is still a Carnot graph.
+#   kc_corner: a panel's top right corner swept by an isotherm whose asymptotes are the panel's top and right
+#     edges (the graph turned half round, its origin at the corner). Fainter isotherms and adiabats lie inside it,
+#     and one cell of that mesh, which is one Carnot cycle, is drawn a little stronger.
+#   kc_plot: the graph the usual way up, on its own, for a quiet corner of a page.
+KC_G = 5 / 3
+
+def _kc_run(a, b, n=36):
+    """n + 1 values from a to b, each the same ratio from the last."""
+    return [a * (b / a) ** (i / n) for i in range(n + 1)]
+
+def _kc_d(pts, shut=False):
+    return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + ("Z" if shut else "")
+
+def _kc_cell(c_lo, c_hi, k_lo, k_hi, n=14):
+    """One Carnot cycle as (volume, pressure) points: out along the hot isotherm, down an adiabat, back along the
+    cold isotherm, up the other adiabat."""
+    e = 1 / (KC_G - 1)
+    v1, v2, v3, v4 = (k_lo / c_hi) ** e, (k_hi / c_hi) ** e, (k_hi / c_lo) ** e, (k_lo / c_lo) ** e
+    return ([(v, c_hi / v) for v in _kc_run(v1, v2, n)] + [(v, k_hi / v ** KC_G) for v in _kc_run(v2, v3, n)][1:]
+            + [(v, c_lo / v) for v in _kc_run(v3, v4, n)][1:] + [(v, k_lo / v ** KC_G) for v in _kc_run(v4, v1, n)][1:-1])
+
+KC_CORNERS = {}   # name -> (the sampled edge, as distances in from the right and down from the top; the drawing's width)
+
+def kc_corner(name, tw, th, c0, art, iso=5, adi=4, cell=(1, 1), r=1.6, s=1.7, u0=None):
+    """The drawing for a panel's top right corner. The edge leaves the top edge tw from the corner and meets the
+    right edge th below it; c0 sets how tight the turn is (its nearest point is about sqrt(c0) from each edge)."""
+    dx = dy = 0.0
+    for _ in range(60):          # the asymptotes sit a little outside the panel, so the curve meets both edges
+        dy = c0 / (tw + dx); dx = c0 / (th + dy)
+    aw, ah = art
+    X, Y = (lambda u: aw + dx - u), (lambda v: v - dy)
+    edge = [(u, c0 / u) for u in _kc_run(tw + dx, dx, 48)]
+    KC_CORNERS[name] = ([(u - dx, v - dy) for u, v in edge], aw)
+    # the stroke lies half a pixel inside the edge, where the panel's own border is
+    inner = []
+    for u, v in edge:
+        g = (u * u + v * v) ** .5
+        inner.append((X(u + .5 * v / g), Y(v + .5 * u / g)))
+    cs = [c0 * r ** i for i in range(1, iso + 1)]
+    lines = []
+    for c in cs:
+        a, b = min(aw + dx, c / (dy + 2)), max(c / (ah + dy), dx + 2)
+        if a > b: lines.append(f'<path class="i" d="{_kc_d([(X(u), Y(c / u)) for u in _kc_run(a, b)])}"/>')
+    e = 1 / (KC_G - 1)
+    u0 = u0 or cs[len(cs) // 2] ** .5 * .55
+    ks = [cs[len(cs) // 2] * (u0 * s ** j) ** (KC_G - 1) for j in range(adi)]
+    for k in ks:
+        a, b = max((k / cs[-1]) ** e, dx + 2), min((k / c0) ** e, aw + dx)
+        pts = [(X(u), Y(k / u ** KC_G)) for u in _kc_run(a, b) if 0 <= Y(k / u ** KC_G) <= ah]
+        if len(pts) > 2: lines.append(f'<path class="a" d="{_kc_d(pts)}"/>')
+    cyc = ""
+    if adi > 1 and iso > 1:
+        i, j = cell
+        cyc = f'<path class="c" d="{_kc_d([(X(u), Y(v)) for u, v in _kc_cell(cs[i], cs[i + 1], ks[j], ks[j + 1])], True)}"/>'
+    return (f'<svg class="kc-a kc-{name}" aria-hidden="true" width="{aw}" height="{ah}" viewBox="0 0 {aw} {ah}">'
+            f'<defs><radialGradient id="kc-f-{name}" gradientUnits="userSpaceOnUse" cx="{aw}" cy="0" r="{aw}" gradientTransform="scale(1 {ah / aw:.3f})"><stop offset=".3" stop-color="#fff"/>'
+            f'<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="kc-m-{name}" maskUnits="userSpaceOnUse" x="0" y="0" width="{aw}" height="{ah}">'
+            f'<rect width="{aw}" height="{ah}" fill="url(#kc-f-{name})"/></mask></defs>'
+            f'<g mask="url(#kc-m-{name})">{"".join(lines)}{cyc}</g><path class="e" d="{_kc_d(inner)}"/></svg>')
+
+def kc_clip(name, f=1.0):
+    """The CSS polygon that cuts a panel to its swept corner, at f times the drawn size."""
+    edge, _ = KC_CORNERS[name]
+    return ("polygon(0 0," + ",".join(f"calc(100% - {a * f:.1f}px) {b * f:.1f}px" for a, b in edge) + ",100% 100%,0 100%)")
+
+def kc_plot(w=560, h=380, c=40000.0, r=1.35, v1=120.0, v2=230.0, iso=(-4, 4), adi=(-3, 4)):
+    """The graph the usual way up: volume to the right, pressure upward, the origin at the bottom left. A mesh of
+    isotherms and adiabats, and the cycle between the isotherms c and c / r and the adiabats through v1 and v2."""
+    q = (v2 / v1) ** (KC_G - 1)                  # the ratio from one adiabat to the next
+    k0 = c * v1 ** (KC_G - 1)
+    P = lambda v, p: (v, h - p)
+    lines = []
+    for i in range(iso[0], iso[1] + 1):
+        ci = c * r ** i
+        lines.append(f'<path class="i" d="{_kc_d([P(v, ci / v) for v in _kc_run(max(ci / h, 1), w)])}"/>')
+    for j in range(adi[0], adi[1] + 1):
+        kj = k0 * q ** j
+        lines.append(f'<path class="a" d="{_kc_d([P(v, kj / v ** KC_G) for v in _kc_run(max((kj / h) ** (1 / KC_G), 1), w)])}"/>')
+    cyc = _kc_cell(c / r, c, k0, k0 * q)
+    cx, cy = sum(v for v, _ in cyc) / len(cyc), h - sum(p for _, p in cyc) / len(cyc)
+    return (f'<svg class="kc-pv" aria-hidden="true" viewBox="0 0 {w} {h}">'
+            f'<defs><radialGradient id="kc-pf" gradientUnits="userSpaceOnUse" cx="{cx:.0f}" cy="{cy:.0f}" r="{w * .56:.0f}"><stop offset=".2" stop-color="#fff"/>'
+            f'<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="kc-pm" maskUnits="userSpaceOnUse" x="0" y="0" width="{w}" height="{h}">'
+            f'<rect width="{w}" height="{h}" fill="url(#kc-pf)"/></mask></defs>'
+            f'<g mask="url(#kc-pm)">{"".join(lines)}<path class="c" d="{_kc_d([P(v, p) for v, p in cyc], True)}"/></g></svg>')
+
+# The three panels on Sadi's page that take the corner. Each drawing is made once, here, so the stylesheet's cut and
+# the page's drawing come from the same numbers.
+KC_DESK = kc_corner("desk", 300, 170, 1600, (400, 240), iso=3, adi=0)
+KC_GAP = kc_corner("gap", 250, 110, 1150, (340, 170), iso=3, adi=0)
+KC_END = kc_corner("end", 430, 250, 3800, (700, 420), iso=6, adi=5, cell=(2, 1), r=1.5, s=1.43, u0=56)
+
+def kc_css():
+    """The cuts, written after pages.css. Narrow windows get the same curve smaller: scaling it keeps it an isotherm."""
+    out = []
+    for name, sel, own, sizes in (("desk", ".sd-desk", False, ((None, 1), (720, .6), (520, .42))),
+                                  ("gap", ".sd-gap", True, ((None, 1), (720, .7), (520, .5))),
+                                  ("end", ".sd-end", False, ((None, 1), (900, .62), (520, .4)))):
+        aw = KC_CORNERS[name][1]
+        for below, f in sizes:
+            rule = f'{sel}{"" if own else "::before"}{{clip-path:{kc_clip(name, f)}}}' + (f'.kc-{name}{{width:{aw * f:.0f}px;height:auto}}' if below else "")
+            out.append(f"@media (max-width:{below}px){{{rule}}}" if below else rule)
+    return "\n/* the Carnot corners: written by kc_css() in pages.py */\n" + "\n".join(out) + "\n"
+
 # "What it tunes": a desk. On top, a few requests drawn as lanes: each reads its prompt (prefill) and then streams
 # tokens. Picking a number changes the picture the way that number improves: the prompt is read sooner, the tokens
 # come closer together, more of them fall inside a minute, more requests fit. Under the picture is a row of dials,
@@ -1557,6 +1668,7 @@ def sadi_tunes():
   <h2>Name the number. Sadi works back to the change.</h2>
   <p class="sd-lede">Pick the number you want to move. Sadi works out which knobs move it on your chip, and your agent turns them.</p>
   <div class="sd-desk" id="sd-desk" data-m="{m0}">
+    {KC_DESK}
     <div class="sd-tabs">{tabs}</div>
     <div class="sd-rq" aria-hidden="true"><div class="sd-lanes">{lanes}</div><span class="ax">time</span></div>
     <ul class="sd-kns">{knobs}</ul>
@@ -1661,7 +1773,7 @@ def sadi_page():
     ]
     # the measured mark is the mascot, on the track and in the list under it (the founder, 2026-12-13)
     nl = "".join(f'<li class="{k}"><h3><i class="sd-k {k}">{sadi_flame() if k == "mea" else ""}</i>{t}</h3><b class="sd-v">{v}<small> ms</small></b><p>{p}</p></li>' for k, t, v, p in nums)
-    gap = (f'<div class="sd-gap" id="sd-gap" style="--p:{at}%"><div class="sd-gap-t"><p class="sd-gap-h">Time for one decode step</p>'
+    gap = (f'<div class="sd-gap" id="sd-gap" style="--p:{at}%">{KC_GAP}<div class="sd-gap-t"><p class="sd-gap-h">Time for one decode step</p>'
            f'<div class="sd-gt" role="img" aria-label="One decode step takes {f_now} milliseconds today. Sadi predicted {f_got} after the change, and {f_got} was measured. '
            f'The fastest possible on this GPU is {f_lim}.">'
            '<s></s><b></b><i class="now"></i><i class="lim"></i><i class="pre"></i><i class="mea">' + sadi_flame() + '</i><em class="g1">gained</em><em class="g2">left</em></div></div>'
@@ -1694,6 +1806,7 @@ def sadi_page():
 </div></section>"""
     end = f"""<section class="sd-sec sd-last"><div class="wrap">
   <div class="sd-end">
+    {KC_END}
     <h2>Try Sadi on your own model and GPUs</h2>
     <p>Start a free trial with the coding agent you already use. Or book 30 minutes first. Describe your setup and your target, and we'll say whether we think it's doable and roughly what it would take.</p>
     <div class="sd-cta"><a class="sd-btn w" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn g" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a></div>
@@ -1823,7 +1936,7 @@ def write_assets():
     os.makedirs(os.path.join(ROOT, "assets/css"), exist_ok=True)
     css = g["CSS"].replace('url("assets/', 'url("../')
     open(os.path.join(ROOT, "assets/css/vo.css"), "w").write(css)
-    open(os.path.join(ROOT, "assets/css/pages.css"), "w").write(open(os.path.join(HERE, "pages.css")).read())
+    open(os.path.join(ROOT, "assets/css/pages.css"), "w").write(open(os.path.join(HERE, "pages.css")).read() + kc_css())
     open(os.path.join(ROOT, "assets/css/peel.css"), "w").write(open(os.path.join(HERE, "peel.css")).read())
     open(os.path.join(ROOT, "assets/sadi.svg"), "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{SADI_BOX}" role="img" aria-label="Sadi"><defs>{SADI_GRAD}</defs>{SADI_FLAME}</svg>\n')
     open(os.path.join(ROOT, "assets/js/peel.js"), "w").write(open(os.path.join(HERE, "peel.js")).read())

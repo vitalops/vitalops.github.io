@@ -112,6 +112,21 @@ Its parts, and where each lives:
   people talk to got his first name. The portrait is Boilly's painting of 1813, in the public domain, from
   Wikimedia Commons (`assets/photos/sadi-carnot.webp`, listed in `photo_credits.json`). The card opens with CSS
   alone; the script adds a tap to pin it and Escape to close it.
+- **The Carnot curve** is the site's one ornament (the founder, 2026-12-13: "here and there as abstract art, keep
+  it subtle", and as the border of some panels "instead plain rectangles with round corners"). It is the graph of
+  a Carnot cycle, pressure against volume: two isotherms joined by two adiabats. **Every curve is computed from
+  those two equations** (`kc_corner()`, `kc_plot()` in `pages.py`); none is drawn by hand.
+  - *The corner.* Three panels on Sadi's page (the optimizations desk, the results card, the closing card) have a
+    top right corner that follows an isotherm whose asymptotes are the panel's top and right edges. Fainter
+    isotherms lie inside it; the closing card also has adiabats, and one cell of the mesh, which is one Carnot
+    cycle, drawn a little stronger. `kc_css()` writes the cut (a CSS polygon sampled from the same curve) after
+    `pages.css`, with smaller copies for narrow windows. On the two dark panels the fill is on `::before` and the
+    shadow is a blurred shape on `::after`: a `box-shadow` draws the square corner back in.
+  - *The graph.* The home page's top has the graph the usual way up, faint, in the empty half beside the lede,
+    with one cycle picked out. It is hidden below 1120 pixels, where there is no empty half.
+  - To give another panel the corner: add a `kc_corner()` call, a row in `kc_css()`, the drawing as the panel's
+    first child, and the `--kc-*` colours. Check that nothing in the panel's top right 250 pixels is cut.
+  - Keep it to a few places. The session window and the panels that mock other tools stay plain.
 - **The top bar on Sadi's page stays at the top of the window and lists the page's sections** (`SADI_NAV`,
   `SADI_NAV_JS`): How it works, Optimizations, Carnot, Results, Security, FAQ. They are the plain names a product
   page's bar carries; a first set that repeated the old labels ("What it tunes", "Behind Sadi", "On your
