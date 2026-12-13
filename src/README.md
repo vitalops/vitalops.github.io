@@ -107,14 +107,23 @@ Its parts, and where each lives:
   (the founder, who was shown it on the top edge and at the bottom left and chose this). The window's content
   makes no room for it; only the session's last line wraps early. It sways and blinks in CSS.
 - **The top bar on Sadi's page stays at the top of the window and lists the page's sections** (`SADI_NAV`,
-  `SADI_NAV_JS`): How it works, Behind Sadi, What you see, On your machines, Questions. The section in view is
+  `SADI_NAV_JS`): How it works, What it tunes, Behind Sadi, What you see, On your machines, Questions. The section in view is
   underlined. The founder asked for it when the small labels over the headings went: with nothing in their
-  place the page read "like a flat text file". On a narrow window the bar has two rows, and only the row of
-  sections stays. A new section gets an `id` and a line in `SADI_NAV`. The home page, the trial page and the
+  place the page read "like a flat text file". Below 1100 pixels the bar has two rows, and only the row of
+  sections stays. With six links there is little room to spare above that: check the bar when a name changes. A new section gets an `id` and a line in `SADI_NAV`. The home page, the trial page and the
   sign-in page keep the plain bar.
 - **"Works with"** (`SADI_AGENTS`): Claude Code, Codex, Cursor and opencode, each with its mark from
   `icons/brands` drawn in the page's own ink. The founder asked for them by name. The row claims that Sadi works
   with them, and no partnership.
+- **"What it tunes"** (`sadi_tunes()`, `SADI_METRICS`, `SADI_LIMITS`, `SADI_KNOBS`) is three columns: the number
+  a customer names (tokens per minute, time to first token, time per token, users per GPU), what holds it back
+  on the chip (memory bandwidth and size, occupancy, tensor cores, kernel launches), and what Sadi has their
+  agent change (kernels, fusion, memory layout, batching, prefill, the KV cache, server settings). Picking a
+  number lights the rows that go with it; until someone picks, it steps through them while in view. The founder
+  asked for the section and named most of the entries. **Which rows go with which number was drafted from
+  general knowledge of serving a model on a GPU, not from a Carnot document**, and the page calls them "where
+  Sadi looks first". The section has no figures. Carnot has no prefill and no cache carried between steps yet
+  (the hub's `TODO.md`); the page speaks of the product as it will be, as the rest of the site does.
 - **Carnot's panel** (`carnot_stage()`) is the animation from the Studio's "How it works", shared by both pages.
   On the Studio's page `pages.js` steps it through its stages; Sadi's page has a few lines of script of its own
   for that, since it loads no shared script.

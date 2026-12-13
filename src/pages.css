@@ -1039,7 +1039,7 @@ body.nav-open{overflow:hidden}
 /* Sadi's page: the bar stays at the top of the window and lists the page's sections; the one in view is marked */
 .vz-top.sd-stick{position:sticky;top:0;z-index:40;padding:clamp(9px,1.9vh,14px) 0;background:rgba(245,246,250,.86);-webkit-backdrop-filter:saturate(1.5) blur(12px);backdrop-filter:saturate(1.5) blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
 .vz-top.sd-stick.on{border-bottom-color:var(--line)}
-.sd-nav{position:relative;display:flex;align-items:center;gap:clamp(14px,2.1vw,30px);margin:0 auto 0 clamp(18px,3.4vw,52px);font-size:14.5px;font-weight:500;white-space:nowrap}
+.sd-nav{position:relative;display:flex;align-items:center;gap:clamp(14px,1.8vw,24px);margin:0 auto 0 clamp(18px,2.8vw,40px);font-size:14.5px;font-weight:500;white-space:nowrap}
 .sd-nav a{position:relative;padding:9px 0;color:var(--ink3);transition:color .15s}
 .sd-nav a:hover,.sd-nav a[aria-current]{color:var(--ink)}
 .sd-nav a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:1px;background:var(--brand)}
@@ -1166,6 +1166,23 @@ body.nav-open{overflow:hidden}
 .sd-cmd b{font-weight:400;color:#7f97ff;user-select:none}
 
 /* the four numbers */
+/* "What it tunes": three columns. Picking a number on the left lights the rows that go with it */
+.sd-tune{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,34px);align-items:start;margin-top:clamp(34px,5vh,52px);padding:clamp(18px,2.6vw,32px);background:#fff;border:1px solid var(--line);border-radius:18px}
+.sd-tc h3{margin:0 0 14px;font-size:14.5px;line-height:1.3;font-weight:600;color:var(--ink3)}
+.sd-tc ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sd-tc li,.sd-tc button{display:block;width:100%;margin:0;padding:11px 14px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;text-align:left;color:inherit;transition:opacity .25s,background .25s,border-color .25s,box-shadow .25s}
+.sd-tc button{cursor:pointer}
+.sd-tc.m button+button{margin-top:8px}
+.sd-tc b{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:15.5px;line-height:1.3;font-weight:600;color:var(--ink)}
+.sd-tc abbr{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink4);text-decoration:none}
+.sd-tc span{display:block;margin-top:3px;font-size:13.5px;line-height:1.42;color:var(--ink3)}
+.sd-tc button:hover{border-color:var(--brand200)}
+.sd-tc button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.sd-tc button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand50);box-shadow:0 0 0 3px var(--brand100)}
+.sd-tc button[aria-pressed="true"] abbr{color:var(--brand)}
+.sd-tune[data-m] li{opacity:.56}
+.sd-tune[data-m] li.on{opacity:1;border-color:var(--brand200);background:var(--brand50)}
+.sd-tune-n{margin:14px 2px 0;font-size:14px;color:var(--ink3)}
 /* "What you see": the four numbers on one track, to scale, and named under it */
 .sd-gap{margin-top:clamp(34px,5vh,52px);background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .sd-gap-t{padding:26px clamp(22px,3vw,40px) 82px}
@@ -1300,14 +1317,19 @@ body.nav-open{overflow:hidden}
 .sd-l.c>b{color:#2c7a39}
 .sd-l.o{grid-template-columns:minmax(0,1fr)}.sd-l.o>b{display:none}.sd-l.o>span{color:#555}
 .sd-l.o .sd-caret{display:inline-block;vertical-align:-2px;margin-left:2px}
-@media (max-width:980px){
-  .sd-hero-in{grid-template-columns:1fr}
+@media (max-width:1100px){
   /* the bar wraps to two rows, and only the row of sections stays at the top of the window */
   .vz-top.sd-stick{top:-52px;padding:10px 0 4px}
   .vz-top.sd-stick .vz-top-in{flex-wrap:wrap;row-gap:6px}
   .vz-top.sd-stick .logo,.vz-top.sd-stick .sd-acts{height:36px}
   .sd-nav{order:3;flex:0 0 100%;margin:0;gap:22px;overflow-x:auto;scrollbar-width:none}
   .sd-nav::-webkit-scrollbar{display:none}
+}
+@media (max-width:980px){
+  .sd-hero-in{grid-template-columns:1fr}
+  .sd-tune{grid-template-columns:minmax(0,1fr)}
+  .sd-tc.m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sd-tc.m h3{grid-column:1/-1;margin-bottom:4px}
+  .sd-tc.m button+button{margin-top:0}
   .sd-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sd-two{grid-template-columns:1fr}
   .sd-try-in{grid-template-columns:1fr;max-width:560px}
@@ -1332,6 +1354,7 @@ body.nav-open{overflow:hidden}
   .sd-term{font-size:12px}
   .sd-m.big{right:-8px;bottom:-18px;width:88px}
   .sd-stage .sd-l:last-child{padding-right:60px}
+  .sd-tc.m span{display:none}
   .sd-btn.sm{padding:8px 11px;font-size:13px}.sd-btn.t.sm{padding-left:8px;padding-right:8px}
   .sd-alt span{display:block;margin:8px 0 0}
   .sd-f2{grid-template-columns:minmax(0,1fr);gap:14px}
