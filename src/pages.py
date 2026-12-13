@@ -153,24 +153,32 @@ def faq(items, title="Questions", h2="What engineering teams ask us"):
     return f'<section class="faq"><div class="wrap"><span class="k">{title}</span><h2 style="margin:12px 0 20px">{h2}</h2>{qs}</div></section>'
 
 PAGES = []
+BARE = set()   # pages with no scripts: each carries only the icons it shows
 def page(path, title, desc, cur, body, faqs=(), demos=(), cta_args=None, ctaband=True, bare=False):
     root = "../" * path.count("/") if path else ""
     if bare:   # the vision page: its own light header and footer, no site nav, no scripts
         out = head(title, desc, root, path, jsonld(faqs)) + G["DEFS"] + "__SPRITE__" + bare_top(root, cur)
         out += '\n<main id="main" tabindex="-1">\n' + body.replace("{R}", root) + "\n</main>\n" + bare_foot(root, cur) + "\n</body>\n</html>\n"
-        PAGES.append((path, out)); return
+        PAGES.append((path, out)); BARE.add(path); return
     out = head(title, desc, root, path, jsonld(faqs)) + G["DEFS"] + "__SPRITE__" + nav(root, cur)
     out += '\n<main id="main" tabindex="-1">\n' + body.replace("{R}", root) + (faq(faqs) if faqs else "") + (cta(*(cta_args or ())) if ctaband else "") + "\n</main>\n" + footer(root)
     js = ["assets/js/site.js", "assets/js/play.js"] + (["assets/js/hw.js", "assets/js/lab-shell.js"] if demos else []) + [f"assets/js/lab-{d}.js" for d in demos]
     out += "".join(f'\n<script src="{root}{asset(j)}"{" defer" if "lab-" in j or "hw.js" in j else ""}></script>' for j in js) + "\n</body>\n</html>\n"
     PAGES.append((path, out))
 
+def own_sprite(sprite, out):
+    """The sprite cut down to the icons and marks this page refers to. Only for pages with no scripts, where
+    nothing can ask for an icon later. It keeps another page's marks out of this page's source."""
+    used = set(re.findall(r'href="#([il]-[a-z0-9-]+)"', out))
+    cut = re.sub(r'<symbol id="([^"]+)".*?</symbol>', lambda m: m.group(0) if m.group(1) in used else "", sprite, flags=re.S)
+    return re.sub(r"\n{2,}", "\n", cut)
+
 def write_all():
     sprite = G["sprite"]()
     for path, out in PAGES:
         d = os.path.join(ROOT, path)
         os.makedirs(d, exist_ok=True)
-        open(os.path.join(d, "index.html"), "w").write(out.replace("__SPRITE__", sprite))
+        open(os.path.join(d, "index.html"), "w").write(out.replace("__SPRITE__", own_sprite(sprite, out) if path in BARE else sprite))
     print("pages", len(PAGES))
 
 # ───────────────────────── page parts ─────────────────────────
@@ -1351,8 +1359,8 @@ def sadi_term(card=False):
 FAQ_SADI = [
  ("How is this different from letting our coding agent tune the model on its own?", "An agent on its own improves code by trial: change something, time it, try again. It cannot tell how much faster the model could still go. Sadi works out the fastest your model can run on your GPU from measurements of that machine, tells your agent what to change, and says what each change should give before any GPU time goes into it."),
  ("Which coding agents does it work with?", "Any agent that can run a shell command. For an agent whose shell has no network access, the client also runs as a local MCP server: <code>vitalops sadi mcp</code>."),
- ("What leaves our machines?", "What your agent sends: its messages, the files it chooses to attach, and the results file of each job. Your weights and your users' prompts stay where they are. The skill tells your agent never to send a password, a key or a token."),
- ("Does Sadi log in to our GPU machine?", "No. Sadi has no connection to it. When it needs a measurement it writes a job, and your agent copies the job there, runs it and brings the results back."),
+ ("What does our agent send to Sadi?", "Its messages, the files it chooses to attach, and the results file of each job. The skill tells your agent never to send a password, a key or a token."),
+ ("Does Sadi log in to our GPU machine?", "No. Sadi cannot reach it. Every measurement there is a job that your own agent chose to run."),
  ("How do we know a faster version gives the same answers?", "Each change is checked on your own GPU against the code it replaces, before your agent commits it. Sadi tells the agent how to run the check."),
  ("Can we use it on more than one project?", "Yes. Each project folder has its own session with Sadi, and sessions run side by side."),
  ("Which GPUs?", "NVIDIA data-centre and workstation GPUs first. Tell us what you run."),
@@ -1379,7 +1387,7 @@ def sadi_page():
              '<span class="sd-cap you">Your side</span><span class="sd-cap us">VitalOps</span>'
              + box("lap", "Your laptop", "your coding agent", "the vitalops client")
              + link("h", "questions, files, job results", "answers, jobs")
-             + box("sadi dark", "Sadi", "answers your agent", "cannot reach your machines")
+             + box("sadi dark", "Sadi", "answers your agent", "runs on our server")
              + link("v", "job", "results")
              + box("gpu", "Your GPU machine", "your model and its server", "jobs run here")
              + '<p class="sd-none">Sadi has no line to this machine. Your agent carries each job there and brings the results back.</p>'
@@ -1390,9 +1398,9 @@ def sadi_page():
      ("Ask", cmd('vitalops sadi ask "..." --attach serve.py'),
       "Your agent describes the model, how it is served, the hardware and what it has measured so far. Sadi answers in plain sentences, with the exact command or edit when there is one."),
      ("Measure", cmd("vitalops sadi job run j-0142.zip"),
-      "When Sadi needs a number from your GPU it sends a job: one file, holding a short script and a note on what it measures and how long it takes. Your agent copies the file to the GPU machine, runs it and sends the results back."),
+      "A job is one file: a short script, with a note on what it measures and how long it takes. Sadi sends one whenever it needs a number from your GPU. Your agent runs it there and sends back the results file."),
      ("Change", cmd('vitalops sadi ask "applied, measured 1.54 ms"'),
-      "Sadi says what to change and what it expects the change to give. Your agent edits your repository, runs the check Sadi describes on your GPU, and tells Sadi what it saw."),
+      "Sadi names the change and says what it expects it to give. After editing your repository, your agent runs the check Sadi describes on your GPU and reports what it saw."),
     ]
     lis = "".join(f'<li><h3><i>0{i + 1}</i>{t}</h3>{c}<p>{p}</p></li>' for i, (t, c, p) in enumerate(steps))
     how = f"""<section class="sd-sec" id="how"><div class="wrap">
@@ -1417,14 +1425,14 @@ def sadi_page():
     numbers = f"""<section class="sd-sec" id="numbers"><div class="wrap">
   <p class="sd-label">What you see</p>
   <h2>How close you are to the fastest possible</h2>
-  <p class="sd-lede">A coding agent that tunes by trial cannot tell a good result from the best one. Sadi gives it four numbers to work between, for each workload on each kind of machine.</p>
+  <p class="sd-lede">A coding agent that tunes by trial cannot tell a good result from the best one. Sadi gives it four numbers to work between, for your model on your GPU.</p>
   <ol class="sd-nums">{nl}</ol>
 </div></section>"""
     keeps = [
      "Every command on your laptop and your GPU machine is run by your own coding agent, with the permissions you gave it.",
-     "A job is one file. <code>vitalops sadi job show</code> prints what it measures and the script itself before anything runs, and your agent can turn a job down.",
+     "<code>vitalops sadi job show</code> prints what a job measures and the script itself before anything runs, and your agent can turn a job down.",
      "A results file holds the outputs the job names, what its script printed, and a short report of the machine: Python version, processor, memory, GPU and driver.",
-     "<code>vitalops sadi log</code> prints the whole conversation for whoever is watching: each message, each answer, each job and its results, with times.",
+     "<code>vitalops sadi log</code> prints the whole conversation for whoever is watching, jobs and results included, with times.",
     ]
     kl = "".join(f"<li>{t}</li>" for t in keeps)
     trust = f"""<section class="sd-sec" id="yours"><div class="wrap sd-two">

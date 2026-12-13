@@ -1130,7 +1130,7 @@ body.nav-open{overflow:hidden}
 .sd-end>p:not(.sd-end-k){margin:18px 0 0;max-width:38em;font-size:clamp(16px,1.5vw,18px);line-height:1.55}
 
 /* the home page's card: the conversation leans out of it, as the Studio's screen did */
-.vz-card-d{font-size:16px;line-height:1.5;color:#cbd5e1;max-width:24em}
+.vz-card-d{font-size:16px;line-height:1.5;color:#cbd5e1;max-width:24em;text-wrap:balance}
 .vz-card-s .sd-term{font-size:12.5px;transform:rotateY(-18deg) rotateX(8deg) rotateZ(2deg);transform-origin:left center;border-color:#2a3350;
   box-shadow:-30px 40px 70px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .vz-card:hover .vz-card-s .sd-term{transform:rotateY(-13deg) rotateX(6deg) rotateZ(1.4deg) translateY(-4px)}
