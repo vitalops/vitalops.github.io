@@ -102,6 +102,8 @@ Its parts, and where each lives:
 - **Carnot's panel** (`carnot_stage()`) is the animation from the Studio's "How it works", shared by both pages.
   On the Studio's page `pages.js` steps it through its stages; Sadi's page has a few lines of script of its own
   for that, since it loads no shared script.
+- **The locked-out picture** (`sadi_locked_out()`) sits under "Sadi has no way in": the customer's machines
+  behind a locked door and the mascot outside it.
 - **`sadi/trial/`** (`sadi_trial_page()`) is the form behind every "Start free trial". A trial starts by
   onboarding: a person sets the account up and writes back. The form sends its fields as JSON to `TRIAL_POST`.
   While that is empty the form opens an email to `hello@vitalops.ai` with the answers filled in, a stopgap. A
@@ -120,6 +122,8 @@ What Sadi's pages may say, beyond the rules below (the hub's `DECISIONS.md`, 202
 - **Commands are shown as they will work.** They are the client's commands from the plan. Until the client is
   released they do not run, so no button leads to an install line.
 - **Figures appear only inside the mock session and Carnot's panel**, as sample data. No prices.
+- **No chip is ruled out.** Carnot probes whatever machine it is given (the founder, 2026-12-13), so the pages
+  name no list of supported hardware. **Nobody is asked to send us their model.**
 - **No signal of customers we do not have:** no customer names or counts, and no login box that cannot let
   anyone in.
 

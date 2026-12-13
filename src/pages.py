@@ -1057,7 +1057,7 @@ FAQ_STUDIO = [
  ("What leaves my machine?", "The results of the probes the client runs on your GPU, and a description of the computation your model performs. Your weights and your prompts stay where they are."),
  ("Which coding agents does it work with?", "Any agent that can run a command or use MCP, Claude Code included. The agent installs the client, describes your model to the Studio, and applies the build to your repository."),
  ("How do I know the faster code gives the same answers?", "Every build is checked on your own GPU against the code it replaces before your agent commits it. The Studio shows the predicted time beside the measured one."),
- ("Which GPUs?", "NVIDIA data-centre and workstation GPUs first. Tell us what you run."),
+ ("Which chips does it work on?", "Any chip. Carnot has no list of supported hardware. It probes the machine you have and builds its model of that chip from what it measures. That holds for GPUs and CPUs from any maker."),
 ]
 
 def carnot_stage(cap):
@@ -1371,6 +1371,23 @@ def sadi_flame(big=False, deco=False):
         return f'<svg class="sd-m big" viewBox="{SADI_BOX}" {a11y}>{SADI_FLAME}</svg>'
     return f'<svg class="sd-m" viewBox="{SADI_BOX}" aria-hidden="true"><use href="#sd-flame"/></svg>'
 
+def sadi_locked_out():
+    """The picture for "Sadi has no way in": the customer's machines behind a locked door, and the mascot outside
+    it, looking at the lock. The machine names are the mock session's."""
+    rows = "".join(
+        f'<rect x="22" y="{y}" width="158" height="27" rx="6" fill="#131a33" stroke="#232b45"/>'
+        f'<text x="34" y="{y + 17.5}" fill="#cbd5e1">h100-prod-0{k + 1}</text><circle cx="166" cy="{y + 13.5}" r="3" fill="#4ade80"/>'
+        for k, y in enumerate((56, 93, 130)))
+    return ('<svg class="sd-out" viewBox="0 0 430 200" role="img" aria-label="Sadi, the small blue flame, stands outside a locked door. Behind the door are your machines.">'
+            '<rect x="0" y="4" width="290" height="186" rx="16" fill="#0b1020"/>'
+            '<text class="sd-out-k" x="22" y="35" fill="#8b96ad">YOUR MACHINES</text>' + rows +
+            # the door, in the wall that faces the mascot
+            '<rect x="206" y="56" width="66" height="134" rx="7" fill="#151c36" stroke="#2a3350" stroke-width="1.5"/>'
+            '<g class="sd-lock"><path d="M229 116v-9a10 10 0 0 1 20 0v9" fill="none" stroke="#e9eeff" stroke-width="4.5" stroke-linecap="round"/>'
+            '<rect x="222" y="115" width="34" height="27" rx="6" fill="#e9eeff"/><circle cx="239" cy="126" r="3.4" fill="#0b1020"/><path d="M239 127v7" stroke="#0b1020" stroke-width="2.6" stroke-linecap="round"/></g>'
+            '<ellipse cx="367" cy="189" rx="36" ry="5" fill="rgba(11,16,32,.13)"/>'
+            f'<g transform="translate(319 89) scale(.82)">{SADI_FLAME}</g></svg>')
+
 # One session in the customer's own coding agent. u: what the person typed; a: the agent's own words;
 # t: a command the agent ran, and what Sadi answered. <s> keeps a flag and its value on one line.
 SADI_SESSION = [
@@ -1419,7 +1436,7 @@ FAQ_SADI = [
  ("Does Sadi log in to our GPU machine?", "No. Sadi cannot reach it. Every measurement there is a job that your own agent chose to run."),
  ("How do we know a faster version gives the same answers?", "Each change is checked on your own GPU against the code it replaces, before your agent commits it. Sadi tells the agent how to run the check."),
  ("Can we use it on more than one project?", "Yes. Each project folder has its own session with Sadi, and sessions run side by side."),
- ("Which GPUs?", "NVIDIA data-centre and workstation GPUs first. Tell us what you run."),
+ ("Which chips does it work on?", "Any chip. Carnot has no list of supported hardware. It probes the machine you have and builds its model of that chip from what it measures. That holds for GPUs and CPUs from any maker."),
 ]
 
 def sadi_page():
@@ -1496,13 +1513,14 @@ def sadi_page():
     trust = f"""<section class="sd-sec" id="yours"><div class="wrap sd-two">
   <div><p class="sd-label">On your machines</p>
   <h2>Sadi has no way in</h2>
-  <p class="sd-lede">Your weights and your users' prompts stay where they are. Sadi sees what your agent sends it, and you can read all of it.</p></div>
+  <p class="sd-lede">Your weights and your users' prompts stay where they are. Sadi sees what your agent sends it, and you can read all of it.</p>
+  {sadi_locked_out()}</div>
   <ul class="sd-keeps">{kl}</ul>
 </div></section>"""
     end = f"""<section class="sd-sec sd-last"><div class="wrap">
   <div class="sd-end"><p class="sd-end-k">The guarantee</p>
     <h2>If we don't beat your baseline, you don't pay.</h2>
-    <p>Start a trial with your own model on your own GPU. Or book 30 minutes first: send us the model, the hardware and your target, and we'll tell you whether we think it's doable and roughly what it would take.</p>
+    <p>Start a trial with your own model on your own GPU. Or book 30 minutes first. Describe your setup and your target, and we'll say whether we think it's doable and roughly what it would take.</p>
     <div class="sd-cta"><a class="sd-btn w" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn g" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a></div>
   </div>
 </div></section>"""
