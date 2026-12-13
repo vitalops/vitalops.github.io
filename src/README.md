@@ -78,35 +78,50 @@ What was learned doing this:
   before the screenshot.
 - Not yet checked on the Studio page: phone widths, and the animations' pacing in a real browser.
 
-## Sadi's page
+## Sadi's pages
 
 `sadi/` is the product's page since 2026-12-13, and the home page's card and footer link to it. The Studio's page
 is still built at `/studio/`, unchanged, and nothing on the home page links to it (the founder's choice).
-`sadi_page()` in `pages.py` holds the copy. The page uses the home page's bare header and footer, a little wider
-(`sd-w`).
+`sadi_page()` in `pages.py` holds the copy. Sadi's pages use the home page's bare header and footer, a little
+wider (`sd-w`), with "Sign in" and "Start free trial" in the top bar.
 
 Its parts, and where each lives:
 
-- **The first screen is a mock Claude Code session** (`SADI_SESSION`, `sadi_term()`), with the mascot beside it.
-  The founder asked for it on 2026-12-13, to show that we ship no agent or app of our own and that Sadi talks to
-  whichever coding agent the customer uses. The home page's card shows a shorter cut of the same session.
+- **The first screen is a mock Claude Code session** (`SADI_SESSION`, `sadi_term()`), with the mascot in its
+  corner. The founder asked for it on 2026-12-13, to show that we ship no agent or app of our own and that Sadi
+  talks to whichever coding agent the customer uses. **The whole first screen, mascot and the row of agents
+  included, fits a laptop window of 1280 by 600.** Its sizes follow the window's height as well as its width, and
+  the session is kept to about eleven lines. Check both when the session's text changes. The home page's card
+  shows a shorter cut of the same session.
 - **The mascot** is a small blue flame with a face (`SADI_FLAME`, `sadi_flame()`); Sadi Carnot's one book was on
   the motive power of fire. The build also writes it to `assets/sadi.svg`. The big one sways and blinks in CSS;
   the small ones are avatars beside Sadi's answers.
+- **"Works with"** (`SADI_AGENTS`): Claude Code, Codex, Cursor and opencode, each with its mark from
+  `icons/brands` drawn in the page's own ink. The founder asked for them by name. The row claims that Sadi works
+  with them, and no partnership.
 - **Carnot's panel** (`carnot_stage()`) is the animation from the Studio's "How it works", shared by both pages.
   On the Studio's page `pages.js` steps it through its stages; Sadi's page has a few lines of script of its own
   for that, since it loads no shared script.
+- **`sadi/trial/`** (`sadi_trial_page()`) is the form behind every "Start free trial". A trial starts by
+  onboarding: a person sets the account up and writes back. The form sends its fields as JSON to `TRIAL_POST`.
+  While that is empty the form opens an email to `hello@vitalops.ai` with the answers filled in, a stopgap. A
+  hidden field that people leave empty catches the simplest robots. Under the form is the way to book a call.
+- **`sadi/signin/`** (`sadi_signin_page()`) is where "Sign in" leads. Sadi has no web console, so the page shows
+  how an account signs in: `vitalops sadi login` in a terminal, with the client's own prompt. It takes no
+  password and has no login box. If a console is built, the link moves to it.
 
-What Sadi's page may say, beyond the rules below (the hub's `DECISIONS.md`, 2026-12-12 and 2026-12-13, and
+What Sadi's pages may say, beyond the rules below (the hub's `DECISIONS.md`, 2026-12-12 and 2026-12-13, and
 `sadi/plan.md`):
 
-- **Carnot is named** as the compiler Sadi works from (the founder, 2026-12-13). **Still nothing of the rest
-  that stands behind Sadi:** that it works in a repository, or that our tools change after a customer's session.
-- **Claude Code is named and its session is drawn as a mock, in plain text.** No other company's logo or mascot
-  is drawn, and no other coding agent is named. Whether marks may be used is still open in the plan's section 16.
+- **Carnot is named** as the compiler Sadi uses (the founder, 2026-12-13). **Still nothing of the rest that
+  stands behind Sadi:** that it works in a repository, or that our tools change after a customer's session.
+- **Other companies' coding agents are named and their marks shown only as "works with".** No sentence says or
+  suggests that they endorse us. The mock session is drawn in plain text, with no other company's mascot.
 - **Commands are shown as they will work.** They are the client's commands from the plan. Until the client is
-  released they do not run, so the page's buttons lead to a call and an address, never to an install line.
-- **Figures appear only inside the mock session and Carnot's panel**, as sample data. No prices and no console.
+  released they do not run, so no button leads to an install line.
+- **Figures appear only inside the mock session and Carnot's panel**, as sample data. No prices.
+- **No signal of customers we do not have:** no customer names or counts, and no login box that cannot let
+  anyone in.
 
 ## What the copy may say
 

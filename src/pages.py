@@ -10,6 +10,10 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOOK = "https://calendly.com/abhijith-vitalops/30min"
 MAIL = "hello@vitalops.ai"
+# Where the trial form on sadi/trial/ sends what a visitor typed, as JSON. While it is empty the form opens an
+# email to MAIL with the answers filled in, for the visitor to send: a stopgap until the founder says where
+# requests should land. The build says which of the two it built.
+TRIAL_POST = ""
 G = {}
 
 def ic(name, cls=""):
@@ -1185,16 +1189,21 @@ def inference_page():
 # cimo and scramjit are footer links, not sections; details of Carnot stay off this page.
 CIMO, SCRAMJIT = "https://www.cimo.dev", "https://www.scramjit.dev"
 
+SD_PAGES = ("sadi", "trial", "signin")
+
 def bare_top(root, cur=""):
-    # Sadi's page is wider than the home page and carries one button in its top bar
-    w = " sd-w" if cur == "sadi" else ""
-    act = f'<a class="sd-btn p sm" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a>' if cur == "sadi" else ""
+    # Sadi's pages are wider than the home page and carry their actions in the top bar
+    w = " sd-w" if cur in SD_PAGES else ""
+    signin = f'<a class="sd-btn t sm" href="{root}sadi/signin/">Sign in</a>'
+    trial = f'<a class="sd-btn p sm" href="{root}sadi/trial/">Start free trial</a>'
+    act = {"sadi": signin + trial, "trial": signin, "signin": trial}.get(cur, "")
+    act = f'<span class="sd-acts">{act}</span>' if act else ""
     return f"""<header class="vz-top{w}"><a class="skip" href="#main">Skip to content</a><div class="wrap vz-top-in">
   <a class="logo" href="{root or './'}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>{act}
 </div></header>"""
 
 def bare_foot(root, cur=""):
-    w = " sd-w" if cur == "sadi" else ""
+    w = " sd-w" if cur in SD_PAGES else ""
     return f"""<footer class="vz-foot{w}"><div class="wrap vz-foot-in">
   <nav aria-label="Links"><a href="{root}sadi/">Sadi</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
   <p>© 2026 VitalOps Inc</p>
@@ -1365,20 +1374,24 @@ def sadi_flame(big=False, deco=False):
 # One session in the customer's own coding agent. u: what the person typed; a: the agent's own words;
 # t: a command the agent ran, and what Sadi answered. <s> keeps a flag and its value on one line.
 SADI_SESSION = [
- ("u", "Decode on the H100s takes <u>2.69 ms</u> a step. Can it go faster?"),
- ("a", "I'll ask Sadi how fast this model can run on that machine."),
- ("t", 'vitalops sadi ask "One decode step of <s>Qwen2.5-7B</s> takes 2.69 ms on our H100s. How fast can it go?" <s>--attach serve.py</s>',
-       "I need one measurement from the GPU machine first. Job j-0142 times memory and compute on one GPU. It takes about 2 minutes."),
+ ("u", "Can decode go faster? It takes <u>2.69 ms</u> a step."),
+ ("t", 'vitalops sadi ask "One decode step takes 2.69 ms on our H100s. How fast can it go?" <s>--attach serve.py</s>',
+       "I need one measurement from the GPU machine first. Job j-0142 takes about 2 minutes."),
  ("a", "Ran j-0142 on h100-prod-01 and sent Sadi the results."),
  ("t", 'vitalops sadi ask "the results are in"',
-       "On that machine a step cannot go below <u>1.38 ms</u>. Two changes should bring you to <u>1.54 ms</u>. The first is in serve.py."),
- ("a", "Both changes are on a branch. A step now takes <u>1.54 ms</u>, and the tokens match the reference."),
+       "A step cannot go below <u>1.38 ms</u> on that machine. Two changes should bring you to <u>1.54 ms</u>."),
+ ("a", "Both changes applied. A step now takes <u>1.54 ms</u>, with the same tokens."),
 ]
+
+# The coding agents shown under the first screen: the mark's file in icons/brands, and the product's name.
+# The founder asked for them by name (2026-12-13). The marks are drawn in the page's own ink, as a row of
+# "works with", which claims no partnership.
+SADI_AGENTS = [("claude", "Claude Code"), ("openai", "Codex"), ("cursor", "Cursor"), ("opencode", "opencode")]
 
 def sadi_term(card=False):
     """The mock session. Phrasing elements only, so the home page's card (a link) can hold it. The card shows a
     shorter cut and is decorative."""
-    turns = [SADI_SESSION[0], ("t", 'vitalops sadi ask "..." <s>--attach serve.py</s>', SADI_SESSION[4][2]), SADI_SESSION[5]] if card else SADI_SESSION
+    turns = [SADI_SESSION[0], ("t", 'vitalops sadi ask "..." <s>--attach serve.py</s>', SADI_SESSION[3][2]), SADI_SESSION[4]] if card else SADI_SESSION
     rows = []
     for i, t in enumerate(turns):
         if t[0] == "u":
@@ -1395,12 +1408,13 @@ def sadi_term(card=False):
     label = ("A Claude Code session. The developer asks whether decode can go faster than 2.69 milliseconds a step. Claude Code asks Sadi, "
              "runs one measurement job on the GPU machine at Sadi's request, and applies the two changes Sadi names. "
              "A step then takes 1.54 milliseconds. Sadi puts the limit for that machine at 1.38.")
+    # the whole first screen, mascot included, has to fit a laptop: keep this session to about eleven lines
     return f'<figure class="sd-term play" role="img" aria-label="{label}">{inner}</figure>'
 
 FAQ_SADI = [
- ("How is this different from letting our coding agent tune the model on its own?", "An agent on its own improves code by trial: change something, time it, try again. It cannot tell how much faster the model could still go. Sadi works from Carnot, our compiler built on the physics of the chip. Carnot takes probes of your GPU, builds a model of how it behaves, and works out the fastest your model can run there, with no trial runs on your hardware. So Sadi can tell your agent what to change, and what each change should give before any GPU time goes into it."),
+ ("How is this different from letting our coding agent tune the model on its own?", "An agent on its own improves code by trial: change something, time it, try again. It cannot tell how much faster the model could still go. Sadi uses Carnot, our compiler built on the physics of the chip. Carnot takes probes of your GPU and builds a model of how it behaves. From that, Carnot works out the fastest your model can run there, with no trial runs on your hardware. So Sadi can tell your agent what to change, and what each change should give before any GPU time goes into it."),
  ("Do we have to learn a new tool?", "No. Sadi has no app and no chat window of its own. Your team keeps working in the coding agent it already uses, and that agent talks to Sadi."),
- ("Which coding agents does it work with?", "Claude Code, and any other agent that can run a shell command. For an agent whose shell has no network access, the client also runs as a local MCP server: <code>vitalops sadi mcp</code>."),
+ ("Which coding agents does it work with?", "Claude Code, Codex, Cursor, opencode, and any other agent that can run a shell command. For an agent whose shell has no network access, the client also runs as a local MCP server: <code>vitalops sadi mcp</code>."),
  ("What does our agent send to Sadi?", "Its messages, the files it chooses to attach, and the results file of each job. The skill tells your agent never to send a password, a key or a token."),
  ("Does Sadi log in to our GPU machine?", "No. Sadi cannot reach it. Every measurement there is a job that your own agent chose to run."),
  ("How do we know a faster version gives the same answers?", "Each change is checked on your own GPU against the code it replaces, before your agent commits it. Sadi tells the agent how to run the check."),
@@ -1414,12 +1428,14 @@ def sadi_page():
   <div class="sd-hero-t">
     <p class="sd-label">Sadi</p>
     <h1>Your model, as fast as <em>your GPU allows</em></h1>
-    <p class="sd-say">Sadi is an expert in fast inference that your coding agent talks to in plain English. You keep working in Claude Code, or whichever agent you use. It asks Sadi how fast your model can run on your GPU, and what to change to get there.</p>
-    <div class="sd-cta"><a class="sd-btn p" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a><a class="sd-btn s" href="#how">How it works{ic("arrow-down")}</a></div>
+    <p class="sd-say">Sadi is an inference expert that your coding agent talks to. You keep working in Claude Code, or whichever agent you use. It asks Sadi how fast your model can run on your GPU, and what to change to get there.</p>
+    <div class="sd-cta"><a class="sd-btn p" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn s" href="#how">How it works{ic("arrow-down")}</a></div>
     <p class="sd-pledge">If we don't beat your baseline, you don't pay.</p>
   </div>
   <div class="sd-stage">{sadi_term()}{sadi_flame(big=True)}</div>
-</div></section>"""
+</div>
+<div class="wrap"><div class="sd-with"><span class="sd-with-k">Works with</span><ul>{"".join(f'<li>{G["lg"](m, "", True)}{n}</li>' for m, n in SADI_AGENTS)}</ul><span class="sd-with-n">and any agent that can run a shell command</span></div></div>
+</section>"""
     link = lambda cls, a, b: (f'<div class="sd-link {cls}"><span class="sd-ln to"><em>{a}</em><i></i></span>'
                               f'<span class="sd-ln fro"><i></i><em>{b}</em></span></div>')
     box = lambda cls, name, *lines: f'<div class="sd-box {cls}"><b>{name}</b>' + "".join(f"<span>{l}</span>" for l in lines) + "</div>"
@@ -1429,7 +1445,7 @@ def sadi_page():
              '<span class="sd-cap you">Your side</span><span class="sd-cap us">VitalOps</span>'
              + box("lap", "Your laptop", "your coding agent", "the vitalops client")
              + link("h", "questions, files, job results", "answers, jobs")
-             + box("sadi dark", "Sadi", "answers your agent", "works from Carnot")
+             + box("sadi dark", "Sadi", "answers your agent", "uses Carnot")
              + link("v", "job", "results")
              + box("gpu", "Your GPU machine", "your model and its server", "jobs run here")
              + '<p class="sd-none">Sadi has no line to this machine. Your agent carries each job there and brings the results back.</p>'
@@ -1486,8 +1502,8 @@ def sadi_page():
     end = f"""<section class="sd-sec sd-last"><div class="wrap">
   <div class="sd-end"><p class="sd-end-k">The guarantee</p>
     <h2>If we don't beat your baseline, you don't pay.</h2>
-    <p>Send us the model, the hardware and your target, whether that's tokens per second, latency, memory or cost. In a 30-minute call we'll tell you whether we think it's doable and roughly what it would take.</p>
-    <div class="sd-cta"><a class="sd-btn w" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a><a class="sd-btn g" href="mailto:{MAIL}">{ic("send")}{MAIL}</a></div>
+    <p>Start a trial with your own model on your own GPU. Or book 30 minutes first: send us the model, the hardware and your target, and we'll tell you whether we think it's doable and roughly what it would take.</p>
+    <div class="sd-cta"><a class="sd-btn w" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn g" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a></div>
   </div>
 </div></section>"""
     # Carnot, named, with the panel from the Studio's page. A few lines of script step it through its four stages
@@ -1495,9 +1511,9 @@ def sadi_page():
     carnot = f"""<section class="sd-sec" id="carnot"><div class="wrap sd-two sd-cn">
   <div><p class="sd-label">Behind Sadi</p>
   <h2>Carnot, the compiler that knows your chip</h2>
-  <p class="sd-lede">An agent on its own tunes by trial. Sadi works from Carnot. Carnot takes probes of a GPU, builds a model of how that chip behaves, and solves for the code that fits it, with no trial runs on your hardware.</p>
-  <p class="sd-lede">The same model gives the fastest your model could run there. It is why Sadi can say what a change will give before your agent spends GPU time on it.</p></div>
-  <div class="cs-side us"><div class="cs-h"><span>Carnot</span><em>runs on our server</em></div>{carnot_stage("<b>Carnot</b> turns probe results into a model of your chip, solves over it, and writes code for that chip.")}</div>
+  <p class="sd-lede">An agent on its own tunes by trial. Sadi uses Carnot. Carnot takes probes of a GPU, builds a model of how that chip behaves, and solves for the code that fits it, with no trial runs on your hardware.</p>
+  <p class="sd-lede">The same model of the chip gives the fastest your model could run there. It is why Sadi can say what a change should give before your agent spends GPU time on it.</p></div>
+  <div class="cs-side us"><div class="cs-h"><span>Carnot</span><em>runs on our server</em></div>{carnot_stage("<b>Carnot</b> writes the code for a chip in one pass.")}</div>
 </div></section>
 <script>(function(){{
   var s=document.querySelector('.cs-stg');if(!s||!('IntersectionObserver' in window))return;
@@ -1626,6 +1642,89 @@ def write_assets():
     open(os.path.join(ROOT, "assets/js/play.js"), "w").write("/* generated by src/pages.py from site.py */\n" + play_js.strip() + "\n")
     k = html.index('<svg width="0" height="0"'); G["DEFS"] = html[k:html.index("</svg>", k) + 6] + "\n"
 
+def sadi_trial_page():
+    """The form behind "Start free trial". A trial starts by onboarding: a person here sets the account up and
+    writes back. The form sends its fields as JSON to TRIAL_POST; a hidden field that people leave empty catches
+    the simplest robots."""
+    if not TRIAL_POST:
+        print("NOTE: TRIAL_POST is empty, so the trial form opens an email draft to", MAIL)
+    def field(name, label, kind="text", ac="", req=True, ph="", area=False):
+        opt = "" if req else "<em>optional</em>"
+        attrs = f'name="{name}" id="t-{name}"' + (f' autocomplete="{ac}"' if ac else "") + (" required" if req else "") + (f' placeholder="{ph}"' if ph else "")
+        box = f'<textarea {attrs} rows="2"></textarea>' if area else f'<input type="{kind}" {attrs}>'
+        return f'<label class="sd-f" for="t-{name}"><span>{label}{opt}</span>{box}</label>'
+    form = (f'<form class="sd-form" id="trial" method="post" action="{TRIAL_POST or "mailto:" + MAIL}"{"" if TRIAL_POST else " enctype=text/plain"}>'
+            + '<div class="sd-f2">' + field("name", "Name", ac="name") + field("company", "Company", ac="organization") + '</div>'
+            + field("email", "Work email", kind="email", ac="email")
+            + field("setup", "What you run", req=False, area=True, ph="The model, how you serve it, and which GPUs")
+            + field("agent", "Your coding agent", req=False, ph="Claude Code")
+            + '<label class="sd-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>'
+            + '<button class="sd-btn p" type="submit">Start free trial</button>'
+            + '<p class="sd-form-msg" role="status" aria-live="polite"></p></form>'
+            + ('<div class="sd-done" hidden tabindex="-1"><h2>Your request is in</h2><p>We write back to <b></b>, usually within a working day.</p></div>' if TRIAL_POST else
+               f'<div class="sd-done" hidden tabindex="-1"><h2>One step left</h2><p>An email to {MAIL} with your answers has opened in your mail program. Send it, and we write back to <b></b>, usually within a working day.</p>'
+               f'<p>If no email opened, write to <a href="mailto:{MAIL}">{MAIL}</a>.</p></div>'))
+    body = SADI_DEFS + f"""<div class="sd"><section class="sd-try"><div class="wrap sd-try-in">
+  <div>
+    <p class="sd-label"><a href="{{R}}sadi/">Sadi</a></p>
+    <h1>Start your <em>free trial</em></h1>
+    <p class="sd-say">Tell us what you run. We set your account up and write back, usually within a working day.</p>
+    <ul class="sd-keeps">
+      <li>The trial has every capability, up to a usage limit.</li>
+      <li>Sadi's agent runs on your own Anthropic API key. Anthropic bills you for what it uses.</li>
+      <li>You keep working in the coding agent you already use.</li>
+    </ul>
+    <p class="sd-pledge">If we don't beat your baseline, you don't pay.</p>
+  </div>
+  <div class="sd-form-w">{sadi_flame(big=True)}{form}
+    <p class="sd-alt">Or talk to us first: <a href="{BOOK}" target="_blank" rel="noopener">book a call</a></p>
+  </div>
+</div></section></div>
+<script>(function(){{
+  var f=document.getElementById('trial');if(!f||!window.fetch)return;
+  var msg=f.querySelector('.sd-form-msg'),btn=f.querySelector('button'),done=document.querySelector('.sd-done');
+  function ok(email){{done.querySelector('b').textContent=email;f.hidden=true;done.hidden=false;done.focus();}}
+  f.addEventListener('submit',function(e){{
+    e.preventDefault();
+    var d={{}};new FormData(f).forEach(function(v,k){{d[k]=String(v).trim();}});
+    if(d.website){{ok(d.email);return;}}
+    delete d.website;d.page='sadi/trial';
+    if(f.action.indexOf('mailto:')===0){{
+      var b='Name: '+d.name+'\nCompany: '+d.company+'\nWork email: '+d.email+'\nWhat we run: '+d.setup+'\nOur coding agent: '+d.agent+'\n';
+      location.href=f.action+'?subject='+encodeURIComponent('Sadi trial: '+d.company)+'&body='+encodeURIComponent(b);
+      ok(d.email);return;
+    }}
+    btn.disabled=true;msg.className='sd-form-msg';msg.textContent='Sending';
+    fetch(f.action,{{method:'POST',headers:{{'Content-Type':'application/json','Accept':'application/json'}},body:JSON.stringify(d)}})
+      .then(function(r){{if(!r.ok)throw 0;ok(d.email);}})
+      .catch(function(){{btn.disabled=false;msg.className='sd-form-msg err';msg.innerHTML='That did not go through. Write to <a href="mailto:{MAIL}">{MAIL}</a> and we will set you up.';}});
+  }});
+}})();</script>"""
+    page("sadi/trial/", "Start a free trial of Sadi | VitalOps",
+         "Start a free trial of Sadi, the inference expert your coding agent talks to. Tell us what you run and we set your account up.",
+         "trial", body, ctaband=False, bare=True)
+
+def sadi_signin_page():
+    """Where "Sign in" leads. Sadi has no web console: an account is a token, and the token goes into the client
+    from a terminal. The prompt shown is the client's own (sadi/client, commands.py)."""
+    def row(k, t):
+        return f'<span class="sd-l {k}"><b>{"$" if k == "c" else ""}</b><span>{t}</span></span>'
+    term = ('<figure class="sd-term" role="img" aria-label="A terminal: pip install vitalops, then vitalops sadi login, which asks for the token from VitalOps and does not show it.">'
+            '<span class="sd-term-bar"><i></i><i></i><i></i><em>terminal</em></span><span class="sd-term-b">'
+            + row("c", "pip install vitalops") + row("c", "vitalops sadi login")
+            + row("o", 'Token from VitalOps (it is not shown): <i class="sd-caret"></i>') + '</span></figure>')
+    body = SADI_DEFS + f"""<div class="sd"><section class="sd-try"><div class="wrap sd-sign">
+  <p class="sd-label"><a href="{{R}}sadi/">Sadi</a></p>
+  <h1>Sign in from <em>your terminal</em></h1>
+  <p class="sd-say">Sadi has no web console. You sign in where your coding agent works, with the token VitalOps gave you.</p>
+  <div class="sd-stage">{term}{sadi_flame(big=True)}</div>
+  <p class="sd-note">The token is kept in a file that only you can read.</p>
+  <p class="sd-alt">Without a token, <a href="{{R}}sadi/trial/">start a free trial</a>.<span>If you lost yours, write to <a href="mailto:{MAIL}">{MAIL}</a>.</span></p>
+</div></section></div>"""
+    page("sadi/signin/", "Sign in to Sadi | VitalOps",
+         "Sign in to Sadi from your terminal with the token from VitalOps.",
+         "signin", body, ctaband=False, bare=True)
+
 def build(g):
     global SCREEN_PLAN_CACHE
     G.update(g)
@@ -1633,7 +1732,7 @@ def build(g):
     SCREEN_PLAN_CACHE = screen_plan().replace('id="fig-plan"', 'id="fig-plan-s"')
     # The site is the home page, Sadi's page and the Studio's page (kept, and no longer linked from the home page: 2026-12-13). The product, solution, platform, services, security, company, demo and credits pages
     # were withdrawn on 2026-12-06 (credits is kept, bare: the photographs need attribution); their functions are kept above, unbuilt, until the founder says to delete them.
-    vision_page(); sadi_page(); inference_page(); credits_page()
+    vision_page(); sadi_page(); sadi_trial_page(); sadi_signin_page(); inference_page(); credits_page()
     write_all()
     urls = [p for p, _ in PAGES]
     sm = "".join(f"<url><loc>https://vitalops.ai/{u}</loc></url>" for u in urls)
