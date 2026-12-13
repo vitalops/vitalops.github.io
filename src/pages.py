@@ -2083,9 +2083,9 @@ def sadi_trial_page():
   <div class="sd-form-w">{sadi_flame(big=True)}{form}</div>
   <div class="sd-call">
     <div class="sd-call-t"><b>Or talk to us first</b>
-    <p>Book 30 minutes. Describe your setup and your target, and we'll say whether we think it's doable and roughly what it would take.</p></div>
+    <p>30 minutes. Tell us your setup and target, and we'll say if it's doable.</p></div>
     <div class="sd-call-w"><img src="{{R}}assets/abhijith-face.webp" width="68" height="68" alt="" decoding="async">
-    <span class="sd-call-n"><b>Abhijith Neil Abraham</b>CEO, VitalOps Pvt Ltd</span>
+    <span class="sd-call-n"><b>Abhijith Neil Abraham</b>CEO, VitalOps Inc</span>
     <a class="sd-btn s" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a></div>
   </div>
 </div></section></div>

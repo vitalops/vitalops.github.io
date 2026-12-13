@@ -243,8 +243,9 @@ The trial page (`sadi_trial_page()`), as the founder asked for it on 2026-12-13:
   sizes. Anything added to the form or the left column has to be paid for: measure the page at 1280 by 600.
 - **"Or talk to us first"** is a card under the left column's text, with a "Book a call" button; on a phone it
   comes after the form. Its right side is one centred column, as the founder laid it out: Abhijith's photo
-  popping out of the card's top edge, then "Abhijith Neil Abraham" and "CEO, VitalOps Pvt Ltd" in two lines (his
-  wording for the role and the company), then the button. On a phone the photo sits inside the card, beside the
+  popping out of the card's top edge, then "Abhijith Neil Abraham" and "CEO, VitalOps Inc" in two lines (his
+  wording for the role and the company), then the button. The card's text is one short sentence: the founder
+  found the page heavy with text, so the longer paragraph was cut. On a phone the photo sits inside the card, beside the
   name (2026-12-13; the booking link is
   his): `assets/abhijith-face.webp`, cut from the portrait the founder gave a link to. A first try, cut from the
   talk photo on the old About page, he called a bad photo.
