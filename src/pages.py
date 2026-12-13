@@ -4,6 +4,7 @@ build.py runs the spliced module (the screens, the site and app styles, the play
 scripts) and hands its globals to build(). Shared CSS and JS are written once under assets/ with a
 content hash on the link, so a change reaches browsers instead of being served from cache.
 Copy lives here; the content of each mock screen lives in app.py (and SCREEN_PLAN below)."""
+from urllib.parse import quote
 import hashlib, html as H, json, os, re
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -1372,21 +1373,32 @@ def sadi_flame(big=False, deco=False):
     return f'<svg class="sd-m" viewBox="{SADI_BOX}" aria-hidden="true"><use href="#sd-flame"/></svg>'
 
 def sadi_locked_out():
-    """The picture for "Sadi has no way in": the customer's machines behind a locked door, and the mascot outside
-    it, looking at the lock. The machine names are the mock session's."""
+    """The picture for "Sadi has no way in": Sadi behind bars on our side, the customer's machines on theirs, and
+    the customer's agent carrying a job across and the results back. Every so often Sadi leans on the bars and
+    they hold. The machine names are the mock session's. The motion is in pages.css, and stops for reduced motion."""
+    bars = "".join(f'<path d="M{x} 50V192"/>' for x in range(32, 153, 20))
     rows = "".join(
-        f'<rect x="22" y="{y}" width="158" height="27" rx="6" fill="#131a33" stroke="#232b45"/>'
-        f'<text x="34" y="{y + 17.5}" fill="#cbd5e1">h100-prod-0{k + 1}</text><circle cx="166" cy="{y + 13.5}" r="3" fill="#4ade80"/>'
-        for k, y in enumerate((56, 93, 130)))
-    return ('<svg class="sd-out" viewBox="0 0 430 200" role="img" aria-label="Sadi, the small blue flame, stands outside a locked door. Behind the door are your machines.">'
-            '<rect x="0" y="4" width="290" height="186" rx="16" fill="#0b1020"/>'
-            '<text class="sd-out-k" x="22" y="35" fill="#8b96ad">YOUR MACHINES</text>' + rows +
-            # the door, in the wall that faces the mascot
-            '<rect x="206" y="56" width="66" height="134" rx="7" fill="#151c36" stroke="#2a3350" stroke-width="1.5"/>'
-            '<g class="sd-lock"><path d="M229 116v-9a10 10 0 0 1 20 0v9" fill="none" stroke="#e9eeff" stroke-width="4.5" stroke-linecap="round"/>'
-            '<rect x="222" y="115" width="34" height="27" rx="6" fill="#e9eeff"/><circle cx="239" cy="126" r="3.4" fill="#0b1020"/><path d="M239 127v7" stroke="#0b1020" stroke-width="2.6" stroke-linecap="round"/></g>'
-            '<ellipse cx="367" cy="189" rx="36" ry="5" fill="rgba(11,16,32,.13)"/>'
-            f'<g transform="translate(319 89) scale(.82)">{SADI_FLAME}</g></svg>')
+        f'<rect x="284" y="{y}" width="136" height="26" rx="6" fill="#131a33" stroke="#232b45"/>'
+        f'<text x="295" y="{y + 17}" fill="#cbd5e1">h100-prod-0{k + 1}</text><circle class="sd-led" style="--k:{k}" cx="407" cy="{y + 13}" r="3" fill="#4ade80"/>'
+        for k, y in enumerate((70, 104, 138)))
+    doc = lambda cls, ink, mark: (f'<g class="sd-doc {cls}"><rect x="-8" y="-10" width="16" height="20" rx="3" fill="#fff" stroke="{ink}" stroke-width="1.5"/>'
+                                  f'<path d="{mark}" fill="none" stroke="{ink}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>')
+    return ('<svg class="sd-out" viewBox="0 0 440 212" role="img" aria-label="Sadi, the small blue flame, sits behind bars on our side. '
+            'Your agent carries a job across to your machines and brings the results back.">'
+            # our side: the cell
+            '<rect x="4" y="8" width="176" height="196" rx="16" fill="#eff4ff" stroke="#bdcdff" stroke-width="1.5"/>'
+            '<text class="sd-out-k" x="20" y="35" fill="#3f5cf6">SADI</text>'
+            f'<g class="sd-jail-m"><g transform="translate(150 68) scale(-1 1)">{SADI_FLAME}</g></g>'
+            f'<g class="sd-bars" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round"><path d="M20 50H164M20 192H164"/>{bars}</g>'
+            '<g class="sd-lock"><path d="M165 117v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>'
+            '<rect x="160" y="116" width="26" height="21" rx="5" fill="#0f172a"/><circle cx="173" cy="125" r="2.6" fill="#eff4ff"/><path d="M173 126v5" stroke="#eff4ff" stroke-width="2.2" stroke-linecap="round"/></g>'
+            # their side: the machines
+            '<rect x="268" y="30" width="168" height="152" rx="14" fill="#0b1020"/>'
+            '<text class="sd-out-k" x="284" y="56" fill="#8b96ad">YOUR MACHINES</text>' + rows +
+            # between them: the customer's agent, carrying a job one way and the results the other
+            '<path d="M192 160H262" stroke="#3f5cf6" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round"/>'
+            '<text x="227" y="144" text-anchor="middle" fill="#5b687c">your agent</text>'
+            + doc("go", "#3f5cf6", "M-4 -4h8M-4 0h8M-4 4h5") + doc("back", "#16a34a", "M-4 0l3 3 5 -6") + '</svg>')
 
 # One session in the customer's own coding agent. u: what the person typed; a: the agent's own words;
 # t: a command the agent ran, and what Sadi answered. <s> keeps a flag and its value on one line.
@@ -1454,16 +1466,17 @@ def sadi_page():
 </section>"""
     link = lambda cls, a, b: (f'<div class="sd-link {cls}"><span class="sd-ln to"><em>{a}</em><i></i></span>'
                               f'<span class="sd-ln fro"><i></i><em>{b}</em></span></div>')
-    box = lambda cls, name, *lines: f'<div class="sd-box {cls}"><b>{name}</b>' + "".join(f"<span>{l}</span>" for l in lines) + "</div>"
+    marks = lambda *slugs: '<div class="sd-ics">' + "".join(G["lg"](m, "", True) for m in slugs) + "</div>"
+    box = lambda cls, name, extra, *lines: f'<div class="sd-box {cls}"><b>{name}</b>' + "".join(f"<span>{l}</span>" for l in lines) + extra + "</div>"
     # three computers: the laptop talks to Sadi, the agent carries jobs to the GPU machine, and no line joins Sadi to that machine
-    sdmap = ('<div class="sd-map" role="img" aria-label="Your laptop, with your coding agent and the vitalops client, exchanges messages with Sadi at VitalOps. '
-             'Your agent carries each job from the laptop to your GPU machine and brings the results back. Sadi has no connection to the GPU machine.">'
+    sdmap = ('<div class="sd-map" role="img" aria-label="Your laptop, with your coding agent (Claude Code, Codex, Cursor, opencode or another) and the vitalops client, exchanges messages with Sadi at VitalOps. '
+             'Your agent carries each job from the laptop to your GPU machine, over SSH, and brings the results back. The GPU machine can be in AWS, Azure, Google Cloud, Modal or your own racks. Sadi has no connection to it.">'
              '<span class="sd-cap you">Your side</span><span class="sd-cap us">VitalOps</span>'
-             + box("lap", "Your laptop", "your coding agent", "the vitalops client")
+             + box("lap", "Your laptop", marks(*(m for m, _ in SADI_AGENTS)), "your coding agent", "the vitalops client")
              + link("h", "questions, files, job results", "answers, jobs")
-             + box("sadi dark", "Sadi", "answers your agent", "uses Carnot")
-             + link("v", "job", "results")
-             + box("gpu", "Your GPU machine", "your model and its server", "jobs run here")
+             + box("sadi dark", "Sadi", sadi_flame(), "answers your agent", "uses Carnot")
+             + link("v", "job, over SSH", "results")
+             + box("gpu", "Your GPU machine", marks("amazonwebservices", "microsoftazure", "googlecloud", "modal"), "your model and its server", "jobs run here, in any cloud or your own racks")
              + '<p class="sd-none">Sadi has no line to this machine. Your agent carries each job there and brings the results back.</p>'
              '</div>')
     steps = [
@@ -1719,24 +1732,41 @@ def sadi_trial_page():
          "trial", body, ctaband=False, bare=True)
 
 def sadi_signin_page():
-    """Where "Sign in" leads. Sadi has no web console: an account is a token, and the token goes into the client
-    from a terminal. The prompt shown is the client's own (sadi/client, commands.py)."""
+    """Where "Sign in" leads: a sign-in form, as the founder asked (2026-12-13). Sadi has no web console yet, and
+    an account is a token that goes into the client from a terminal. So the form sends nothing and keeps nothing:
+    its fields have no names, and the script never reads the password. When someone presses "Sign in" the page
+    says that signing in on the web is not open yet, and shows the terminal sign-in with the client's own prompt.
+    It never says that a password was wrong."""
     def row(k, t):
         return f'<span class="sd-l {k}"><b>{"$" if k == "c" else ""}</b><span>{t}</span></span>'
     term = ('<figure class="sd-term" role="img" aria-label="A terminal: pip install vitalops, then vitalops sadi login, which asks for the token from VitalOps and does not show it.">'
             '<span class="sd-term-bar"><i></i><i></i><i></i><em>terminal</em></span><span class="sd-term-b">'
             + row("c", "pip install vitalops") + row("c", "vitalops sadi login")
             + row("o", 'Token from VitalOps (it is not shown): <i class="sd-caret"></i>') + '</span></figure>')
+    reset = f"mailto:{MAIL}?subject=" + quote("Sadi: reset my password")
+    form = ('<form class="sd-form" id="signin">'
+            '<h1>Sign in to Sadi</h1>'
+            '<label class="sd-f" for="s-email"><span>Email</span><input type="email" id="s-email" autocomplete="username" required></label>'
+            f'<div class="sd-f"><span><label for="s-pass">Password</label><a class="sd-forgot" href="{reset}">Forgot password?</a></span>'
+            '<input type="password" id="s-pass" autocomplete="off" required></div>'
+            '<button class="sd-btn p" type="submit">Sign in</button>'
+            '<p class="sd-form-note">No account? <a href="{R}sadi/trial/">Start a free trial</a></p></form>'
+            '<div class="sd-done" hidden tabindex="-1"><h2>Sign in from your terminal</h2>'
+            '<p>Signing in on the web is not open yet. Your account signs in from a terminal, with the token VitalOps gave you.</p>'
+            + term +
+            f'<p>Without a token, <a href="{{R}}sadi/trial/">start a free trial</a>. If you lost yours, write to <a href="mailto:{MAIL}">{MAIL}</a>.</p></div>')
     body = SADI_DEFS + f"""<div class="sd"><section class="sd-try"><div class="wrap sd-sign">
-  <p class="sd-label"><a href="{{R}}sadi/">Sadi</a></p>
-  <h1>Sign in from <em>your terminal</em></h1>
-  <p class="sd-say">Sadi has no web console. You sign in where your coding agent works, with the token VitalOps gave you.</p>
-  <div class="sd-stage">{term}{sadi_flame(big=True)}</div>
-  <p class="sd-note">The token is kept in a file that only you can read.</p>
-  <p class="sd-alt">Without a token, <a href="{{R}}sadi/trial/">start a free trial</a>.<span>If you lost yours, write to <a href="mailto:{MAIL}">{MAIL}</a>.</span></p>
-</div></section></div>"""
+  <div class="sd-form-w">{sadi_flame(big=True)}{form}</div>
+</div></section></div>
+<script>(function(){{
+  var f=document.getElementById('signin');if(!f)return;
+  f.addEventListener('submit',function(e){{
+    e.preventDefault();
+    var d=document.querySelector('.sd-done');f.hidden=true;d.hidden=false;d.focus();
+  }});
+}})();</script>"""
     page("sadi/signin/", "Sign in to Sadi | VitalOps",
-         "Sign in to Sadi from your terminal with the token from VitalOps.",
+         "Sign in to Sadi.",
          "signin", body, ctaband=False, bare=True)
 
 def build(g):

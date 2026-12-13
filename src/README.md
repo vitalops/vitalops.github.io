@@ -102,16 +102,24 @@ Its parts, and where each lives:
 - **Carnot's panel** (`carnot_stage()`) is the animation from the Studio's "How it works", shared by both pages.
   On the Studio's page `pages.js` steps it through its stages; Sadi's page has a few lines of script of its own
   for that, since it loads no shared script.
-- **The locked-out picture** (`sadi_locked_out()`) sits under "Sadi has no way in": the customer's machines
-  behind a locked door and the mascot outside it.
+- **The picture under "Sadi has no way in"** (`sadi_locked_out()`): Sadi behind bars on our side, the customer's
+  machines on theirs, and the customer's agent carrying a job across and the results back. Every nine seconds
+  Sadi leans on the bars and they hold. The motion is CSS and stops for reduced motion.
+- **The three computers** under "How it works" carry marks: the coding agents in the laptop's box, the mascot in
+  Sadi's, and AWS, Azure, Google Cloud and Modal in the GPU machine's, as places such a machine may be. The link
+  from the laptop to the GPU machine says "over SSH", as the usual way a coding agent gets there.
 - **`sadi/trial/`** (`sadi_trial_page()`) is the form behind every "Start free trial". A trial starts by
   onboarding: a person sets the account up and writes back. The form opens the visitor's mail client with an
   email to `hello@vitalops.ai`, their answers filled in, and says so under its button. Cadmium's site does the
   same, and the founder pointed there (2026-12-13). The site has no backend. Under the form is the way to book a
   call.
-- **`sadi/signin/`** (`sadi_signin_page()`) is where "Sign in" leads. Sadi has no web console, so the page shows
-  how an account signs in: `vitalops sadi login` in a terminal, with the client's own prompt. It takes no
-  password and has no login box. If a console is built, the link moves to it.
+- **`sadi/signin/`** (`sadi_signin_page()`) is where "Sign in" leads: a sign-in form with an email, a password,
+  "Forgot password?" and "No account? Start a free trial". The founder asked for the form (2026-12-13). Sadi has
+  no web console yet, so **the form sends nothing and keeps nothing**: its fields have no names, and the script
+  never reads the password. Pressing "Sign in" shows that signing in on the web is not open yet, with the
+  terminal sign-in (`vitalops sadi login`, and the client's own prompt). **It must never say that a password was
+  wrong**, and it must never send a password anywhere. "Forgot password?" opens an email to us. When a console
+  exists, the form is wired to it.
 
 What Sadi's pages may say, beyond the rules below (the hub's `DECISIONS.md`, 2026-12-12 and 2026-12-13, and
 `sadi/plan.md`):
@@ -125,8 +133,8 @@ What Sadi's pages may say, beyond the rules below (the hub's `DECISIONS.md`, 202
 - **Figures appear only inside the mock session and Carnot's panel**, as sample data. No prices.
 - **No chip is ruled out.** Carnot probes whatever machine it is given (the founder, 2026-12-13), so the pages
   name no list of supported hardware. **Nobody is asked to send us their model.**
-- **No signal of customers we do not have:** no customer names or counts, and no login box that cannot let
-  anyone in.
+- **No customer names or counts that are not real.** The sign-in form is the one place where the site looks
+  further along than the product is, and it is the founder's decision. It tells the truth as soon as it is used.
 
 ## What the copy may say
 
