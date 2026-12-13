@@ -242,8 +242,10 @@ The trial page (`sadi_trial_page()`), as the founder asked for it on 2026-12-13:
   note about the mail client sits beside the button. A page in one column (a phone) scrolls and keeps the roomy
   sizes. Anything added to the form or the left column has to be paid for: measure the page at 1280 by 600.
 - **"Or talk to us first"** is a card under the left column's text, with a "Book a call" button; on a phone it
-  comes after the form. Abhijith's photo pops out of its top right corner and the button sits at its bottom
-  right, as the founder laid it out (2026-12-13; the booking link is
+  comes after the form. Its right side is one centred column, as the founder laid it out: Abhijith's photo
+  popping out of the card's top edge, then "Abhijith Neil Abraham" and "CEO, VitalOps Pvt Ltd" in two lines (his
+  wording for the role and the company), then the button. On a phone the photo sits inside the card, beside the
+  name (2026-12-13; the booking link is
   his): `assets/abhijith-face.webp`, cut from the portrait the founder gave a link to. A first try, cut from the
   talk photo on the old About page, he called a bad photo.
 - **The coding agent** is picked from chips with each agent's mark (`SADI_AGENTS`, the same list as the "Works
