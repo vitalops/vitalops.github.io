@@ -1519,23 +1519,36 @@ def sadi_page():
   {sdmap}
   <ol class="sd-steps">{lis}</ol>
 </div></section>"""
-    # the four numbers, each on the same track: today on the left, the limit as a wall on the right,
-    # the measured dot sitting inside the predicted ring
-    def trk(on):
-        marks = (("now", 9), ("pre", 70), ("mea", 70), ("lim", 88))
-        return ('<span class="sd-trk" aria-hidden="true"><s></s>' + "".join(f'<i class="{k}{" on" if k == on else ""}" style="left:{x}%"></i>' for k, x in marks) + "</span>")
+    # the four numbers, drawn once on one track and named under it. The figures are the ones in the session at the
+    # top of the page, and the track is to scale: today at its left end, the limit as a wall at its right end, and
+    # the measured dot inside the predicted ring where the change landed
+    f_now, f_got, f_lim = "2.69", "1.54", "1.38"
+    assert all(f"{v} ms" in str(SADI_SESSION) for v in (f_now, f_got, f_lim)), "the track's figures are the session's"
+    at = round((float(f_now) - float(f_got)) / (float(f_now) - float(f_lim)) * 100, 1)
     nums = [
-     ("now", "Today", "What your agent measured before any change."),
-     ("pre", "Predicted", "What Sadi expects a change to give. It says so before your agent spends GPU time on it."),
-     ("mea", "Measured", "What the change gave on your GPU. When it differs from the prediction, Sadi says so."),
-     ("lim", "Fastest possible", "The limit for your model on that GPU. Carnot works it out from probes of your machine."),
+     ("now", "Today", f_now, "What your agent measured before any change."),
+     ("pre", "Predicted", f_got, "What Sadi expects a change to give. It says so before your agent spends GPU time on it."),
+     ("mea", "Measured", f_got, "What the change gave on your GPU. When it differs from the prediction, Sadi says so."),
+     ("lim", "Fastest possible", f_lim, "The limit for your model on that GPU. Carnot works it out from probes of your machine."),
     ]
-    nl = "".join(f'<li>{trk(k)}<h3>{t}</h3><p>{p}</p></li>' for k, t, p in nums)
+    nl = "".join(f'<li class="{k}"><h3><i class="sd-k {k}"></i>{t}</h3><b class="sd-v">{v}<small> ms</small></b><p>{p}</p></li>' for k, t, v, p in nums)
+    gap = (f'<div class="sd-gap" id="sd-gap" style="--p:{at}%"><div class="sd-gap-t"><p class="sd-gap-h">Time for one decode step</p>'
+           f'<div class="sd-gt" role="img" aria-label="One decode step takes {f_now} milliseconds today. Sadi predicted {f_got} after the change, and {f_got} was measured. '
+           f'The fastest possible on this GPU is {f_lim}.">'
+           '<s></s><b></b><i class="now"></i><i class="lim"></i><i class="pre"></i><i class="mea"></i><em class="g1">gained</em><em class="g2">left</em></div></div>'
+           f'<ol class="sd-nums">{nl}</ol></div>'
+           # the track plays when it comes into view: the measured dot travels from today to the predicted ring.
+           # Without the script, and with reduced motion, the track simply shows where things ended
+           "<script>(function(){var g=document.getElementById('sd-gap');"
+           "if(!g||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
+           "g.classList.add('sd-wait');new IntersectionObserver(function(es){es.forEach(function(e){"
+           "if(e.intersectionRatio>=.9)g.classList.remove('sd-wait');else if(!e.isIntersecting)g.classList.add('sd-wait');});},"
+           "{threshold:[0,.9]}).observe(g.querySelector('.sd-gt'));})();</script>")
     numbers = f"""<section class="sd-sec" id="numbers"><div class="wrap">
   <p class="sd-label">What you see</p>
   <h2>How close you are to the fastest possible</h2>
   <p class="sd-lede">A coding agent that tunes by trial cannot tell a good result from the best one. Sadi gives it four numbers to work between, for your model on your GPU.</p>
-  <ol class="sd-nums">{nl}</ol>
+  {gap}
 </div></section>"""
     keeps = [
      "Every command on your laptop and your GPU machine is run by your own coding agent, with the permissions you gave it.",
@@ -1553,7 +1566,7 @@ def sadi_page():
 </div></section>"""
     end = f"""<section class="sd-sec sd-last"><div class="wrap">
   <div class="sd-end"><p class="sd-end-k">Get started</p>
-    <h2>Try Sadi on your own model and your own GPU</h2>
+    <h2>Try Sadi on your own model and GPUs</h2>
     <p>Start a free trial with the coding agent you already use. Or book 30 minutes first. Describe your setup and your target, and we'll say whether we think it's doable and roughly what it would take.</p>
     <div class="sd-cta"><a class="sd-btn w" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn g" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a></div>
   </div>

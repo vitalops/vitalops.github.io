@@ -108,6 +108,10 @@ Its parts, and where each lives:
   agent is an actor in it, never a line between Sadi and the machines** (the founder). One loop is ten seconds
   of CSS; with reduced motion it rests with the job in the agent's hands. To look at a moment of it, pause the
   animations with a negative delay.
+- **"What you see"** is one card: a track drawn to scale with the four numbers on it (today, predicted, measured,
+  fastest possible), and the four named under it with their values. The figures are the hero session's, and the
+  build fails if they stop matching it. The track plays when it scrolls into view; without the script it shows
+  where things ended.
 - **The three computers** under "How it works" carry marks in each company's own colour (`sadi_mark()`): the
   coding agents in the laptop's box, the mascot in Sadi's, and AWS, Azure, Google Cloud and Modal in the GPU
   machine's, as places such a machine may be. The laptop and the GPU machine are joined by one arrow with two heads,
