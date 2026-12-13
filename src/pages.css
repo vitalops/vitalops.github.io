@@ -1594,6 +1594,12 @@ body:has(.sd-try)>main{flex:1 0 auto}
 .ap-code code{font-size:14px;color:var(--ink)}
 .ap-copy .ic+.ic{display:none}.ap-copy.ok .ic{display:none}.ap-copy.ok .ic+.ic{display:block;color:#1a7f37}
 .ap-note{margin:26px 0 0;font-size:14px;color:var(--ink3)}
+.ap-tok{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;font-size:14px;color:var(--ink3)}
+.ap-tok a{color:var(--brand)}
+.ap-tok .ap-b{flex:none;white-space:nowrap}
+#ap-tshow{margin:0 0 10px}
+#ap-tshow code{min-width:0;font-size:13px;word-break:break-all}
+.ap-tnote{display:block;margin-top:6px;font-size:13px;color:var(--ink2)}
 .ap-set{margin-top:36px}
 .ap-set h2{margin:0 0 6px;font-size:13px;font-weight:400;color:var(--ink3)}
 .ap-rowx{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 0;border-top:1px solid #eef0f4}

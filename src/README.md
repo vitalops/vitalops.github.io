@@ -277,6 +277,10 @@ signing in (the founder, 2026-12-13). The rules that hold for it:
   so it cannot check a password. The sign-in page lets any address at vitalops.ai through; other addresses get
   the "sign in from your terminal" panel as before. **The sign-in script still never reads the password field.**
   The browser keeps the address only (`localStorage`, `vo-who`); "Sign out" removes it.
+- **The client's token is made on the set-up view**, at the founder's word (2026-12-13): one token lives at a
+  time, and making one ends the last, after a confirmation. The token is made in the browser at random, shown
+  once, and dropped when the person leaves the view; nothing keeps it. `?mint=off` in the address shows an
+  account whose token making the staff have turned off. The server side is in the hub's `sadi/plan.md`.
 - **A key's box is never read either.** The dialog that adds a key reads the name and the provider. It empties
   the key's box without reading it.
 - **Sessions and deletions hold only what the server's calls can give a customer's page** (the hub's

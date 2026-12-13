@@ -2221,7 +2221,7 @@ function face(){return $('#ap-face').content.firstElementChild.cloneNode(true);}
 function files(e){if(!e.files.length)return null;var f=el('div','ap-files');
   e.files.forEach(function(n){var c=el('span');c.innerHTML='<svg class="ic"><use href="#i-file-text"/></svg>';c.appendChild(document.createTextNode(n));f.appendChild(c);});return f;}
 var dlg=$('#ap-dlg'),asked=null;
-function ask(h,t,yes,then){$('h2',dlg).textContent=h;$('p',dlg).textContent=t;$('#ap-yes').textContent=yes;
+function ask(h,t,yes,then,calm){$('h2',dlg).textContent=h;$('p',dlg).textContent=t;$('#ap-yes').textContent=yes;$('#ap-yes').className='ap-b '+(calm?'solid':'red');
   if(!dlg.showModal){if(window.confirm(h+' '+t))then();return;}
   asked=then;dlg.showModal();}
 $('#ap-yes').addEventListener('click',function(){var f=asked;asked=null;dlg.close();if(f)f();});
@@ -2248,10 +2248,10 @@ function detail(s){$('#ap-st').textContent=title(s);$('#ap-sid').textContent=s.i
 function show(v){$$('.ap-v').forEach(function(x){x.hidden=x.id!=='v-'+v;});
   $$('.ap-nav a').forEach(function(b){if(b.getAttribute('data-v')===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   window.scrollTo(0,0);if(small())shut();}
-function route(){var h=location.hash.slice(1),v;cur=null;
+function route(){var h=location.hash.slice(1),v;cur=null;if(h!=='setup')hideTok();
   sessions.forEach(function(x){if(x.id===h)cur=x;});
   if(cur){detail(cur);show('session');}
-  else{v=h==='setup'||h==='settings'||h==='keys'?h:'sessions';list();show(v);if(v==='keys')keysView();}
+  else{v=h==='setup'||h==='settings'||h==='keys'?h:'sessions';list();show(v);if(v==='keys')keysView();if(v==='setup')tokMeta();}
   side();}
 function go(h){if(location.hash!=='#'+h)location.hash=h;else route();}
 $('#ap-del').addEventListener('click',function(){var s=cur;if(!s||s.busy)return;
@@ -2260,6 +2260,25 @@ $('#ap-del').addEventListener('click',function(){var s=cur;if(!s||s.busy)return;
 $('#ap-wipe').addEventListener('click',function(){
   ask('Delete everything?','Every session, with its files, jobs and results, your API keys, and the record of their use. It is gone from Sadi at once, and from older copies and backups within 30 days. Your account stays.','Delete everything',
     function(){sessions=[];keys=[];gone=[];use={};route();});});
+/* The client's token, made here. One lives at a time: making one ends the last (the founder, 2026-12-13). It is
+   shown once, until the person leaves this view. ?mint=off shows an account whose token making the staff turned off. */
+var canMint=!/[?&]mint=off/.test(location.search),tok={};
+function tokMeta(){var m=$('#ap-tmeta'),b=$('#ap-tnew'),a;if(tok.at===undefined){tok.at=dateOf(47);tok.used=true;}
+  m.textContent='';b.hidden=!canMint;
+  if(!canMint){m.appendChild(document.createTextNode('Making tokens is turned off for this account. '));
+    a=el('a','','Write to us');a.href='mailto:hello@vitalops.ai';m.appendChild(a);m.appendChild(document.createTextNode('.'));return;}
+  b.textContent=tok.at?'Generate new token':'Generate token';
+  if(!tok.at)m.textContent='No token yet.';
+  else if(!$('#ap-tshow').hidden)m.textContent='Made just now.'+(tok.old?' The old one no longer works.':'');
+  else m.textContent='Your token was made on '+dl(tok.at)+'. '+(tok.used?'Last used today.':'Not used yet.');}
+function mint(){var a=new Uint8Array(32),c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',s='vo_',i;
+  crypto.getRandomValues(a);for(i=0;i<a.length;i++)s+=c.charAt(a[i]&63);return s;}
+function makeTok(){tok.old=!!tok.at;tok.at=new Date();tok.used=false;$('#ap-tval').textContent=mint();$('#ap-tshow').hidden=false;
+  tokMeta();$('#ap-tshow .ap-copy').focus();}
+function hideTok(){$('#ap-tval').textContent='';$('#ap-tshow').hidden=true;}
+$('#ap-tnew').addEventListener('click',function(){if(!canMint)return;
+  if(tok.at)ask('Generate a new token?','Your current token stops working at once. Sign in again with the new one wherever you use Sadi.','Generate',makeTok,true);
+  else makeTok();});
 $$('.ap-copy').forEach(function(b){b.addEventListener('click',function(){var t=b.parentNode.querySelector('code').textContent;
   function ok(){b.classList.add('ok');setTimeout(function(){b.classList.remove('ok');},1300);}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){});});});
@@ -2343,10 +2362,13 @@ def app_page():
     <p class="ap-lede">On the laptop where your coding agent runs. The client needs Python 3.9 or later and nothing else.</p>
     <ol class="ap-steps">
       {step("Install the client.", "pip install vitalops")}
-      {step("Sign in with your token. It came in our email when the account was set up.", "vitalops sadi login")}
+      <li><p>Make a token, then sign in with it.</p>
+        <div class="ap-tok"><span id="ap-tmeta"></span><button type="button" class="ap-b" id="ap-tnew">Generate token</button></div>
+        <div id="ap-tshow" hidden><div class="ap-code"><code id="ap-tval"></code><button type="button" class="ap-ib ap-copy" aria-label="Copy the token">{ic("copy")}{ic("check")}</button></div>
+          <small class="ap-tnote">Copy it now. It is not shown again.</small></div>
+        <div class="ap-code"><code>vitalops sadi login</code><button type="button" class="ap-ib ap-copy" aria-label="Copy the command">{ic("copy")}{ic("check")}</button></div></li>
       {step("Tell your agent about Sadi. This writes a skill file for Claude Code; add <code>--agent codex</code> for Codex.", "vitalops sadi install")}
     </ol>
-    <p class="ap-note">Lost your token? Write to <a href="mailto:{MAIL}">{MAIL}</a>.</p>
   </section>
   <section class="ap-v" id="v-settings" hidden>
     <h1>Settings</h1>
