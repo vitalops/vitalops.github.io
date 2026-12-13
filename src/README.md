@@ -294,6 +294,10 @@ signing in (the founder, 2026-12-13). The rules that hold for it:
   page's script is `src/app_keys.js`, which `pages.py` puts inside the app's script. Its numbers are sample data
   made in the browser from a fixed seed; the cost uses $4 and $20 a million tokens for input and output, the
   list price of Claude Opus 5.5 as Anthropic's API reference gave it on 2026-12-13.
+- **`/carnot/`** (2026-12-13, the founder: "need vitalops.ai/carnot - lift copy and content from studio page + be
+  creative") is `carnot_page()`: the Studio's panel of Carnot at work, the home page's three drawings, the lines
+  on cimo and scramjit, the story of the name with the computed Carnot cycle, and four questions. It says Carnot is
+  in research and is used today through Sadi. The home page, Sadi's page and every footer link to it.
 - **The chart's rules**: one stacked bar a period, colours in a fixed order that stay with
   a key whatever its place, a legend whose entries switch a series off, a tooltip on hover and on the arrow keys,
   the same numbers as a table, and a download. The eight colours passed the colour check against a white page

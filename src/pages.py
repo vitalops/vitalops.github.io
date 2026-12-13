@@ -1145,7 +1145,7 @@ def inference_page():
              '<p class="stk-lede">A layer we do not own is a layer we cannot make faster. So each one is ours, and the two that everything rests on are open source.</p>'
              '<div class="stk-top"><span>your model · your traffic</span></div><div class="stk-stack">'
              + slab("s1", "What you use", "Inference Studio", "See it, try it, decide.", "Every workload on every machine, and what a change would do before you make it.", m_studio)
-             + slab("s2", "What makes it fast", "Carnot", "The compiler that knows your chip.", "Probes your GPU, models how it behaves, and works out the machine code in one pass.", m_carnot)
+             + slab("s2", "What makes it fast", "Carnot", "Our compiler for anything, against everything.", "Probes your GPU, models how it behaves, and works out the machine code in one pass.", m_carnot)
              + slab("s3", "Open source", "scramjit", "Ordinary Python, compiled and proved.", "Your Python, plain loops included, at native speed and checked against formal proofs.", m_scram, "scramjit.dev")
              + slab("s4", "Open source", "cimo", "One compiler for CPUs and GPUs.", "Ours from source to machine code, so Carnot never has to optimize around a black box.", m_cimo, "cimo.dev")
              + '</div><div class="stk-chip"><span>your CPUs and GPUs</span></div></div></section>')
@@ -1192,7 +1192,20 @@ def inference_page():
 # cimo and scramjit are footer links, not sections; details of Carnot stay off this page.
 CIMO, SCRAMJIT = "https://www.cimo.dev", "https://www.scramjit.dev"
 
-SD_PAGES = ("sadi", "trial", "signin")
+SD_PAGES = ("sadi", "trial", "signin", "carnot")
+
+# Steps the Carnot panel (carnot_stage) through its four stages while it is on screen; with reduced motion it rests
+# on the model of the chip.
+STAGE_JS = """<script>(function(){
+  var s=document.querySelector('.cs-stg');if(!s||!('IntersectionObserver' in window))return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){s.className='cs-stg st-1';return;}
+  var k=0,t=null,dur=[3200,3000,3800,7000];
+  function set(n){s.className='cs-stg st-'+n;}
+  function next(){k=(k+1)%4;set(k);t=setTimeout(next,dur[k]);}
+  function go(){if(t)return;k=0;set(0);t=setTimeout(next,dur[0]);}
+  function stop(){clearTimeout(t);t=null;set(0);}
+  new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?go():stop();});},{threshold:.25}).observe(s);
+})();</script>"""
 
 # The sections of Sadi's page, as its top bar lists them. The bar stays at the top of the window and marks the
 # section in view (the founder, 2026-12-13: with the small labels over the headings gone and nothing in their
@@ -1212,7 +1225,8 @@ def bare_top(root, cur=""):
     signin = f'<a class="sd-btn t sm" href="{root}sadi/signin/">Sign in</a>'
     trial = f'<a class="sd-btn p sm" href="{root}sadi/trial/">Start free trial</a>'
     have = '<span class="sd-have">Already have an account?</span>'
-    act = {"sadi": signin + trial, "trial": have + signin, "signin": trial}.get(cur, "")
+    act = {"sadi": signin + trial, "trial": have + signin, "signin": trial,
+           "carnot": f'<a class="sd-btn p sm" href="{root}sadi/">Try Sadi</a>'}.get(cur, "")
     if cur in ("trial", "signin"):   # the form pages fit one screen: a thinner bar and footer
         w += " sd-slim"
     act = f'<span class="sd-acts">{act}</span>' if act else ""
@@ -1225,7 +1239,7 @@ def bare_foot(root, cur=""):
         return ""
     w = (" sd-w" if cur in SD_PAGES else "") + (" sd-slim" if cur in ("trial", "signin") else "")
     return f"""<footer class="vz-foot{w}"><div class="wrap vz-foot-in">
-  <nav aria-label="Links"><a href="{root}sadi/">Sadi</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
+  <nav aria-label="Links"><a href="{root}sadi/">Sadi</a><a href="{root}carnot/">Carnot</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
   <p>© 2026 VitalOps Inc</p>
 </div></footer>"""
 
@@ -1353,7 +1367,7 @@ def vision_page():
     <p class="vz-big">A compiler for anything, against everything.</p>
     <p class="vz-sub">Carnot probes a machine, models its physics, and solves for the implementation of your logic that fits it.</p>
     <ol class="vz-steps3">{lis}</ol>
-    <p class="vz-note">Carnot's first target is AI inference, on GPUs and CPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
+    <p class="vz-note">Carnot's first target is AI inference, on GPUs and CPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>. <a class="vz-u" href="{{R}}carnot/">More about Carnot</a>.</p>
   </div>
   <a class="vz-card" href="{{R}}sadi/">
     <span class="vz-card-t"><small>Don't want to wait 5 years?</small><b>Sadi makes your model as fast as your GPU allows, today.</b><span class="vz-card-d">An inference expert that your coding agent talks to.</span><em>Try Sadi</em></span>
@@ -1836,25 +1850,82 @@ def sadi_page():
     # while it is on screen; with reduced motion it rests on the model of the chip.
     carnot = f"""<section class="sd-sec" id="carnot"><div class="wrap sd-two sd-cn">
   <div>
-  <h2>Carnot, the compiler that knows your chip</h2>
+  <h2>Carnot, our compiler for anything, against everything</h2>
   <p class="sd-lede">An agent on its own tunes by trial. Sadi uses Carnot. Carnot takes probes of a GPU, builds a model of how that chip behaves, and solves for the code that fits it, with no trial runs on your hardware.</p>
-  <p class="sd-lede">The same model of the chip gives the fastest your model could run there. It is why Sadi can say what a change should give before your agent spends GPU time on it.</p></div>
+  <p class="sd-lede">The same model of the chip gives the fastest your model could run there. It is why Sadi can say what a change should give before your agent spends GPU time on it.</p>
+  <div class="sd-cta"><a class="sd-btn s" href="{{R}}carnot/">More about Carnot</a></div></div>
   <div class="cs-side us"><div class="cs-h"><span>Carnot</span><em>runs on our server</em></div>{carnot_stage("<b>Carnot</b> writes the code for a chip in one pass.")}</div>
 </div></section>
-<script>(function(){{
-  var s=document.querySelector('.cs-stg');if(!s||!('IntersectionObserver' in window))return;
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){{s.className='cs-stg st-1';return;}}
-  var k=0,t=null,dur=[3200,3000,3800,7000];
-  function set(n){{s.className='cs-stg st-'+n;}}
-  function next(){{k=(k+1)%4;set(k);t=setTimeout(next,dur[k]);}}
-  function go(){{if(t)return;k=0;set(0);t=setTimeout(next,dur[0]);}}
-  function stop(){{clearTimeout(t);t=null;set(0);}}
-  new IntersectionObserver(function(es){{es.forEach(function(e){{e.isIntersecting?go():stop();}});}},{{threshold:.25}}).observe(s);
-}})();</script>"""
+{STAGE_JS}"""
     body = SADI_DEFS + '<div class="sd">' + hero + how + sadi_tunes() + carnot + numbers + trust + faq(FAQ_SADI).replace('<span class="k">Questions</span>', "", 1).replace('<section class="faq">', '<section class="faq" id="questions">', 1) + end + "</div>" + SADI_NAV_JS
     page("sadi/", "Sadi | VitalOps",
          "Sadi is an expert in fast inference that your coding agent talks to. You keep working in the agent you already use, and it asks Sadi how fast your model can run on your GPU and what to change to get there.",
          "sadi", body + SADI_EYES_JS, faqs=FAQ_SADI, ctaband=False, bare=True, og="og-sadi.png")
+
+# ───────────────────────── Carnot ─────────────────────────
+# Carnot's own page (the founder, 2026-12-13: "need vitalops.ai/carnot - lift copy and content from studio page + be
+# creative"). Built from parts already on the site: the Studio's panel of Carnot at work, the home page's three
+# drawings, the stack's lines on cimo and scramjit, the story of the name, and the Carnot cycle computed in kc_plot.
+# Carnot is in research: the page says so, and says that today it is used through Sadi.
+FAQ_CARNOT = [
+ ("Can I use Carnot today?", "Through Sadi, our inference expert. Your coding agent asks Sadi, and Sadi works from Carnot. Carnot on its own is in research. If you run your own inference and want to try it early, write to us."),
+ ("Which chips does it work on?", "Carnot has no list of supported hardware. It probes the machine you have and builds its model of that chip from what it measures. The method is the same for GPUs and CPUs from any maker."),
+ ("How is it different from an autotuner?", "An autotuner writes many candidates and times each one on the machine. Carnot measures the machine with small probes, works out the implementation from its model, and gives the limit with it."),
+ ("Is Carnot open source?", "No. Carnot runs on our server. The client that runs the probes on your machine is open source, in the <code>vitalops</code> package, and so are cimo and scramjit."),
+]
+
+def carnot_page():
+    hero = f"""<section class="sd-hero"><div class="wrap sd-hero-in">
+  <div class="sd-hero-t">
+    <h1>A compiler for anything, against everything</h1>
+    <p class="sd-say"><b>Carnot</b> is our compiler. It probes a machine, models its physics, and solves for the implementation of your logic that fits that machine.</p>
+    <p class="cn-now">Carnot is in research. Its first target is AI inference, on GPUs and CPUs, and today you use it through Sadi.</p>
+    <div class="sd-cta"><a class="sd-btn p" href="{{R}}sadi/">Try Sadi</a><a class="sd-btn s" href="mailto:{MAIL}">Write to us</a></div>
+  </div>
+  <div class="cs-side us cn-stage"><div class="cs-h"><span>Carnot</span><em>runs on our server</em></div>{carnot_stage("<b>Carnot</b> writes the code for a chip in one pass.")}</div>
+</div></section>"""
+    steps = [("Probe the machine", "Microbenchmarks measure a real machine: its caches, bandwidths and instruction latencies. From them, Carnot rebuilds the machine's structure and the laws that govern it."),
+             ("Solve", "A physics-based solver takes the machine definition and your compute graph, and works out how the work maps onto that machine: what runs where, when, and in what form."),
+             ("Emit native code", "Carnot writes out an implementation made for that machine. Give it a different machine and it derives a different implementation from the same logic.")]
+    lis = "".join(f'<li><figure class="vz-fig">{f}</figure><h3><i>{i + 1}</i>{t}</h3><p>{p}</p></li>' for i, ((t, p), f) in enumerate(zip(steps, vision_figs())))
+    how = f"""<section class="sd-sec" id="how"><div class="wrap">
+  <h2>How Carnot works</h2>
+  <ol class="vz-steps3">{lis}</ol>
+</div></section>"""
+    limit = """<section class="sd-sec"><div class="wrap sd-two">
+  <div><h2>It also gives the fastest the code can run</h2>
+  <p class="sd-lede">An agent tuning code on its own works by trial: change something, time it, try again. It cannot tell how much faster the code could still go.</p>
+  <p class="sd-lede">Carnot's model of the machine bounds every implementation of the work. So beside the code it writes, it gives the shortest time that work can take on that machine, and you can see how far there is to go before spending GPU time on it.</p></div>
+  <div class="cn-pair">
+    <div><h3>Any chip</h3><p>Carnot has no list of supported hardware. It probes the machine you have and builds its model of that chip from what it measures. The method is the same for GPUs and CPUs from any maker.</p></div>
+    <div><h3>Your code stays with you</h3><p>The probes run on your machine and send back numbers about the chip. Your weights, your prompts and your repository stay where they are.</p></div>
+  </div>
+</div></section>"""
+    card = f"""<section class="sd-sec"><div class="wrap"><a class="vz-card" href="{{R}}sadi/">
+    <span class="vz-card-t"><b>Sadi puts Carnot to work on your model today.</b><span class="vz-card-d">An inference expert that your coding agent talks to.</span><em>Try Sadi</em></span>
+    <span class="vz-card-s">{sadi_term(card=True)}{sadi_flame(big=True, deco=True)}</span>
+  </a></div></section>"""
+    under = f"""<section class="sd-sec" id="under"><div class="wrap">
+  <h2>Our open-source compilers</h2>
+  <p class="sd-lede">Carnot is meant to run on two compilers we build ourselves. Both are open source.</p>
+  <div class="cn-libs">
+    <a href="{CIMO}" target="_blank" rel="noopener"><b>cimo</b><span>One compiler for CPUs and GPUs, ours from source to machine code, so Carnot never has to optimize around a black box.</span><em>cimo.dev</em></a>
+    <a href="{SCRAMJIT}" target="_blank" rel="noopener"><b>scramjit</b><span>Ordinary Python, plain loops included, compiled to native speed and checked against formal proofs.</span><em>scramjit.dev</em></a>
+  </div>
+</div></section>"""
+    name = f"""<section class="sd-sec" id="name"><div class="wrap sd-two">
+  <div><h2>Why Carnot</h2>
+  <figure class="cn-who"><img src="{{R}}assets/photos/sadi-carnot.webp" width="84" height="105" alt="Sadi Carnot as a young man, in a dark uniform with red piping" loading="lazy"><figcaption>Sadi Carnot, 1796–1832. Painted by Louis-Léopold Boilly, 1813.</figcaption></figure>
+  <p class="sd-lede">In 1824 Sadi Carnot worked out the most work any heat engine can give. No engine beats that limit, and the closer an engine comes, the better it is.</p>
+  <p class="sd-lede">Our compiler closes the gap between a program and the best that program could be on a given machine, so we called it Carnot. Sadi, the expert you talk to, has his first name.</p></div>
+  <figure class="cn-pv">{kc_plot()}<figcaption>His cycle, pressure against volume: two isotherms and two adiabats, computed from their equations. The darker loop is one cycle.</figcaption></figure>
+</div></section>"""
+    body = (SADI_DEFS + '<div class="sd cn">' + hero + how + limit + card + under + name
+            + faq(FAQ_CARNOT, h2="Questions").replace('<span class="k">Questions</span>', "", 1).replace('<section class="faq">', '<section class="faq" id="questions">', 1)
+            + "</div>" + STAGE_JS)
+    page("carnot/", "Carnot | VitalOps",
+         "Carnot is VitalOps's compiler. It probes a machine, models its physics, and solves for the implementation of your logic that fits that machine.",
+         "carnot", body + SADI_EYES_JS, faqs=FAQ_CARNOT, ctaband=False, bare=True)
 
 # ───────────────────────── other pages ─────────────────────────
 def lab_page():
@@ -2418,7 +2489,7 @@ def build(g):
     SCREEN_PLAN_CACHE = screen_plan().replace('id="fig-plan"', 'id="fig-plan-s"')
     # The site is the home page, Sadi's page and the Studio's page (kept, and no longer linked from the home page: 2026-12-13). The product, solution, platform, services, security, company, demo and credits pages
     # were withdrawn on 2026-12-06 (credits is kept, bare: the photographs need attribution); their functions are kept above, unbuilt, until the founder says to delete them.
-    vision_page(); sadi_page(); sadi_trial_page(); sadi_signin_page(); app_page(); inference_page(); credits_page()
+    vision_page(); sadi_page(); carnot_page(); sadi_trial_page(); sadi_signin_page(); app_page(); inference_page(); credits_page()
     write_all()
     urls = [p for p, _ in PAGES if p != "app/"]   # the app is a mock behind the sign-in: not for search engines
     sm = "".join(f"<url><loc>https://vitalops.ai/{u}</loc></url>" for u in urls)
