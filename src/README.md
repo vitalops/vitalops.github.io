@@ -87,15 +87,23 @@ wider (`sd-w`), with "Sign in" and "Start free trial" in the top bar.
 
 Its parts, and where each lives:
 
-- **The first screen is a mock Claude Code session** (`SADI_SESSION`, `sadi_term()`), with the mascot in its
-  corner. The founder asked for it on 2026-12-13, to show that we ship no agent or app of our own and that Sadi
-  talks to whichever coding agent the customer uses. **The whole first screen, mascot and the row of agents
-  included, fits a laptop window of 1280 by 600.** Its sizes follow the window's height as well as its width, and
-  the session is kept to about eleven lines. Check both when the session's text changes. The home page's card
-  shows a shorter cut of the same session.
+- **The first screen is a mock Claude Code session** (`SADI_SESSION`, `sadi_term()`). The founder asked for it on
+  2026-12-13, to show that we ship no agent or app of our own and that Sadi talks to whichever coding agent the
+  customer uses. **It is drawn as Claude Code looks in a terminal with a light theme, with only what Claude Code
+  draws** (the founder, the same day): the person's message on a grey row, a bullet before each thing the agent
+  says or runs, a tool call as `Bash(...)`, its output under a corner mark with the rest folded away ("+4 lines
+  (ctrl+o to expand)"), bold where the agent's own words use it, and the prompt between two rules with
+  "? for shortcuts" under it. A command's output is plain text there: no colour, no picture, no name tag. The
+  commands are the client's own (`ask`, and `job submit` with the results file the client writes). This was
+  drawn from knowing Claude Code, not from a screenshot of a light terminal; compare it with a real one when in
+  doubt. **The whole first screen, the mascot and the row of agents included, fits a laptop window of 1280 by
+  600.** Its sizes follow the window's height as well as its width, and the session is kept to about thirteen
+  lines. Check both when the session's text changes. The home page's card shows a shorter cut of the same
+  session.
 - **The mascot** is a small blue flame with a face (`SADI_FLAME`, `sadi_flame()`); Sadi Carnot's one book was on
-  the motive power of fire. The build also writes it to `assets/sadi.svg`. The big one sways and blinks in CSS;
-  the small ones are avatars beside Sadi's answers.
+  the motive power of fire. The build also writes it to `assets/sadi.svg`. **It is never drawn inside the
+  session's window**, since Claude Code cannot show it there. On the first screen it looks over the window's top
+  edge from behind, on the left, clear of the header's buttons. It sways and blinks in CSS.
 - **"Works with"** (`SADI_AGENTS`): Claude Code, Codex, Cursor and opencode, each with its mark from
   `icons/brands` drawn in the page's own ink. The founder asked for them by name. The row claims that Sadi works
   with them, and no partnership.
@@ -138,11 +146,25 @@ What Sadi's pages may say, beyond the rules below (the hub's `DECISIONS.md`, 202
   suggests that they endorse us. The mock session is drawn in plain text, with no other company's mascot.
 - **Commands are shown as they will work.** They are the client's commands from the plan. Until the client is
   released they do not run, so no button leads to an install line.
-- **Figures appear only inside the mock session and Carnot's panel**, as sample data. No prices.
+- **Figures appear only inside the mock session, the track under "What you see" (the same figures) and Carnot's
+  panel**, as sample data. No prices.
 - **No chip is ruled out.** Carnot probes whatever machine it is given (the founder, 2026-12-13), so the pages
   name no list of supported hardware. **Nobody is asked to send us their model.**
 - **No customer names or counts that are not real.** The sign-in form is the one place where the site looks
   further along than the product is, and it is the founder's decision. It tells the truth as soon as it is used.
+
+How Sadi's pages and the home page are dressed (the founder, 2026-12-13, who called both of these marks of a
+machine-made page):
+
+- **No small label above a heading.** No line of small capitals in a code face sits over a headline, a section
+  or a card. A heading stands on its own. Where a name is needed it is set as a name, in the page's ordinary type
+  and in sentence case: "Carnot, in research" on the home page, the captions inside a diagram, "Works with".
+  Steps are numbered 1, 2, 3 in the same type.
+- **No arrow after a link's or a button's words.** "How Sadi works" on the home page's card is a button. Arrows
+  stay only where they are the drawing itself: the lines of a diagram, and the order of a model's layers in
+  Carnot's panel.
+
+The Studio's page and the pages that are not built keep their older dress.
 
 ## What the copy may say
 

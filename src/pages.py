@@ -1305,7 +1305,7 @@ def vision_page():
     steps = [("Probe the machine", "Microbenchmarks measure a real machine: its caches, bandwidths and instruction latencies. From them, Carnot rebuilds the machine's structure and the laws that govern it."),
              ("Solve", "A physics-based solver takes the machine definition and your compute graph, and works out how the work maps onto that machine: what runs where, when, and in what form."),
              ("Emit native code", "Carnot writes out an implementation made for that machine. Give it a different machine and it derives a different implementation from the same logic.")]
-    lis = "".join(f'<li><figure class="vz-fig">{f}</figure><h3><i>0{i + 1}</i>{t}</h3><p>{p}</p></li>' for i, ((t, p), f) in enumerate(zip(steps, vision_figs())))
+    lis = "".join(f'<li><figure class="vz-fig">{f}</figure><h3><i>{i + 1}</i>{t}</h3><p>{p}</p></li>' for i, ((t, p), f) in enumerate(zip(steps, vision_figs())))
     body = SADI_DEFS + f"""<section class="vz"><div class="wrap">
   <h1 class="vz-h1" aria-label="Fast and correct."><span aria-hidden="true"><span class="w1">Fast</span> <span class="w2">and</span> <span class="w3">correct.</span></span></h1>
   <script>(function(){{
@@ -1329,14 +1329,14 @@ def vision_page():
   }})();</script>
   <p class="vz-say">In five years, people will only care about two things in software: that it is fast, and that it is correct. We are building the compiler for both.</p>
   <div class="vz-carnot">
-    <h2 class="vz-label">Carnot <span>· in research</span></h2>
+    <h2 class="vz-name">Carnot <span>in research</span></h2>
     <p class="vz-big">A compiler for anything, against everything.</p>
     <p class="vz-sub">Carnot probes a machine, models its physics, and solves for the implementation of your logic that fits it.</p>
     <ol class="vz-steps3">{lis}</ol>
     <p class="vz-note">Carnot's first target is AI inference, on GPUs and CPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
   </div>
   <a class="vz-card" href="{{R}}sadi/">
-    <span class="vz-card-t"><small>Don't want to wait 5 years?</small><b>Sadi makes your model as fast as your GPU allows, today.</b><span class="vz-card-d">An inference expert that your coding agent talks to.</span><em>How Sadi works <i aria-hidden="true">→</i></em></span>
+    <span class="vz-card-t"><small>Don't want to wait 5 years?</small><b>Sadi makes your model as fast as your GPU allows, today.</b><span class="vz-card-d">An inference expert that your coding agent talks to.</span><em>How Sadi works</em></span>
     <span class="vz-card-s">{sadi_term(card=True)}{sadi_flame(big=True, deco=True)}</span>
   </a>
 </div></section>"""
@@ -1406,8 +1406,8 @@ def sadi_locked_out():
             '<defs><radialGradient id="sd-glow" gradientUnits="userSpaceOnUse" cx="150" cy="112" r="104"><stop offset="0" stop-color="#637fff" stop-opacity=".4"/><stop offset="1" stop-color="#637fff" stop-opacity="0"/></radialGradient></defs>'
             '<rect width="440" height="214" rx="18" fill="#0b1020"/>'
             '<rect x="150" y="6" width="110" height="202" fill="url(#sd-glow)"/>'
-            '<text class="sd-out-k" x="24" y="27" fill="#9fbcff">SADI</text>'
-            '<text class="sd-out-k" x="292" y="27" fill="#8b96ad">YOUR MACHINES</text>'
+            '<text class="sd-out-k" x="24" y="27" fill="#9fbcff">Sadi</text>'
+            '<text class="sd-out-k" x="292" y="27" fill="#aab3c7">Your machines</text>'
             # the window, Sadi outside it, and the two papers that pass between the bars
             '<rect x="22" y="38" width="132" height="148" rx="10" fill="#eff4ff"/>'
             f'<g class="sd-jail-m"><g transform="translate(148 64) scale(-1 1)">{SADI_FLAME}</g></g>'
@@ -1422,15 +1422,17 @@ def sadi_locked_out():
             '<text x="17" y="43" text-anchor="middle" fill="#8b96ad">your agent</text>' + paper("cgo", job) + paper("cback", done) + '</g></svg>')
 
 # One session in the customer's own coding agent. u: what the person typed; a: the agent's own words;
-# t: a command the agent ran, and what Sadi answered. <s> keeps a flag and its value on one line.
+# t: a command the agent ran, the first line of what it printed (Sadi's reply), and how many more lines Claude Code
+# folded away. <s> keeps a flag and its value on one line. The commands are the client's own: `ask` prints Sadi's
+# reply, and `job submit` sends a job's results file back and prints the reply to it.
 SADI_SESSION = [
- ("u", "Can decode go faster? It takes <u>2.69 ms</u> a step."),
+ ("u", "Can decode go faster? It takes 2.69 ms a step."),
  ("t", 'vitalops sadi ask "One decode step takes 2.69 ms on our H100s. How fast can it go?" <s>--attach serve.py</s>',
-       "I need one measurement from the GPU machine first. Job j-0142 takes about 2 minutes."),
- ("a", "Ran j-0142 on h100-prod-01 and sent Sadi the results."),
- ("t", 'vitalops sadi ask "the results are in"',
-       "A step cannot go below <u>1.38 ms</u> on that machine. Two changes should bring you to <u>1.54 ms</u>."),
- ("a", "Both changes applied. A step now takes <u>1.54 ms</u>, with the same tokens."),
+       "I need one measurement from the GPU machine first. Job <s>j-0142</s> takes about 2 minutes.", 4),
+ ("a", "I ran job <s>j-0142</s> on <s>h100-prod-01</s> and copied its results back."),
+ ("t", "vitalops sadi job submit <s>j-0142-results.zip</s>",
+       "A step cannot go below 1.38 ms on that machine. Two changes should bring you to 1.54 ms.", 12),
+ ("a", "Both changes are applied. A step now takes <strong>1.54 ms</strong>, with the same tokens."),
 ]
 
 # The coding agents shown under the first screen: the mark's file in icons/brands, and the product's name.
@@ -1439,9 +1441,13 @@ SADI_SESSION = [
 SADI_AGENTS = [("claude", "Claude Code"), ("openai", "Codex"), ("cursor", "Cursor"), ("opencode", "opencode")]
 
 def sadi_term(card=False):
-    """The mock session. Phrasing elements only, so the home page's card (a link) can hold it. The card shows a
-    shorter cut and is decorative."""
-    turns = [SADI_SESSION[0], ("t", 'vitalops sadi ask "..." <s>--attach serve.py</s>', SADI_SESSION[3][2]), SADI_SESSION[4]] if card else SADI_SESSION
+    """The mock session: Claude Code in a terminal with a light theme, drawn with only what Claude Code draws (the
+    founder, 2026-12-13). That is: the person's message on a grey row, a bullet before each thing the agent says
+    or runs, a tool call as Bash(...), its output under a corner mark with the rest folded away, bold where the
+    agent's own words use it, and the prompt between two rules with its hint. A command's output is plain text
+    there: no colour, no picture, and so no mascot inside the window. Phrasing elements only, so the home page's
+    card (a link) can hold it. The card shows a shorter cut and is decorative."""
+    turns = [SADI_SESSION[0], ("t", 'vitalops sadi ask "..." <s>--attach serve.py</s>', SADI_SESSION[3][2], 0), SADI_SESSION[4]] if card else SADI_SESSION
     rows = []
     for i, t in enumerate(turns):
         if t[0] == "u":
@@ -1449,16 +1455,18 @@ def sadi_term(card=False):
         elif t[0] == "a":
             rows.append(f'<span class="sd-l a" style="--i:{i}"><b>●</b><span>{t[1]}</span></span>')
         else:
+            more = f'<small>… +{t[3]} lines (ctrl+o to expand)</small>' if t[3] else ""
             rows.append(f'<span class="sd-l t" style="--i:{i}"><b>●</b><span><i>Bash</i>({t[1]})</span></span>'
-                        f'<span class="sd-l r" style="--i:{i}"><b>⎿</b><span class="sd-re">{sadi_flame()}<em>Sadi</em>{t[2]}</span></span>')
-    inner = (f'<span class="sd-term-bar"><i></i><i></i><i></i><em><b>Claude Code</b> · ~/chat-prod</em></span>'
-             f'<span class="sd-term-b">{"".join(rows)}</span><span class="sd-in"><b>&gt;</b><i class="sd-caret"></i></span>')
+                        f'<span class="sd-l r" style="--i:{i}"><b>⎿</b><span>{t[2]}{more}</span></span>')
+    inner = (f'<span class="sd-term-bar"><i></i><i></i><i></i><em>chat-prod — claude</em></span>'
+             f'<span class="sd-term-b">{"".join(rows)}</span><span class="sd-in"><b>&gt;</b><i class="sd-caret"></i></span>'
+             '<span class="sd-hint">? for shortcuts</span>')
     if card:
         return f'<span class="sd-term" aria-hidden="true">{inner}</span>'
     label = ("A Claude Code session. The developer asks whether decode can go faster than 2.69 milliseconds a step. Claude Code asks Sadi, "
              "runs one measurement job on the GPU machine at Sadi's request, and applies the two changes Sadi names. "
              "A step then takes 1.54 milliseconds. Sadi puts the limit for that machine at 1.38.")
-    # the whole first screen, mascot included, has to fit a laptop: keep this session to about eleven lines
+    # the whole first screen, mascot included, has to fit a laptop: keep this session to about thirteen lines
     return f'<figure class="sd-term play" role="img" aria-label="{label}">{inner}</figure>'
 
 FAQ_SADI = [
@@ -1476,10 +1484,9 @@ def sadi_page():
     cmd = lambda *lines: '<code class="sd-cmd">' + "\n".join(f"<b>$</b> {l}" for l in lines) + "</code>"
     hero = f"""<section class="sd-hero"><div class="wrap sd-hero-in">
   <div class="sd-hero-t">
-    <p class="sd-label">Sadi</p>
     <h1>Your model, as fast as <em>your GPU allows</em></h1>
-    <p class="sd-say">Sadi is an inference expert that your coding agent talks to. You keep working in Claude Code, or whichever agent you use. It asks Sadi how fast your model can run on your GPU, and what to change to get there.</p>
-    <div class="sd-cta"><a class="sd-btn p" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn s" href="#how">How it works{ic("arrow-down")}</a></div>
+    <p class="sd-say"><b>Sadi</b> is an inference expert that your coding agent talks to. You keep working in Claude Code, or whichever agent you use. It asks Sadi how fast your model can run on your GPU, and what to change to get there.</p>
+    <div class="sd-cta"><a class="sd-btn p" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn s" href="#how">How it works</a></div>
   </div>
   <div class="sd-stage">{sadi_term()}{sadi_flame(big=True)}</div>
 </div>
@@ -1511,9 +1518,8 @@ def sadi_page():
      ("Change", cmd('vitalops sadi ask "applied, measured 1.54 ms"'),
       "Sadi names the change and says what it expects it to give. After editing your repository, your agent runs the check Sadi describes on your GPU and reports what it saw."),
     ]
-    lis = "".join(f'<li><h3><i>0{i + 1}</i>{t}</h3>{c}<p>{p}</p></li>' for i, (t, c, p) in enumerate(steps))
+    lis = "".join(f'<li><h3><i>{i + 1}</i>{t}</h3>{c}<p>{p}</p></li>' for i, (t, c, p) in enumerate(steps))
     how = f"""<section class="sd-sec" id="how"><div class="wrap">
-  <p class="sd-label">How it works</p>
   <h2>Your coding agent runs every command. Sadi tells it which.</h2>
   <p class="sd-lede">Sadi runs on our server and cannot reach your machines. Your agent talks to it through the <code>vitalops</code> client, and does what Sadi asks for on your laptop and on your GPU machine.</p>
   {sdmap}
@@ -1542,10 +1548,9 @@ def sadi_page():
            "<script>(function(){var g=document.getElementById('sd-gap');"
            "if(!g||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
            "g.classList.add('sd-wait');new IntersectionObserver(function(es){es.forEach(function(e){"
-           "if(e.intersectionRatio>=.9)g.classList.remove('sd-wait');else if(!e.isIntersecting)g.classList.add('sd-wait');});},"
-           "{threshold:[0,.9]}).observe(g.querySelector('.sd-gt'));})();</script>")
+           "if(e.intersectionRatio>=.5)g.classList.remove('sd-wait');else if(!e.isIntersecting)g.classList.add('sd-wait');});},"
+           "{threshold:[0,.5]}).observe(g.querySelector('.sd-gt'));})();</script>")
     numbers = f"""<section class="sd-sec" id="numbers"><div class="wrap">
-  <p class="sd-label">What you see</p>
   <h2>How close you are to the fastest possible</h2>
   <p class="sd-lede">A coding agent that tunes by trial cannot tell a good result from the best one. Sadi gives it four numbers to work between, for your model on your GPU.</p>
   {gap}
@@ -1558,14 +1563,14 @@ def sadi_page():
     ]
     kl = "".join(f"<li>{t}</li>" for t in keeps)
     trust = f"""<section class="sd-sec" id="yours"><div class="wrap sd-two">
-  <div><p class="sd-label">On your machines</p>
+  <div>
   <h2>Sadi has no way in</h2>
   <p class="sd-lede">Your weights and your users' prompts stay where they are. Sadi sees what your agent sends it, and you can read all of it.</p>
   {sadi_locked_out()}</div>
   <ul class="sd-keeps">{kl}</ul>
 </div></section>"""
     end = f"""<section class="sd-sec sd-last"><div class="wrap">
-  <div class="sd-end"><p class="sd-end-k">Get started</p>
+  <div class="sd-end">
     <h2>Try Sadi on your own model and GPUs</h2>
     <p>Start a free trial with the coding agent you already use. Or book 30 minutes first. Describe your setup and your target, and we'll say whether we think it's doable and roughly what it would take.</p>
     <div class="sd-cta"><a class="sd-btn w" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn g" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a></div>
@@ -1574,7 +1579,7 @@ def sadi_page():
     # Carnot, named, with the panel from the Studio's page. A few lines of script step it through its four stages
     # while it is on screen; with reduced motion it rests on the model of the chip.
     carnot = f"""<section class="sd-sec" id="carnot"><div class="wrap sd-two sd-cn">
-  <div><p class="sd-label">Behind Sadi</p>
+  <div>
   <h2>Carnot, the compiler that knows your chip</h2>
   <p class="sd-lede">An agent on its own tunes by trial. Sadi uses Carnot. Carnot takes probes of a GPU, builds a model of how that chip behaves, and solves for the code that fits it, with no trial runs on your hardware.</p>
   <p class="sd-lede">The same model of the chip gives the fastest your model could run there. It is why Sadi can say what a change should give before your agent spends GPU time on it.</p></div>
@@ -1590,7 +1595,7 @@ def sadi_page():
   function stop(){{clearTimeout(t);t=null;set(0);}}
   new IntersectionObserver(function(es){{es.forEach(function(e){{e.isIntersecting?go():stop();}});}},{{threshold:.25}}).observe(s);
 }})();</script>"""
-    body = SADI_DEFS + '<div class="sd">' + hero + how + carnot + numbers + trust + faq(FAQ_SADI) + end + "</div>"
+    body = SADI_DEFS + '<div class="sd">' + hero + how + carnot + numbers + trust + faq(FAQ_SADI).replace('<span class="k">Questions</span>', "", 1) + end + "</div>"
     page("sadi/", "Sadi | VitalOps",
          "Sadi is an expert in fast inference that your coding agent talks to. You keep working in the agent you already use, and it asks Sadi how fast your model can run on your GPU and what to change to get there.",
          "sadi", body, faqs=FAQ_SADI, ctaband=False, bare=True)
@@ -1729,9 +1734,8 @@ def sadi_trial_page():
                f'<p>If no email opened, write to <a href="mailto:{MAIL}">{MAIL}</a>.</p></div>'))
     body = SADI_DEFS + f"""<div class="sd"><section class="sd-try"><div class="wrap sd-try-in">
   <div>
-    <p class="sd-label"><a href="{{R}}sadi/">Sadi</a></p>
     <h1>Start your <em>free trial</em></h1>
-    <p class="sd-say">Tell us what you run. We set your account up and write back, usually within a working day.</p>
+    <p class="sd-say">Tell us what you run. We set up your <a href="{{R}}sadi/">Sadi</a> account and write back, usually within a working day.</p>
     <ul class="sd-keeps">
       <li>The trial has every capability, up to a usage limit.</li>
       <li>Sadi's agent runs on your own Anthropic API key. Anthropic bills you for what it uses.</li>
