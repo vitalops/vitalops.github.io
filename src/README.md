@@ -1,6 +1,6 @@
 # Site source
 
-Every page (today three are built: `index.html`, `studio/` and `credits/`, plus a redirect at `inference/`; the older pages' functions stay in `pages.py`, unbuilt) and the shared files under `assets/css/` and `assets/js/site.js`, `assets/js/play.js` are generated. Edit the files here, then rebuild:
+Every page (today four are built: `index.html`, `sadi/`, `studio/` and `credits/`, plus a redirect at `inference/`; the older pages' functions stay in `pages.py`, unbuilt) and the shared files under `assets/css/` and `assets/js/site.js`, `assets/js/play.js` are generated. Edit the files here, then rebuild:
 
 ```sh
 python3 src/build.py          # writes every page; needs only Python 3
@@ -12,7 +12,7 @@ python3 src/build.py          # writes every page; needs only Python 3
 | `app.py` | The mock app screens shown in the hero and walkthrough: fixed 1132×708 canvases, scaled by the page, never reflowed. |
 | `app.css` | Styles for those screens. The app palette is scoped to `.mock` so it never leaks into the site. |
 | `build.py` | Splices the three into one generated module (`_site_gen.py`, git-ignored), runs it, then hands its parts to `pages.py`. |
-| `pages.py` | The company site: navigation, footer, the home page, product, solution and demo pages, and the Plan screen. Writes the shared CSS and JS with a content hash on each link. |
+| `pages.py` | The company site: navigation, footer, the home page, Sadi's page, the Studio's page, product, solution and demo pages, and the Plan screen. Writes the shared CSS and JS with a content hash on each link. |
 | `pages.css`, `pages.js` | Styles and the small nav and lifecycle script for those pages. |
 | `photo_credits.json` | Source and licence of each photo under `assets/photos/`; the credits page is built from it. |
 | `../assets/js/hw.js` | The hardware catalogue the demos share: public specs per GPU and device, the compute-capability rules for the occupancy calculator, the photo card and the memory drawing. Every figure is from a datasheet or is marked as an assumption. |
@@ -70,8 +70,31 @@ What was learned doing this:
   `--dump-dom`.
 - **`html{scroll-behavior:smooth}`** makes programmatic scrolling in tests slow; use `behavior:'instant'`.
 - **Class collisions with `app.css`** (`.ph`, `.ask`, `.ed`, `.ag` so far) made cards vanish or jump columns. Give
-  new site classes a section prefix (`cs-`, `stk-`, `ist-`).
+  new site classes a section prefix (`cs-`, `stk-`, `ist-`, `sd-`).
+- **Headless Edge will not go narrower than about 500 pixels**, so `--window-size=390,...` shows a cut-off page,
+  not a phone. For a phone width, load the page in an `<iframe width="390">` inside a throwaway page in this folder
+  and screenshot that. A script in the same throwaway page can read the frame's `scrollWidth` and list the elements
+  that stick out, printed with `--dump-dom`. Add `--virtual-time-budget=9000` so that entrance animations finish
+  before the screenshot.
 - Not yet checked on the Studio page: phone widths, and the animations' pacing in a real browser.
+
+## Sadi's page
+
+`sadi/` is the product's page since 2026-12-13, and the home page's card and footer link to it. The Studio's page
+is still built at `/studio/`, unchanged, and nothing on the home page links to it. `sadi_page()` in `pages.py`
+holds the copy; the mock conversation (`SADI_TURNS`) is shared with the home page's card. The page uses the home
+page's bare header and footer, a little wider (`sd-w`).
+
+What Sadi's page may say, beyond the rules below (the hub's `DECISIONS.md`, 2026-12-12, and `sadi/plan.md`):
+
+- **Nothing of what stands behind Sadi.** No engine name, no repository or compiler behind the answers, and
+  nothing that says our tools change after a customer's session. To the reader Sadi is an expert with methods of
+  its own.
+- **No other company's coding agent by name, and no other company's logo.** The plan recommends none without
+  permission, and the founder has not decided otherwise. "Any agent that can run a shell command" is enough.
+- **Commands are shown as they will work.** They are the client's commands from the plan. Until the client is
+  released they do not run, so the page's buttons lead to a call and an address, never to an install line.
+- **Figures appear only inside the mock conversation**, as sample data. No prices and no console.
 
 ## What the copy may say
 

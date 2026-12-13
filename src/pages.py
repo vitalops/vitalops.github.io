@@ -156,8 +156,8 @@ PAGES = []
 def page(path, title, desc, cur, body, faqs=(), demos=(), cta_args=None, ctaband=True, bare=False):
     root = "../" * path.count("/") if path else ""
     if bare:   # the vision page: its own light header and footer, no site nav, no scripts
-        out = head(title, desc, root, path, jsonld(faqs)) + G["DEFS"] + "__SPRITE__" + bare_top(root)
-        out += '\n<main id="main" tabindex="-1">\n' + body.replace("{R}", root) + "\n</main>\n" + bare_foot(root) + "\n</body>\n</html>\n"
+        out = head(title, desc, root, path, jsonld(faqs)) + G["DEFS"] + "__SPRITE__" + bare_top(root, cur)
+        out += '\n<main id="main" tabindex="-1">\n' + body.replace("{R}", root) + "\n</main>\n" + bare_foot(root, cur) + "\n</body>\n</html>\n"
         PAGES.append((path, out)); return
     out = head(title, desc, root, path, jsonld(faqs)) + G["DEFS"] + "__SPRITE__" + nav(root, cur)
     out += '\n<main id="main" tabindex="-1">\n' + body.replace("{R}", root) + (faq(faqs) if faqs else "") + (cta(*(cta_args or ())) if ctaband else "") + "\n</main>\n" + footer(root)
@@ -1170,14 +1170,18 @@ def inference_page():
 # cimo and scramjit are footer links, not sections; details of Carnot stay off this page.
 CIMO, SCRAMJIT = "https://www.cimo.dev", "https://www.scramjit.dev"
 
-def bare_top(root):
-    return f"""<header class="vz-top"><a class="skip" href="#main">Skip to content</a><div class="wrap vz-top-in">
-  <a class="logo" href="{root or './'}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
+def bare_top(root, cur=""):
+    # Sadi's page is wider than the home page and carries one button in its top bar
+    w = " sd-w" if cur == "sadi" else ""
+    act = f'<a class="sd-btn p sm" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a>' if cur == "sadi" else ""
+    return f"""<header class="vz-top{w}"><a class="skip" href="#main">Skip to content</a><div class="wrap vz-top-in">
+  <a class="logo" href="{root or './'}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>{act}
 </div></header>"""
 
-def bare_foot(root):
-    return f"""<footer class="vz-foot"><div class="wrap vz-foot-in">
-  <nav aria-label="Links"><a href="{root}studio/">Inference Studio</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
+def bare_foot(root, cur=""):
+    w = " sd-w" if cur == "sadi" else ""
+    return f"""<footer class="vz-foot{w}"><div class="wrap vz-foot-in">
+  <nav aria-label="Links"><a href="{root}sadi/">Sadi</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
   <p>© 2026 VitalOps Inc</p>
 </div></footer>"""
 
@@ -1306,14 +1310,140 @@ def vision_page():
     <ol class="vz-steps3">{lis}</ol>
     <p class="vz-note">Carnot's first target is AI inference, on GPUs and CPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
   </div>
-  <a class="vz-card" href="{{R}}studio/">
-    <span class="vz-card-t"><small>Don't want to wait 5 years?</small><b>Inference Studio makes your model as fast as your GPU allows, today.</b><em>Inference Studio <i aria-hidden="true">→</i></em></span>
-    <span class="vz-card-s"><img src="{{R}}assets/studio-shot.webp" alt="The Inference Studio pipeline view" width="2264" height="1416" loading="lazy"></span>
+  <a class="vz-card" href="{{R}}sadi/">
+    <span class="vz-card-t"><small>Don't want to wait 5 years?</small><b>Sadi makes your model as fast as your GPU allows, today.</b><span class="vz-card-d">An inference expert that your coding agent talks to.</span><em>How Sadi works <i aria-hidden="true">→</i></em></span>
+    <span class="vz-card-s">{sadi_term(card=True)}</span>
   </a>
 </div></section>"""
     page("", "VitalOps · Fast and correct",
-         "VitalOps builds compilers for software that is fast and correct. Inference Studio makes your model as fast as your GPU allows, today.",
+         "VitalOps builds compilers for software that is fast and correct. Sadi, our inference expert, makes your model as fast as your GPU allows, today.",
          "home", body, ctaband=False, bare=True)
+
+# ───────────────────────── Sadi (the product's page) ─────────────────────────
+# The expert agent that the customer's coding agent talks to. The page says what the product will be, in the
+# present tense. It never says what stands behind Sadi: no engine name, no repository, nothing about our tools
+# changing after a session. It names no other company's coding agent and shows no other company's logo.
+# The guarantee is quoted exactly. Figures appear only inside the mock conversation, as sample data.
+SADI_TURNS = [
+ ("a", "your agent", "One decode step of Qwen2.5-7B takes <u>2.69 ms</u> on our H100s. How fast can it go?", "serve.py · profile.json"),
+ ("s", "Sadi", "I need one measurement from the GPU machine first. Job j-0142 times memory and compute on one GPU. It takes about 2 minutes.", ""),
+ ("a", "your agent", "Ran j-0142 on h100-prod-01 and sent the results.", ""),
+ ("s", "Sadi", "On that machine a step cannot go below <u>1.38 ms</u>. Two changes should bring you to <u>1.54 ms</u>. The first is in serve.py.", "changes.md"),
+ ("a", "your agent", "Both applied on a branch. Measured <u>1.54 ms</u>, and the same tokens as before.", ""),
+]
+SADI_NUMS = [("today", "2.69 ms"), ("predicted", "1.54 ms"), ("measured", "1.54 ms"), ("fastest possible", "1.38 ms")]
+
+def sadi_term(card=False):
+    """The mock conversation, as `vitalops sadi log` prints it. Phrasing elements only, so the home page's card
+    (a link) can hold it. The card shows a shorter cut and is decorative."""
+    turns = [SADI_TURNS[0], SADI_TURNS[3], SADI_TURNS[4]] if card else SADI_TURNS
+    rows = "".join(f'<span class="sd-t {c}" style="--i:{i}"><b>{who}</b><span>{text}{f"<small>{att}</small>" if att else ""}</span></span>'
+                   for i, (c, who, text, att) in enumerate(turns))
+    nums = "".join(f"<span>{n}<b>{v}</b></span>" for n, v in SADI_NUMS)
+    inner = (f'<span class="sd-term-bar"><i></i><i></i><i></i><em>chat-prod · vitalops sadi log</em></span>'
+             f'<span class="sd-term-b">{rows}</span><span class="sd-term-f">{nums}</span>')
+    if card:
+        return f'<span class="sd-term" aria-hidden="true">{inner}</span>'
+    label = ("A conversation between a coding agent and Sadi. The agent asks how fast its model can go. Sadi asks for one "
+             "measurement from the GPU machine, then gives the fastest possible time and two changes. The agent applies them and reports the measured time.")
+    return f'<figure class="sd-term play" role="img" aria-label="{label}">{inner}</figure>'
+
+FAQ_SADI = [
+ ("How is this different from letting our coding agent tune the model on its own?", "An agent on its own improves code by trial: change something, time it, try again. It cannot tell how much faster the model could still go. Sadi works out the fastest your model can run on your GPU from measurements of that machine, tells your agent what to change, and says what each change should give before any GPU time goes into it."),
+ ("Which coding agents does it work with?", "Any agent that can run a shell command. For an agent whose shell has no network access, the client also runs as a local MCP server: <code>vitalops sadi mcp</code>."),
+ ("What leaves our machines?", "What your agent sends: its messages, the files it chooses to attach, and the results file of each job. Your weights and your users' prompts stay where they are. The skill tells your agent never to send a password, a key or a token."),
+ ("Does Sadi log in to our GPU machine?", "No. Sadi has no connection to it. When it needs a measurement it writes a job, and your agent copies the job there, runs it and brings the results back."),
+ ("How do we know a faster version gives the same answers?", "Each change is checked on your own GPU against the code it replaces, before your agent commits it. Sadi tells the agent how to run the check."),
+ ("Can we use it on more than one project?", "Yes. Each project folder has its own session with Sadi, and sessions run side by side."),
+ ("Which GPUs?", "NVIDIA data-centre and workstation GPUs first. Tell us what you run."),
+]
+
+def sadi_page():
+    cmd = lambda *lines: '<code class="sd-cmd">' + "\n".join(f"<b>$</b> {l}" for l in lines) + "</code>"
+    hero = f"""<section class="sd-hero"><div class="wrap sd-hero-in">
+  <div class="sd-hero-t">
+    <p class="sd-label">Sadi</p>
+    <h1>Your model, as fast as <em>your GPU allows</em></h1>
+    <p class="sd-say">Sadi is an expert in fast inference that your coding agent talks to in plain English. It works out how fast your model can run on your GPU, and tells your agent what to change to get there.</p>
+    <div class="sd-cta"><a class="sd-btn p" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a><a class="sd-btn s" href="#how">How it works{ic("arrow-down")}</a></div>
+    <p class="sd-pledge">If we don't beat your baseline, you don't pay.</p>
+  </div>
+  {sadi_term()}
+</div></section>"""
+    link = lambda cls, a, b: (f'<div class="sd-link {cls}"><span class="sd-ln to"><em>{a}</em><i></i></span>'
+                              f'<span class="sd-ln fro"><i></i><em>{b}</em></span></div>')
+    box = lambda cls, name, *lines: f'<div class="sd-box {cls}"><b>{name}</b>' + "".join(f"<span>{l}</span>" for l in lines) + "</div>"
+    # three computers: the laptop talks to Sadi, the agent carries jobs to the GPU machine, and no line joins Sadi to that machine
+    sdmap = ('<div class="sd-map" role="img" aria-label="Your laptop, with your coding agent and the vitalops client, exchanges messages with Sadi at VitalOps. '
+             'Your agent carries each job from the laptop to your GPU machine and brings the results back. Sadi has no connection to the GPU machine.">'
+             '<span class="sd-cap you">Your side</span><span class="sd-cap us">VitalOps</span>'
+             + box("lap", "Your laptop", "your coding agent", "the vitalops client")
+             + link("h", "questions, files, job results", "answers, jobs")
+             + box("sadi dark", "Sadi", "answers your agent", "cannot reach your machines")
+             + link("v", "job", "results")
+             + box("gpu", "Your GPU machine", "your model and its server", "jobs run here")
+             + '<p class="sd-none">Sadi has no line to this machine. Your agent carries each job there and brings the results back.</p>'
+             '</div>')
+    steps = [
+     ("Install", cmd("pip install vitalops", "vitalops sadi install"),
+      "The client needs Python 3.9 or later and nothing else. <code>vitalops sadi install</code> writes a skill file where your coding agent looks for one. From then on the agent knows when to ask Sadi, and how."),
+     ("Ask", cmd('vitalops sadi ask "..." --attach serve.py'),
+      "Your agent describes the model, how it is served, the hardware and what it has measured so far. Sadi answers in plain sentences, with the exact command or edit when there is one."),
+     ("Measure", cmd("vitalops sadi job run j-0142.zip"),
+      "When Sadi needs a number from your GPU it sends a job: one file, holding a short script and a note on what it measures and how long it takes. Your agent copies the file to the GPU machine, runs it and sends the results back."),
+     ("Change", cmd('vitalops sadi ask "applied, measured 1.54 ms"'),
+      "Sadi says what to change and what it expects the change to give. Your agent edits your repository, runs the check Sadi describes on your GPU, and tells Sadi what it saw."),
+    ]
+    lis = "".join(f'<li><h3><i>0{i + 1}</i>{t}</h3>{c}<p>{p}</p></li>' for i, (t, c, p) in enumerate(steps))
+    how = f"""<section class="sd-sec" id="how"><div class="wrap">
+  <p class="sd-label">How it works</p>
+  <h2>Your coding agent runs every command. Sadi tells it which.</h2>
+  <p class="sd-lede">Sadi runs on our server and cannot reach your machines. Your agent talks to it through the <code>vitalops</code> client, and does what Sadi asks for on your laptop and on your GPU machine.</p>
+  {sdmap}
+  <ol class="sd-steps">{lis}</ol>
+</div></section>"""
+    # the four numbers, each on the same track: today on the left, the limit as a wall on the right,
+    # the measured dot sitting inside the predicted ring
+    def trk(on):
+        marks = (("now", 9), ("pre", 70), ("mea", 70), ("lim", 88))
+        return ('<span class="sd-trk" aria-hidden="true"><s></s>' + "".join(f'<i class="{k}{" on" if k == on else ""}" style="left:{x}%"></i>' for k, x in marks) + "</span>")
+    nums = [
+     ("now", "Today", "What your agent measured before any change."),
+     ("pre", "Predicted", "What Sadi expects a change to give. It says so before your agent spends GPU time on it."),
+     ("mea", "Measured", "What the change gave on your GPU. When it differs from the prediction, Sadi says so."),
+     ("lim", "Fastest possible", "The limit for your model on that GPU. Sadi works it out from measurements of your machine."),
+    ]
+    nl = "".join(f'<li>{trk(k)}<h3>{t}</h3><p>{p}</p></li>' for k, t, p in nums)
+    numbers = f"""<section class="sd-sec" id="numbers"><div class="wrap">
+  <p class="sd-label">What you see</p>
+  <h2>How close you are to the fastest possible</h2>
+  <p class="sd-lede">A coding agent that tunes by trial cannot tell a good result from the best one. Sadi gives it four numbers to work between, for each workload on each kind of machine.</p>
+  <ol class="sd-nums">{nl}</ol>
+</div></section>"""
+    keeps = [
+     "Every command on your laptop and your GPU machine is run by your own coding agent, with the permissions you gave it.",
+     "A job is one file. <code>vitalops sadi job show</code> prints what it measures and the script itself before anything runs, and your agent can turn a job down.",
+     "A results file holds the outputs the job names, what its script printed, and a short report of the machine: Python version, processor, memory, GPU and driver.",
+     "<code>vitalops sadi log</code> prints the whole conversation for whoever is watching: each message, each answer, each job and its results, with times.",
+    ]
+    kl = "".join(f"<li>{t}</li>" for t in keeps)
+    trust = f"""<section class="sd-sec" id="yours"><div class="wrap sd-two">
+  <div><p class="sd-label">On your machines</p>
+  <h2>Sadi has no way in</h2>
+  <p class="sd-lede">Your weights and your users' prompts stay where they are. Sadi sees what your agent sends it, and you can read all of it.</p></div>
+  <ul class="sd-keeps">{kl}</ul>
+</div></section>"""
+    end = f"""<section class="sd-sec sd-last"><div class="wrap">
+  <div class="sd-end"><p class="sd-end-k">The guarantee</p>
+    <h2>If we don't beat your baseline, you don't pay.</h2>
+    <p>Send us the model, the hardware and your target, whether that's tokens per second, latency, memory or cost. In a 30-minute call we'll tell you whether we think it's doable and roughly what it would take.</p>
+    <div class="sd-cta"><a class="sd-btn w" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a><a class="sd-btn g" href="mailto:{MAIL}">{ic("send")}{MAIL}</a></div>
+  </div>
+</div></section>"""
+    body = '<div class="sd">' + hero + how + numbers + trust + faq(FAQ_SADI) + end + "</div>"
+    page("sadi/", "Sadi | VitalOps",
+         "Sadi is an expert in fast inference that your coding agent talks to. It works out how fast your model can run on your GPU, and tells your agent what to change to get there.",
+         "sadi", body, faqs=FAQ_SADI, ctaband=False, bare=True)
 
 # ───────────────────────── other pages ─────────────────────────
 def lab_page():
@@ -1431,9 +1561,9 @@ def build(g):
     G.update(g)
     write_assets()
     SCREEN_PLAN_CACHE = screen_plan().replace('id="fig-plan"', 'id="fig-plan-s"')
-    # The site is two pages. The product, solution, platform, services, security, company, demo and credits pages
+    # The site is the home page, Sadi's page and the Studio's page (kept, and no longer linked from the home page: 2026-12-13). The product, solution, platform, services, security, company, demo and credits pages
     # were withdrawn on 2026-12-06 (credits is kept, bare: the photographs need attribution); their functions are kept above, unbuilt, until the founder says to delete them.
-    vision_page(); inference_page(); credits_page()
+    vision_page(); sadi_page(); inference_page(); credits_page()
     write_all()
     urls = [p for p, _ in PAGES]
     sm = "".join(f"<url><loc>https://vitalops.ai/{u}</loc></url>" for u in urls)
