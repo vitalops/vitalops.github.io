@@ -259,6 +259,21 @@ The trial page (`sadi_trial_page()`), as the founder asked for it on 2026-12-13:
   sentence on later services was cut as too much talk (the founder, 2026-12-13).
 - **The bar** says "Already have an account? Sign in".
 
+**The app** (`app_page()`, `/app/`, styles prefixed `ap-`) is a mock for working on what a customer sees after
+signing in (the founder, 2026-12-13). The rules that hold for it:
+
+- **Nothing in it talks to a server, and no secret is in the code.** The site is static and its source is public,
+  so it cannot check a password. The sign-in page lets any address at vitalops.ai through; other addresses get
+  the "sign in from your terminal" panel as before. **The sign-in script still never reads the password field.**
+  The browser keeps the address only (`localStorage`, `vo-who`); "Sign out" removes it.
+- **The model key's field is never read either.** "Save key" empties the field and flips the status.
+- **Its screens hold only what the server's calls can give a customer's page** (the hub's `sadi/plan.md`, "The
+  wire"): sessions with when each began and was last used, a session's log, whether a model key is set and since
+  when, and the two deletions with the 30-day promise. The sample data has those shapes; a session's title is
+  the first message of its log, since the server's list has no name for a session.
+- **It is not for search engines**: `noindex`, out of the sitemap, and linked from nowhere but the sign-in.
+- The real page is to live at `sadi.vitalops.ai`, with a real sign-in.
+
 **The mascot's eyes** (`SADI_EYES_JS`, on every page that draws the mascot in full: the home page, Sadi's page and
 the two form pages). They follow the pointer, stay on it two seconds after it stops, then come back to the
 visitor. On a form they rest on the end of what is being typed. **Swish the pointer about and it goes dizzy**:

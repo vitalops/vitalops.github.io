@@ -55,7 +55,7 @@ def asset(path):
     h = hashlib.sha1(open(os.path.join(ROOT, path), "rb").read()).hexdigest()[:10]
     return f"{path}?v={h}"
 
-def head(title, desc, root, url, jsonld="", og="og.png"):
+def head(title, desc, root, url, jsonld="", og="og.png", noindex=False):
     css = "".join(f'<link rel="stylesheet" href="{root}{asset(p)}">' for p in ("assets/css/vo.css", "assets/css/pages.css"))
     return f"""<!DOCTYPE html>
 <html lang="en" style="color-scheme:light">
@@ -66,7 +66,7 @@ def head(title, desc, root, url, jsonld="", og="og.png"):
 <title>{title}</title>
 <meta name="description" content="{H.escape(desc)}">
 <link rel="canonical" href="https://vitalops.ai/{url}">
-<meta name="theme-color" content="#f5f6fa">
+<meta name="theme-color" content="#f5f6fa">{'<meta name="robots" content="noindex">' if noindex else ""}
 <link rel="icon" type="image/svg+xml" href="{root}assets/vo-mark.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="{root}assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="{root}assets/icon-192.png">
@@ -159,10 +159,10 @@ def faq(items, title="Questions", h2="What engineering teams ask us"):
 
 PAGES = []
 BARE = set()   # pages whose scripts ask for no icons: each carries only the icons it shows
-def page(path, title, desc, cur, body, faqs=(), demos=(), cta_args=None, ctaband=True, bare=False, og="og.png"):
+def page(path, title, desc, cur, body, faqs=(), demos=(), cta_args=None, ctaband=True, bare=False, og="og.png", noindex=False):
     root = "../" * path.count("/") if path else ""
     if bare:   # the vision page: its own light header and footer, no site nav, no scripts
-        out = head(title, desc, root, path, jsonld(faqs), og) + G["DEFS"] + "__SPRITE__" + bare_top(root, cur)
+        out = head(title, desc, root, path, jsonld(faqs), og, noindex) + G["DEFS"] + "__SPRITE__" + bare_top(root, cur)
         out += '\n<main id="main" tabindex="-1">\n' + body.replace("{R}", root) + "\n</main>\n" + bare_foot(root, cur) + "\n</body>\n</html>\n"
         # CODE-18: the notes in the page's scripts are for whoever edits this file, not for the page
         out = re.sub(r"<script>.*?</script>", lambda m: re.sub(r"/\*.*?\*/\s*", "", m.group(0), flags=re.S), out, flags=re.S)
@@ -1201,6 +1201,8 @@ SD_PAGES = ("sadi", "trial", "signin")
 SADI_NAV = [("how", "How it works"), ("tunes", "Optimizations"), ("carnot", "Carnot"), ("numbers", "Headroom"), ("yours", "Security"), ("questions", "FAQ")]
 
 def bare_top(root, cur=""):
+    if cur == "app":   # the app has its own frame: a side rail, no site bar and no footer
+        return ""
     # Sadi's pages are wider than the home page and carry their actions in the top bar
     w = " sd-w" if cur in SD_PAGES else ""
     nav = ""
@@ -1219,6 +1221,8 @@ def bare_top(root, cur=""):
 </div></header>"""
 
 def bare_foot(root, cur=""):
+    if cur == "app":
+        return ""
     w = (" sd-w" if cur in SD_PAGES else "") + (" sd-slim" if cur in ("trial", "signin") else "")
     return f"""<footer class="vz-foot{w}"><div class="wrap vz-foot-in">
   <nav aria-label="Links"><a href="{root}sadi/">Sadi</a><a href="{CIMO}" target="_blank" rel="noopener">cimo</a><a href="{SCRAMJIT}" target="_blank" rel="noopener">scramjit</a><a href="https://github.com/vitalops" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/vitalopsai" target="_blank" rel="noopener">X</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
@@ -2145,12 +2149,160 @@ def sadi_signin_page():
   var f=document.getElementById('signin');if(!f)return;
   f.addEventListener('submit',function(e){{
     e.preventDefault();
+    var m=document.getElementById('s-email').value.trim().toLowerCase();
+    if(/^[^@\\s]+@vitalops\\.ai$/.test(m)){{try{{localStorage.setItem('vo-who',m);}}catch(x){{}}location.href='{{R}}app/';return;}}
     var d=document.querySelector('.sd-done');f.hidden=true;d.hidden=false;d.focus();
   }});
 }})();</script>"""
     page("sadi/signin/", "Sign in to Sadi | VitalOps",
          "Sign in to Sadi.",
          "signin", body + SADI_EYES_JS, ctaband=False, bare=True, og="og-sadi.png")
+
+# ───────────────────────── the app: what a customer sees after signing in ─────────────────────────
+# A mock, for working on the app's UI (the founder, 2026-12-13). Nothing here talks to a server. The sign-in page
+# lets any address at vitalops.ai through without reading the password, and keeps only that address in the
+# browser. The screens hold what the server's calls can give a customer's page (sadi/plan.md in the hub, "The
+# wire"): the sessions with when each began and was last used, a session's log, whether a model key is set and
+# since when, and the two deletions. The sample data has those shapes. The real page is to live at
+# sadi.vitalops.ai (DECISIONS.md in the hub, 2026-12-13).
+APP_JS = """<script>(function(){
+var who=null;try{who=localStorage.getItem('vo-who');}catch(e){}
+if(!who){location.replace('../sadi/signin/');return;}
+function $(s,r){return (r||document).querySelector(s);}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+$('#ap-mail').textContent=who;$('#ap').hidden=false;
+$('#ap-out').addEventListener('click',function(){try{localStorage.removeItem('vo-who');}catch(e){}location.href='../sadi/signin/';});
+var now=Date.now(),M=6e4,H=36e5,D=864e5;
+var sessions=[
+ {id:'s_4f1c9a2e7b3d80c5a6e1',created:now-6*D-3*H,last:now-2*H,busy:false,log:[
+  {t:now-6*D-3*H,who:'you',files:['serve.py'],text:'One decode step takes 2.69 ms on our H100s. How fast can it go?'},
+  {t:now-6*D-3*H+4*M,who:'Sadi',files:[],text:'I need one measurement from the GPU machine first. Job j-0142 takes about 2 minutes.'},
+  {t:now-6*D-2*H,who:'you',files:['j-0142-results.zip'],text:'The results of job j-0142.'},
+  {t:now-6*D-2*H+6*M,who:'Sadi',files:[],text:'A step cannot go below 1.38 ms on that machine. Two changes should bring you to 1.54 ms.'},
+  {t:now-2*H,who:'you',files:[],text:'Both changes are applied. A step now takes 1.54 ms, with the same tokens.'}]},
+ {id:'s_b07d3e915c2a4f68d1e9',created:now-2*D-5*H,last:now-1*D-1*H,busy:false,log:[
+  {t:now-2*D-5*H,who:'you',files:['serve.py','load.log'],text:'Time to first token doubles when the server is busy. Where does the time go?'},
+  {t:now-2*D-5*H+5*M,who:'Sadi',files:[],text:'I need the timings of one busy minute from the GPU machine. Job j-0157 collects them.'},
+  {t:now-1*D-1*H,who:'you',files:['j-0157-results.zip'],text:'The results of job j-0157.'}]},
+ {id:'s_9a6c1f04e8b25d73c0af',created:now-18*M,last:now-3*M,busy:true,log:[
+  {t:now-18*M,who:'you',files:['engine.py'],text:'We are moving this model to L4s. What should change in the batching?'}]}
+];
+var key={set:true,since:now-6*D-4*H};
+function p2(n){return (n<10?'0':'')+n;}
+function stamp(t){var d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes());}
+function ago(t){var m=Math.round((now-t)/M);if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');var d=Math.round(h/24);return d+(d===1?' day ago':' days ago');}
+function when(t){var s=el('time','',ago(t));s.title=stamp(t);return s;}
+var views=['sessions','key','setup','data'],open=null;
+function show(v){
+  [].forEach.call(document.querySelectorAll('.ap-v'),function(x){x.hidden=x.id!=='v-'+v;});
+  [].forEach.call(document.querySelectorAll('.ap-nav button'),function(b){var on=b.getAttribute('data-v')===(v==='session'?'sessions':v);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  window.scrollTo(0,0);}
+function go(h){if(location.hash!=='#'+h)location.hash=h;else route();}
+function route(){var h=location.hash.slice(1),s=null;
+  sessions.forEach(function(x){if(x.id===h)s=x;});
+  if(s){detail(s);show('session');}else{list();keyView();show(views.indexOf(h)>=0?h:'sessions');}}
+function list(){var box=$('#ap-list');box.textContent='';
+  if(!sessions.length){box.appendChild(el('p','ap-none','This account has no sessions yet.'));return;}
+  var t=el('div','ap-rows'),hd=el('div','ap-row hd');['Session','Begun','Last used'].forEach(function(x){hd.appendChild(el('span','',x));});t.appendChild(hd);
+  sessions.forEach(function(s){var r=el('a','ap-row');r.href='#'+s.id;
+    var a=el('span','ap-s');a.appendChild(el('b','',s.log.length?s.log[0].text:'No messages yet'));
+    var id=el('code','',s.id);a.appendChild(id);if(s.busy)a.appendChild(el('i','ap-busy','Sadi is working'));
+    var b=el('span');b.appendChild(when(s.created));var c=el('span');c.appendChild(when(s.last));
+    r.appendChild(a);r.appendChild(b);r.appendChild(c);t.appendChild(r);});
+  box.appendChild(t);}
+function detail(s){open=s;$('#ap-st').textContent=s.log.length?s.log[0].text:'No messages yet';$('#ap-sid').textContent=s.id;
+  var m=$('#ap-smeta');m.textContent='';m.appendChild(document.createTextNode('Begun '));m.appendChild(when(s.created));m.appendChild(document.createTextNode(', last used '));m.appendChild(when(s.last));
+  var log=$('#ap-log');log.textContent='';
+  s.log.forEach(function(e){var li=el('li','ap-e '+(e.who==='you'?'you':'sadi')),h=el('div','ap-eh');
+    h.appendChild(el('b','',e.who==='you'?'Your agent':'Sadi'));var tm=el('time','',stamp(e.t));h.appendChild(tm);li.appendChild(h);
+    li.appendChild(el('p','',e.text));
+    if(e.files.length){var f=el('div','ap-files');e.files.forEach(function(n){f.appendChild(el('code','',n));});li.appendChild(f);}
+    log.appendChild(li);});
+  if(s.busy){var w=el('li','ap-e sadi wait');w.appendChild(el('p','','Sadi is working on this message.'));log.appendChild(w);}
+  var del=$('#ap-del');del.disabled=s.busy;$('#ap-delwhy').hidden=!s.busy;confirmOff('#ap-delc');}
+function confirmOff(q){$(q).hidden=true;}
+$('#ap-del').addEventListener('click',function(){$('#ap-delc').hidden=false;$('#ap-delyes').focus();});
+$('#ap-delno').addEventListener('click',function(){confirmOff('#ap-delc');});
+$('#ap-delyes').addEventListener('click',function(){sessions=sessions.filter(function(x){return x!==open;});go('sessions');});
+function keyView(){$('#ap-keyon').hidden=!key.set;$('#ap-keyoff').hidden=key.set;if(key.set)$('#ap-keysince').textContent=stamp(key.since);
+  $('#ap-keysave').textContent=key.set?'Replace key':'Save key';}
+$('#ap-keyform').addEventListener('submit',function(e){e.preventDefault();e.target.reset();key={set:true,since:Date.now()};keyView();});
+$('#ap-keyrm').addEventListener('click',function(){key={set:false,since:0};keyView();});
+$('#ap-wipe').addEventListener('click',function(){$('#ap-wipec').hidden=false;$('#ap-wipeyes').focus();});
+$('#ap-wipeno').addEventListener('click',function(){confirmOff('#ap-wipec');});
+$('#ap-wipeyes').addEventListener('click',function(){sessions=[];key={set:false,since:0};confirmOff('#ap-wipec');$('#ap-wiped').hidden=false;});
+[].forEach.call(document.querySelectorAll('.ap-nav button'),function(b){b.addEventListener('click',function(){go(b.getAttribute('data-v'));});});
+window.addEventListener('hashchange',route);route();
+})();</script>"""
+
+def app_page():
+    def cmd(t):
+        return f'<span class="sd-l c"><b>$</b><span>{t}</span></span>'
+    term = ('<figure class="sd-term" role="img" aria-label="A terminal: pip install vitalops, then vitalops sadi login, then vitalops sadi install.">'
+            '<span class="sd-term-bar"><i></i><i></i><i></i><em>terminal</em></span><span class="sd-term-b">'
+            + cmd("pip install vitalops") + cmd("vitalops sadi login") + cmd("vitalops sadi install") + '</span></figure>')
+    body = SADI_DEFS + f"""<div class="ap" id="ap" hidden>
+<aside class="ap-side">
+  <a class="logo" href="{{R}}" aria-label="VitalOps home"><svg aria-hidden="true"><use href="#vo-logo"/></svg>VitalOps</a>
+  <nav class="ap-nav" aria-label="Sadi">
+    <span class="ap-prod">{sadi_flame()}Sadi</span>
+    <button type="button" data-v="sessions">Sessions</button>
+    <button type="button" data-v="key">Model key</button>
+    <button type="button" data-v="setup">Set up</button>
+    <button type="button" data-v="data">Your data</button>
+  </nav>
+  <div class="ap-who"><span id="ap-mail"></span><button type="button" id="ap-out">Sign out</button></div>
+</aside>
+<div class="ap-main">
+  <section class="ap-v" id="v-sessions">
+    <h1>Sessions</h1>
+    <p class="ap-lede">One session per project. Your agent starts one the first time it asks Sadi something from that folder.</p>
+    <div id="ap-list"></div>
+  </section>
+  <section class="ap-v" id="v-session" hidden>
+    <a class="ap-back" href="#sessions">All sessions</a>
+    <h1 id="ap-st"></h1>
+    <p class="ap-lede"><code id="ap-sid"></code><span id="ap-smeta"></span></p>
+    <ol class="ap-log" id="ap-log"></ol>
+    <div class="ap-act">
+      <button type="button" class="ap-danger" id="ap-del">Delete session</button>
+      <span id="ap-delwhy" hidden>Sadi is still working on the last message. Delete the session when its reply is in.</span>
+      <div class="ap-confirm" id="ap-delc" hidden><p>This deletes the session with its files, jobs and results. It is gone from Sadi at once, and from older copies and backups within 30 days.</p>
+      <button type="button" class="ap-danger on" id="ap-delyes">Delete it</button><button type="button" class="sd-btn s sm" id="ap-delno">Cancel</button></div>
+    </div>
+  </section>
+  <section class="ap-v" id="v-key" hidden>
+    <h1>Model key</h1>
+    <p class="ap-lede">Sadi's work on your messages runs on your own Anthropic API key. Anthropic bills you for what it uses.</p>
+    <div class="ap-card" id="ap-keyon"><p>Sadi has your Anthropic API key, set <b id="ap-keysince"></b>.</p><button type="button" class="sd-btn s sm" id="ap-keyrm">Remove key</button></div>
+    <div class="ap-card" id="ap-keyoff" hidden><p>Sadi has no Anthropic API key for this account. It cannot work on a message until one is set.</p></div>
+    <form class="ap-form" id="ap-keyform" autocomplete="off">
+      <label for="ap-keyin">Anthropic API key</label>
+      <div><input type="password" id="ap-keyin" autocomplete="off" required><button class="sd-btn p sm" type="submit" id="ap-keysave">Save key</button></div>
+      <p>Sadi tries the key with one call that spends no tokens, and stores it only if Anthropic accepts it. From a terminal: <code>vitalops sadi key set</code>.</p>
+    </form>
+  </section>
+  <section class="ap-v" id="v-setup" hidden>
+    <h1>Set up</h1>
+    <p class="ap-lede">On the laptop where your coding agent runs. The client needs Python 3.9 or later and nothing else.</p>
+    {term}
+    <p class="ap-note"><code>login</code> asks for your token; it came in our email when the account was set up. <code>install</code> writes a skill file for Claude Code, or for Codex with <code>--agent codex</code>. If you lost your token, write to <a href="mailto:{MAIL}">{MAIL}</a>.</p>
+  </section>
+  <section class="ap-v" id="v-data" hidden>
+    <h1>Your data</h1>
+    <p class="ap-lede">Sadi keeps what your agent sends: messages, attached files, and the results of jobs. You can delete one session on its page, or everything here.</p>
+    <div class="ap-card col">
+      <p><b>Delete everything</b>Every session, with its files, jobs and results, and your Anthropic API key. Your account stays, so you can go on. It is gone from Sadi at once, and from older copies and backups within 30 days.</p>
+      <button type="button" class="ap-danger" id="ap-wipe">Delete everything</button>
+      <div class="ap-confirm" id="ap-wipec" hidden><p>This cannot be undone.</p><button type="button" class="ap-danger on" id="ap-wipeyes">Yes, delete everything</button><button type="button" class="sd-btn s sm" id="ap-wipeno">Cancel</button></div>
+      <p class="ap-ok" id="ap-wiped" role="status" hidden>Everything is deleted.</p>
+    </div>
+  </section>
+</div>
+</div>
+<noscript><p style="padding:24px">The app needs JavaScript.</p></noscript>"""
+    page("app/", "VitalOps", "Your VitalOps account.", "app", body + APP_JS, ctaband=False, bare=True, og="og-sadi.png", noindex=True)
+
 
 def build(g):
     global SCREEN_PLAN_CACHE
@@ -2159,8 +2311,8 @@ def build(g):
     SCREEN_PLAN_CACHE = screen_plan().replace('id="fig-plan"', 'id="fig-plan-s"')
     # The site is the home page, Sadi's page and the Studio's page (kept, and no longer linked from the home page: 2026-12-13). The product, solution, platform, services, security, company, demo and credits pages
     # were withdrawn on 2026-12-06 (credits is kept, bare: the photographs need attribution); their functions are kept above, unbuilt, until the founder says to delete them.
-    vision_page(); sadi_page(); sadi_trial_page(); sadi_signin_page(); inference_page(); credits_page()
+    vision_page(); sadi_page(); sadi_trial_page(); sadi_signin_page(); app_page(); inference_page(); credits_page()
     write_all()
-    urls = [p for p, _ in PAGES]
+    urls = [p for p, _ in PAGES if p != "app/"]   # the app is a mock behind the sign-in: not for search engines
     sm = "".join(f"<url><loc>https://vitalops.ai/{u}</loc></url>" for u in urls)
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
