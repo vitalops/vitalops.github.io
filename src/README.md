@@ -106,6 +106,12 @@ Its parts, and where each lives:
   edge it read as a mistake. **On the first screen it stands at the window's bottom right corner, in front**
   (the founder, who was shown it on the top edge and at the bottom left and chose this). The window's content
   makes no room for it; only the session's last line wraps early. It sways and blinks in CSS.
+- **On the first screen the mascot is a button** (`sadi_why()`). Pointing at it, focusing it or tapping it opens
+  a card titled "Why this name?" with a portrait of Sadi Carnot. The story is the founder's (2026-12-13): the
+  compiler was named Carnot because it closes the gap between a GPU kernel and the ideal one, and the product
+  people talk to got his first name. The portrait is Boilly's painting of 1813, in the public domain, from
+  Wikimedia Commons (`assets/photos/sadi-carnot.webp`, listed in `photo_credits.json`). The card opens with CSS
+  alone; the script adds a tap to pin it and Escape to close it.
 - **The top bar on Sadi's page stays at the top of the window and lists the page's sections** (`SADI_NAV`,
   `SADI_NAV_JS`): How it works, Optimizations, Carnot, Results, Security, FAQ. They are the plain names a product
   page's bar carries; a first set that repeated the old labels ("What it tunes", "Behind Sadi", "On your

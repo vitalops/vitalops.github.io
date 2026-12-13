@@ -159,5 +159,12 @@
   "author": "NVIDIA product image",
   "license": "NVIDIA product image, used for identification",
   "page": "https://www.nvidia.com/en-us/data-center/l40s/"
+ },
+ {
+  "file": "sadi-carnot.webp",
+  "title": "Sadi Carnot, painted in 1813",
+  "author": "Louis-Léopold Boilly",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Sadi_Carnot.jpeg"
  }
 ]

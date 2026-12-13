@@ -1395,6 +1395,27 @@ def sadi_mark(slug):
         return f'<svg class="lg" viewBox="0 0 24 24"><path fill="#232F3E" d="{d[:k]}"/><path fill="#FF9900" d="{d[k:]}"/></svg>'
     return G["lg"](slug, "", True).replace('<svg class="lg"', f'<svg class="lg" style="color:{SADI_MARK_HEX[slug]}"')
 
+def sadi_why():
+    """The first screen's mascot, and the card it shows when it is pointed at, focused or tapped: why the product is
+    called Sadi. The story is the founder's (2026-12-13): the compiler was named Carnot because it closes the gap
+    to the ideal case of a GPU kernel, and the product people talk to got Sadi Carnot's first name. The portrait is
+    Boilly's of 1813, in the public domain, from Wikimedia Commons; it is listed on the credits page. The card
+    opens with CSS alone; the script adds a tap to pin it and Escape to close it."""
+    return ('<button type="button" class="sd-who" aria-expanded="false" aria-controls="sd-why" aria-label="Sadi, a small blue flame with a face. Why this name?">'
+            + sadi_flame(big=True, deco=True) + '</button>'
+            '<div class="sd-pop" id="sd-why" role="note">'
+            '<img src="{R}assets/photos/sadi-carnot.webp" width="84" height="105" alt="Sadi Carnot as a young man, in a dark uniform with red piping" loading="lazy">'
+            '<div><h3>Why this name?</h3>'
+            '<p>In 1824 Sadi Carnot worked out the most work any heat engine can give. No engine beats that limit. '
+            'Our compiler closes the gap between a GPU kernel and the best that kernel could be, so we called it Carnot. '
+            'When the product you talk to needed a name, we used his first name.</p>'
+            '<small>Sadi Carnot (1796–1832), painted by Louis-Léopold Boilly in 1813.</small></div></div>'
+            "<script>(function(){var b=document.querySelector('.sd-who'),p=document.getElementById('sd-why');if(!b||!p)return;"
+            "function set(on){p.classList.toggle('on',on);b.setAttribute('aria-expanded',on?'true':'false');}"
+            "b.addEventListener('click',function(){set(!p.classList.contains('on'));});"
+            "document.addEventListener('click',function(e){if(!b.contains(e.target)&&!p.contains(e.target))set(false);});"
+            "document.addEventListener('keydown',function(e){if(e.key==='Escape'){set(false);b.blur();}});})();</script>")
+
 def sadi_locked_out():
     """The picture for "Sadi has no way in". One dark room: the customer's side. Sadi is outside it, at a barred
     window in the wall. Inside are the customer's machines and the customer's agent, drawn as a small prompt.
@@ -1589,7 +1610,7 @@ def sadi_page():
     <p class="sd-say"><b>Sadi</b> is an inference expert that your coding agent talks to. You keep working in Claude Code, or whichever agent you use. It asks Sadi how fast your model can run on your GPU, and what to change to get there.</p>
     <div class="sd-cta"><a class="sd-btn p" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn s" href="#how">How it works</a></div>
   </div>
-  <div class="sd-stage">{sadi_term()}{sadi_flame(big=True)}</div>
+  <div class="sd-stage">{sadi_term()}{sadi_why()}</div>
 </div>
 <div class="wrap"><div class="sd-with"><span class="sd-with-k">Works with</span><ul>{"".join(f'<li>{G["lg"](m, "", True)}{n}</li>' for m, n in SADI_AGENTS)}</ul><span class="sd-with-n">and any agent that can run a shell command</span></div></div>
 </section>"""
