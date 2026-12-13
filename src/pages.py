@@ -1497,7 +1497,7 @@ def sadi_page():
              + box("lap", "Your laptop", marks(*(m for m, _ in SADI_AGENTS)), "your coding agent", "the vitalops client")
              + link("h", "questions, files, job results", "answers, jobs")
              + box("sadi dark", "Sadi", sadi_flame(), "answers your agent", "uses Carnot")
-             + '<div class="sd-link v"><span class="sd-ln both"><i></i><em>jobs and results, over SSH</em></span></div>'
+             + '<div class="sd-link v"><span class="sd-ln both"><i></i><em>SSH</em></span></div>'
              + box("gpu", "Your GPU machine", marks("amazonwebservices", "microsoftazure", "googlecloud", "modal"), "your model and its server", "jobs run here, in any cloud or your own racks")
              + '<p class="sd-none">Sadi has no line to this machine. Your agent carries each job there and brings the results back.</p>'
              '</div>')
