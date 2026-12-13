@@ -1106,10 +1106,12 @@ body.nav-open{overflow:hidden}
 .sd-who:hover+.sd-pop,.sd-who:focus-visible+.sd-pop,.sd-pop:hover,.sd-pop.on{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s}
 .sd-pop::after{content:"";position:absolute;right:38px;bottom:-7px;width:12px;height:12px;background:#fff;border:solid var(--line);border-width:0 1px 1px 0;transform:rotate(45deg)}
 .sd-pop::before{content:"";position:absolute;left:0;right:0;bottom:-20px;height:20px}
-.sd-pop img{flex:none;width:84px;height:105px;border-radius:9px;object-fit:cover;background:#2a2f3a}
+/* the picture's credit sits under the picture, small and a shade lighter than the story (the founder, 2026-12-13) */
+.sd-pop figure{flex:none;width:84px;margin:0}
+.sd-pop img{display:block;width:100%;height:auto;border-radius:9px;background:#2a2f3a}
+.sd-pop figcaption{margin-top:6px;font-size:10px;line-height:1.35;color:#6b7790}
 .sd-pop h3{margin:1px 0 0;font-size:15.5px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
 .sd-pop p{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}
-.sd-pop small{display:block;margin-top:8px;font-size:12px;line-height:1.4;color:var(--ink3)}
 @media (max-width:1260px){.sd-who{right:-12px;width:104px}.sd-pop{right:-12px;bottom:108px;}.sd-pop::after{right:46px}}
 @media (prefers-reduced-motion:reduce){.sd-who,.sd-pop{transition:none!important}}
 @media (prefers-reduced-motion:no-preference){
@@ -1430,7 +1432,7 @@ body.nav-open{overflow:hidden}
   .sd-term{font-size:12px}
   .sd-m.big{right:-8px;bottom:-18px;width:88px}
   .sd-who{right:-8px;bottom:-18px;width:88px}.sd-pop{right:-4px;bottom:84px}.sd-pop::after{right:32px}
-  .sd-pop img{width:68px;height:85px}
+  .sd-pop figure{width:72px}
   .sd-stage .sd-l:last-child{padding-right:60px}
   .sd-desk{--t:15px}.sd-desk[data-m="tpm"]{--t:10px}.sd-desk[data-m="tpt"]{--t:8.5px}
   .sd-tab{padding:8px 12px;font-size:13.5px}

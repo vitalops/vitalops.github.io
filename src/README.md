@@ -110,7 +110,8 @@ Its parts, and where each lives:
   a card titled "Why this name?" with a portrait of Sadi Carnot. The story is the founder's (2026-12-13): the
   compiler was named Carnot because it closes the gap between a GPU kernel and the ideal one, and the product
   people talk to got his first name. The portrait is Boilly's painting of 1813, in the public domain, from
-  Wikimedia Commons (`assets/photos/sadi-carnot.webp`, listed in `photo_credits.json`). The card opens with CSS
+  Wikimedia Commons (`assets/photos/sadi-carnot.webp`, listed in `photo_credits.json`). Its credit sits under the
+  picture, small and a shade lighter than the story (the founder). The card opens with CSS
   alone; the script adds a tap to pin it and Escape to close it.
 - **The Carnot curve** is the site's one ornament (the founder, 2026-12-13: "here and there as abstract art, keep
   it subtle", and as the border of some panels "instead plain rectangles with round corners"). It is the graph of
