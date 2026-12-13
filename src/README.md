@@ -105,9 +105,10 @@ Its parts, and where each lives:
 - **The locked-out picture** (`sadi_locked_out()`) sits under "Sadi has no way in": the customer's machines
   behind a locked door and the mascot outside it.
 - **`sadi/trial/`** (`sadi_trial_page()`) is the form behind every "Start free trial". A trial starts by
-  onboarding: a person sets the account up and writes back. The form sends its fields as JSON to `TRIAL_POST`.
-  While that is empty the form opens an email to `hello@vitalops.ai` with the answers filled in, a stopgap. A
-  hidden field that people leave empty catches the simplest robots. Under the form is the way to book a call.
+  onboarding: a person sets the account up and writes back. The form opens the visitor's mail client with an
+  email to `hello@vitalops.ai`, their answers filled in, and says so under its button. Cadmium's site does the
+  same, and the founder pointed there (2026-12-13). The site has no backend. Under the form is the way to book a
+  call.
 - **`sadi/signin/`** (`sadi_signin_page()`) is where "Sign in" leads. Sadi has no web console, so the page shows
   how an account signs in: `vitalops sadi login` in a terminal, with the client's own prompt. It takes no
   password and has no login box. If a console is built, the link moves to it.

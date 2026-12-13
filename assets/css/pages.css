@@ -1154,6 +1154,7 @@ body.nav-open{overflow:hidden}
 .sd-cn{align-items:center}
 .sd-cn .sd-lede+.sd-lede{margin-top:14px}
 .sd-cn .cs-side{min-width:0}
+.sd-cn .cs-h{flex-wrap:wrap;gap:4px 12px}
 .sd-cn .cs-cvs{min-height:260px}
 /* the mascot, locked out of the customer's machines */
 .sd-out{display:block;width:100%;max-width:400px;height:auto;margin-top:clamp(26px,4vw,40px);overflow:visible;font:500 10.5px var(--mono)}
@@ -1202,6 +1203,7 @@ body.nav-open{overflow:hidden}
 .sd-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .sd-form .sd-btn{justify-content:center;margin-top:4px;padding:14px 18px;font-size:15.5px;cursor:pointer}
 .sd-form .sd-btn[disabled]{opacity:.6;cursor:default}
+.sd-form-note{margin:-2px 0 0;text-align:center;font-size:13.5px;line-height:1.45;color:var(--ink3)}.sd-form-note a{color:var(--ink2);text-decoration:underline}
 .sd-form-msg{margin:0;font-size:14px;line-height:1.45;color:var(--ink3)}.sd-form-msg:empty{display:none}
 .sd-form-msg.err{color:#b42318}.sd-form-msg a{color:inherit;text-decoration:underline}
 .sd-done h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em;color:var(--ink)}

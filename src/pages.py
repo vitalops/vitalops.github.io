@@ -10,9 +10,9 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOOK = "https://calendly.com/abhijith-vitalops/30min"
 MAIL = "hello@vitalops.ai"
-# Where the trial form on sadi/trial/ sends what a visitor typed, as JSON. While it is empty the form opens an
-# email to MAIL with the answers filled in, for the visitor to send: a stopgap until the founder says where
-# requests should land. The build says which of the two it built.
+# The trial form on sadi/trial/ opens the visitor's mail client with an email to MAIL, their answers filled in,
+# as the form on Cadmium's site does (the founder pointed there, 2026-12-13). The site has no backend. If one is
+# ever wanted, put its address here and the form sends its fields there as JSON instead.
 TRIAL_POST = ""
 G = {}
 
@@ -1662,10 +1662,7 @@ def write_assets():
 
 def sadi_trial_page():
     """The form behind "Start free trial". A trial starts by onboarding: a person here sets the account up and
-    writes back. The form sends its fields as JSON to TRIAL_POST; a hidden field that people leave empty catches
-    the simplest robots."""
-    if not TRIAL_POST:
-        print("NOTE: TRIAL_POST is empty, so the trial form opens an email draft to", MAIL)
+    writes back. The form opens the visitor's mail client with their answers (see TRIAL_POST)."""
     def field(name, label, kind="text", ac="", req=True, ph="", area=False):
         opt = "" if req else "<em>optional</em>"
         attrs = f'name="{name}" id="t-{name}"' + (f' autocomplete="{ac}"' if ac else "") + (" required" if req else "") + (f' placeholder="{ph}"' if ph else "")
@@ -1678,9 +1675,10 @@ def sadi_trial_page():
             + field("agent", "Your coding agent", req=False, ph="Claude Code")
             + '<label class="sd-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>'
             + '<button class="sd-btn p" type="submit">Start free trial</button>'
+            + ("" if TRIAL_POST else f'<p class="sd-form-note">Opens your mail client addressed to <a href="mailto:{MAIL}">{MAIL}</a>.</p>')
             + '<p class="sd-form-msg" role="status" aria-live="polite"></p></form>'
             + ('<div class="sd-done" hidden tabindex="-1"><h2>Your request is in</h2><p>We write back to <b></b>, usually within a working day.</p></div>' if TRIAL_POST else
-               f'<div class="sd-done" hidden tabindex="-1"><h2>One step left</h2><p>An email to {MAIL} with your answers has opened in your mail program. Send it, and we write back to <b></b>, usually within a working day.</p>'
+               f'<div class="sd-done" hidden tabindex="-1"><h2>One step left</h2><p>An email to {MAIL} with your answers has opened in your mail client. Send it, and we write back to <b></b>, usually within a working day.</p>'
                f'<p>If no email opened, write to <a href="mailto:{MAIL}">{MAIL}</a>.</p></div>'))
     body = SADI_DEFS + f"""<div class="sd"><section class="sd-try"><div class="wrap sd-try-in">
   <div>
