@@ -249,7 +249,8 @@ The trial page (`sadi_trial_page()`), as the founder asked for it on 2026-12-13:
 - **The address.** A grey line under "Work email" says a work or school address has a better chance of a trial.
   An address at a domain anyone can sign up at (`OPEN_MAIL`, whole domains only) is still accepted: the line
   turns amber, and the mascot frowns and shakes its head once.
-- **The account is a VitalOps account**, not a Sadi account, and the page says it will work for later services.
+- **The account is a VitalOps account**, not a Sadi account. The page says no more about it than the name: a
+  sentence on later services was cut as too much talk (the founder, 2026-12-13).
 - **The bar** says "Already have an account? Sign in".
 
 **The mascot's eyes** (`SADI_EYES_JS`, on every page that draws the mascot in full: the home page, Sadi's page and

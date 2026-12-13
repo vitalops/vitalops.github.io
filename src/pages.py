@@ -2073,7 +2073,7 @@ def sadi_trial_page():
     body = SADI_DEFS + f"""<div class="sd"><section class="sd-try"><div class="wrap sd-try-in">
   <div class="sd-try-t">
     <h1>Start your free trial</h1>
-    <p class="sd-say">Tell us what you run. We set up your VitalOps account and write back, usually within a working day. The same account will work for the services we add after <a href="{{R}}sadi/">Sadi</a>.</p>
+    <p class="sd-say">Tell us what you run. We set up your VitalOps account and write back, usually within a working day.</p>
     <ul class="sd-keeps">
       <li>The trial has every capability, up to a usage limit.</li>
       <li>Sadi's agent runs on your own Anthropic API key. Anthropic bills you for what it uses.</li>
