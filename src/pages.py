@@ -55,7 +55,7 @@ def asset(path):
     h = hashlib.sha1(open(os.path.join(ROOT, path), "rb").read()).hexdigest()[:10]
     return f"{path}?v={h}"
 
-def head(title, desc, root, url, jsonld=""):
+def head(title, desc, root, url, jsonld="", og="og.png"):
     css = "".join(f'<link rel="stylesheet" href="{root}{asset(p)}">' for p in ("assets/css/vo.css", "assets/css/pages.css"))
     return f"""<!DOCTYPE html>
 <html lang="en" style="color-scheme:light">
@@ -76,11 +76,11 @@ def head(title, desc, root, url, jsonld=""):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{H.escape(desc)}">
 <meta property="og:url" content="https://vitalops.ai/{url}">
-<meta property="og:image" content="https://vitalops.ai/assets/og.png">
+<meta property="og:image" content="https://vitalops.ai/assets/{og}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@vitalopsai">
-<meta name="twitter:image" content="https://vitalops.ai/assets/og.png">
+<meta name="twitter:image" content="https://vitalops.ai/assets/{og}">
 {jsonld}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -159,11 +159,13 @@ def faq(items, title="Questions", h2="What engineering teams ask us"):
 
 PAGES = []
 BARE = set()   # pages whose scripts ask for no icons: each carries only the icons it shows
-def page(path, title, desc, cur, body, faqs=(), demos=(), cta_args=None, ctaband=True, bare=False):
+def page(path, title, desc, cur, body, faqs=(), demos=(), cta_args=None, ctaband=True, bare=False, og="og.png"):
     root = "../" * path.count("/") if path else ""
     if bare:   # the vision page: its own light header and footer, no site nav, no scripts
-        out = head(title, desc, root, path, jsonld(faqs)) + G["DEFS"] + "__SPRITE__" + bare_top(root, cur)
+        out = head(title, desc, root, path, jsonld(faqs), og) + G["DEFS"] + "__SPRITE__" + bare_top(root, cur)
         out += '\n<main id="main" tabindex="-1">\n' + body.replace("{R}", root) + "\n</main>\n" + bare_foot(root, cur) + "\n</body>\n</html>\n"
+        # CODE-18: the notes in the page's scripts are for whoever edits this file, not for the page
+        out = re.sub(r"<script>.*?</script>", lambda m: re.sub(r"/\*.*?\*/\s*", "", m.group(0), flags=re.S), out, flags=re.S)
         PAGES.append((path, out)); BARE.add(path); return
     out = head(title, desc, root, path, jsonld(faqs)) + G["DEFS"] + "__SPRITE__" + nav(root, cur)
     out += '\n<main id="main" tabindex="-1">\n' + body.replace("{R}", root) + (faq(faqs) if faqs else "") + (cta(*(cta_args or ())) if ctaband else "") + "\n</main>\n" + footer(root)
@@ -1066,11 +1068,11 @@ def carnot_stage(cap):
     blocks of a chip, a solver runs over it, and machine code comes out. A script sets the class st-0 to st-3
     (pages.js on the Studio's page, a few lines of its own on Sadi's). Values are sample figures for a GPU of the
     H100's class. Shared by the Studio's page and Sadi's."""
-    toks = [("hbm.read", "3.2 TB/s", 6, 14, 4, 12, 13, 34), ("hbm.size", "80 GB", 30, 70, 4, 54, 13, 34),
-            ("nvlink", "450 GB/s", 62, 6, 83, 12, 13, 34), ("launch", "2.4 µs", 64, 84, 83, 54, 13, 34),
-            ("l2.read", "9.6 TB/s", 44, 40, 20, 45, 29.5, 10), ("l2.size", "50 MB", 6, 44, 50.5, 45, 29.5, 10),
-            ("sm.count", "132", 52, 14, 20, 11, 14, 31), ("fma", "2 /cy", 26, 28, 35, 11, 14, 31), ("tensor", "1,024 /cy", 40, 58, 50, 11, 14, 31), ("clock", "1.98 GHz", 66, 34, 65, 11, 14, 31),
-            ("smem", "228 KB", 4, 80, 20, 58, 14, 31), ("smem.lat", "29 cy", 46, 88, 35, 58, 14, 31), ("regs", "64 K", 34, 4, 50, 58, 14, 31), ("warps", "64 /SM", 68, 62, 65, 58, 14, 31)]
+    toks = [("hbm.read", "3.2 TB/s", 4, 6, 4, 12, 13, 34), ("hbm.size", "80 GB", 6, 62, 4, 54, 13, 34),
+            ("nvlink", "450 GB/s", 68, 8, 83, 12, 13, 34), ("launch", "2.4 µs", 38, 79, 83, 54, 13, 34),
+            ("l2.read", "9.6 TB/s", 36, 41, 20, 45, 29.5, 10), ("l2.size", "50 MB", 3, 44, 50.5, 45, 29.5, 10),
+            ("sm.count", "132", 39, 22, 20, 11, 14, 31), ("fma", "2 /cy", 7, 25, 35, 11, 14, 31), ("tensor", "1,024 /cy", 66, 46, 50, 11, 14, 31), ("clock", "1.98 GHz", 67, 27, 65, 11, 14, 31),
+            ("smem", "228 KB", 4, 81, 20, 58, 14, 31), ("smem.lat", "29 cy", 37, 60, 35, 58, 14, 31), ("regs", "64 K", 37, 4, 50, 58, 14, 31), ("warps", "64 /SM", 69, 65, 65, 58, 14, 31)]
     tk = "".join(f'<i class="tk" style="--x:{x};--y:{y};--gx:{gx};--gy:{gy};--gw:{gw};--gh:{gh};--d:{k * .17:.2f}s"><u>{n}</u><b>{v}</b></i>' for k, (n, v, x, y, gx, gy, gw, gh) in enumerate(toks))
     flow = ('<svg class="cs-sv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
             '<rect class="die" x="18" y="7" width="64" height="86" rx="2"/>'
@@ -1196,7 +1198,7 @@ SD_PAGES = ("sadi", "trial", "signin")
 # section in view (the founder, 2026-12-13: with the small labels over the headings gone and nothing in their
 # place, "the site reads like a flat text file"). The names are the plain ones a product page's bar carries. The
 # first set repeated the old labels ("What it tunes", "Behind Sadi", "On your machines"); he found them cringey.
-SADI_NAV = [("how", "How it works"), ("tunes", "Optimizations"), ("carnot", "Carnot"), ("numbers", "Results"), ("yours", "Security"), ("questions", "FAQ")]
+SADI_NAV = [("how", "How it works"), ("tunes", "Optimizations"), ("carnot", "Carnot"), ("numbers", "Headroom"), ("yours", "Security"), ("questions", "FAQ")]
 
 def bare_top(root, cur=""):
     # Sadi's pages are wider than the home page and carry their actions in the top bar
@@ -1409,7 +1411,7 @@ def sadi_why():
             '<div class="sd-pop" id="sd-why" role="note">'
             '<figure><img src="{R}assets/photos/sadi-carnot.webp" width="84" height="105" alt="Sadi Carnot as a young man, in a dark uniform with red piping" loading="lazy">'
             '<figcaption>Sadi Carnot, 1796–1832. Painted by Louis-Léopold Boilly, 1813.</figcaption></figure>'
-            '<h3>Why this name?</h3>'
+            '<p class="sd-pop-t">Why this name?</p>'
             '<p>In 1824 Sadi Carnot worked out the most work any heat engine can give. No engine beats that limit. '
             'Our compiler closes the gap between a GPU kernel and the best that kernel could be, so we called it Carnot. '
             'When the product you talk to needed a name, we used his first name.</p></div>'
@@ -1429,7 +1431,7 @@ def sadi_locked_out():
     bars = "".join(f'<path d="M{x} 38V186"/>' for x in range(30, 151, 20))
     rows = "".join(
         f'<rect x="292" y="{y}" width="130" height="26" rx="6" fill="#131a33" stroke="#232b45"/>'
-        f'<text x="302" y="{y + 17}" fill="#cbd5e1">h100-prod-0{k + 1}</text><circle class="sd-led" cx="409" cy="{y + 13}" r="3" fill="#4ade80"/>'
+        f'<text x="302" y="{y + 17}" fill="#cbd5e1">h100-prod-0{k + 1}</text>'
         for k, y in enumerate((44, 80, 116)))
     job, done = ("#3f5cf6", "M-4 -4h8M-4 0h8M-4 4h5"), ("#16a34a", "M-4 0l3 3 5 -6")
     paper = lambda cls, kind: (f'<g class="sd-doc {cls}"><rect x="-8" y="-10" width="16" height="20" rx="3" fill="#fff" stroke="{kind[0]}" stroke-width="1.5"/>'
@@ -1453,7 +1455,7 @@ def sadi_locked_out():
             + rows +
             # the customer's agent, which does the carrying
             '<g class="sd-ag"><rect width="34" height="26" rx="7" fill="#fff"/><text class="sd-ag-t" x="17" y="17.5" text-anchor="middle" fill="#3f5cf6">&gt;_</text>'
-            '<text x="17" y="43" text-anchor="middle" fill="#8b96ad">your agent</text>' + paper("cgo", job) + paper("cback", done) + '</g></svg>')
+            '<text class="sd-out-k" x="17" y="43" text-anchor="middle" fill="#98a2b9">your agent</text>' + paper("cgo", job) + paper("cback", done) + '</g></svg>')
 
 # One session in the customer's own coding agent. u: what the person typed; a: the agent's own words;
 # t: a command the agent ran, the first line of what it printed (Sadi's reply), and how many more lines Claude Code
@@ -1667,8 +1669,8 @@ def sadi_tunes():
              + "".join(f'<i class="ln l{n}"><b></b><s></s></i>' for n in range(2, 8))
              + '<span class="win"><em class="mk">one minute</em></span><span class="usr"><em class="mk">requests on one GPU</em></span>')
     return f"""<section class="sd-sec" id="tunes"><div class="wrap">
-  <h2>Name the number. Sadi works back to the change.</h2>
-  <p class="sd-lede">Pick the number you want to move. Sadi works out which knobs move it on your chip, and your agent turns them.</p>
+  <h2>The numbers Sadi moves, and the knobs it turns</h2>
+  <p class="sd-lede">Pick a number to see what changes for your requests. Sadi works out the settings for your chip, and your agent applies them.</p>
   <div class="sd-desk" id="sd-desk" data-m="{m0}">
     {KC_DESK}
     <div class="sd-tabs">{tabs}</div>
@@ -1698,7 +1700,7 @@ kn.forEach(function(b){{
 /* until someone touches it, it steps through the numbers while it is in view */
 if(still||!('IntersectionObserver' in window))return;
 new IntersectionObserver(function(es){{es.forEach(function(e){{
-  if(e.isIntersecting&&!auto&&!mine)auto=setInterval(function(){{pick((i+1)%tabs.length);}},4200);else if(!e.isIntersecting)stop();}});}},{{threshold:.35}}).observe(t);
+  if(e.isIntersecting&&!auto&&!mine)auto=setInterval(function(){{pick((i+1)%tabs.length);if(i===0){{mine=true;stop();}}}},4200);else if(!e.isIntersecting)stop();}});}},{{threshold:.35}}).observe(t);
 }})();</script>"""
 
 # The top bar's script on Sadi's page: a line under the bar once the page has moved, and a mark on the link of the
@@ -1720,13 +1722,13 @@ def sadi_page():
     cmd = lambda *lines: '<code class="sd-cmd">' + "\n".join(f"<b>$</b> {l}" for l in lines) + "</code>"
     hero = f"""<section class="sd-hero"><div class="wrap sd-hero-in">
   <div class="sd-hero-t">
-    <h1>Your model, as fast as <em>your GPU allows</em></h1>
-    <p class="sd-say"><b>Sadi</b> is an inference expert that your coding agent talks to. You keep working in Claude Code, or whichever agent you use. It asks Sadi how fast your model can run on your GPU, and what to change to get there.</p>
+    <h1>Your model, as fast as your GPU allows</h1>
+    <p class="sd-say"><b>Sadi</b> is an inference expert that your coding agent talks to. You keep working in Claude Code, or whichever agent you use. Your agent asks Sadi how fast your model can run on your GPU, and what to change to get there.</p>
     <div class="sd-cta"><a class="sd-btn p" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn s" href="#how">How it works</a></div>
   </div>
   <div class="sd-stage">{sadi_term()}{sadi_why()}</div>
 </div>
-<div class="wrap"><div class="sd-with"><span class="sd-with-k">Works with</span><ul>{"".join(f'<li>{G["lg"](m, "", True)}{n}</li>' for m, n in SADI_AGENTS)}</ul><span class="sd-with-n">and any agent that can run a shell command</span></div></div>
+<div class="wrap"><div class="sd-with"><span class="sd-with-k">Works with</span><ul>{"".join(f'<li>{G["lg"](m, "", True)}{n}</li>' for m, n in SADI_AGENTS).replace('<svg ', '<svg aria-hidden="true" ')}</ul><span class="sd-with-n">and any agent that can run a shell command</span></div></div>
 </section>"""
     link = lambda cls, a, b: (f'<div class="sd-link {cls}"><span class="sd-ln to"><em>{a}</em><i></i></span>'
                               f'<span class="sd-ln fro"><i></i><em>{b}</em></span></div>')
@@ -1745,19 +1747,19 @@ def sadi_page():
              + '<p class="sd-none">Sadi has no line to this machine. Your agent carries each job there and brings the results back.</p>'
              '</div>')
     steps = [
-     ("Install", cmd("pip install vitalops", "vitalops sadi install"),
-      "The client needs Python 3.9 or later and nothing else. <code>vitalops sadi install</code> writes a skill file where your coding agent looks for one. From then on the agent knows when to ask Sadi, and how."),
+     ("Install", cmd("pip install vitalops", "vitalops sadi login", "vitalops sadi install"),
+      "The client needs Python 3.9 or later and nothing else. <code>login</code> stores your token. <code>install</code> writes a skill file for Claude Code, or for Codex with <code>--agent codex</code>. From then on the agent knows when to ask Sadi, and how."),
      ("Ask", cmd('vitalops sadi ask "..." --attach serve.py'),
       "Your agent describes the model, how it is served, the hardware and what it has measured so far. Sadi answers in plain sentences, with the exact command or edit when there is one."),
-     ("Measure", cmd("vitalops sadi job run j-0142.zip"),
-      "A job is one file: a short script, with a note on what it measures and how long it takes. Sadi sends one whenever it needs a number from your GPU. Your agent runs it there and sends back the results file."),
+     ("Measure", cmd("vitalops sadi job run j-0142.zip", "vitalops sadi job submit j-0142-results.zip"),
+      "A job is one file: a short script, with a note on what it measures and how long it takes. Sadi sends one whenever it needs a number from your GPU. Your agent runs it there and sends the results file back."),
      ("Change", cmd('vitalops sadi ask "applied, measured 1.54 ms"'),
       "Sadi names the change and says what it expects it to give. After editing your repository, your agent runs the check Sadi describes on your GPU and reports what it saw."),
     ]
     lis = "".join(f'<li><h3><i>{i + 1}</i>{t}</h3>{c}<p>{p}</p></li>' for i, (t, c, p) in enumerate(steps))
     how = f"""<section class="sd-sec" id="how"><div class="wrap">
-  <h2>Your coding agent runs every command. Sadi tells it which.</h2>
-  <p class="sd-lede">Sadi runs on our server and cannot reach your machines. Your agent talks to it through the <code>vitalops</code> client, and does what Sadi asks for on your laptop and on your GPU machine.</p>
+  <h2>Your coding agent runs every command Sadi asks for</h2>
+  <p class="sd-lede">Sadi runs on our server. Your agent talks to it through the <code>vitalops</code> client, from your laptop, and runs each measurement on your GPU machine.</p>
   {sdmap}
   <ol class="sd-steps">{lis}</ol>
 </div></section>"""
@@ -1768,9 +1770,9 @@ def sadi_page():
     assert all(f"{v} ms" in str(SADI_SESSION) for v in (f_now, f_got, f_lim)), "the track's figures are the session's"
     at = round((float(f_now) - float(f_got)) / (float(f_now) - float(f_lim)) * 100, 1)
     nums = [
-     ("now", "Today", f_now, "What your agent measured before any change."),
-     ("pre", "Predicted", f_got, "What Sadi expects a change to give. It says so before your agent spends GPU time on it."),
-     ("mea", "Measured", f_got, "What the change gave on your GPU. When it differs from the prediction, Sadi says so."),
+     ("now", "Today", f_now, "Your agent's own measurement, before any change."),
+     ("pre", "Predicted", f_got, "Sadi's estimate for a change, given before your agent makes it."),
+     ("mea", "Measured", f_got, "The same step after the change, on your GPU. If it differs from the prediction, Sadi says so."),
      ("lim", "Fastest possible", f_lim, "The limit for your model on that GPU. Carnot works it out from probes of your machine."),
     ]
     # the measured mark is the mascot, on the track and in the list under it (the founder, 2026-12-13)
@@ -1789,7 +1791,7 @@ def sadi_page():
            "{threshold:[0,.5]}).observe(g.querySelector('.sd-gt'));})();</script>")
     numbers = f"""<section class="sd-sec" id="numbers"><div class="wrap">
   <h2>How close you are to the fastest possible</h2>
-  <p class="sd-lede">A coding agent that tunes by trial cannot tell a good result from the best one. Sadi gives it four numbers to work between, for your model on your GPU.</p>
+  <p class="sd-lede">Without a limit, a good result and the best one look the same. Sadi gives your agent four numbers to work between. These four come from the example session at the top.</p>
   {gap}
 </div></section>"""
     keeps = [
@@ -1836,7 +1838,7 @@ def sadi_page():
     body = SADI_DEFS + '<div class="sd">' + hero + how + sadi_tunes() + carnot + numbers + trust + faq(FAQ_SADI).replace('<span class="k">Questions</span>', "", 1).replace('<section class="faq">', '<section class="faq" id="questions">', 1) + end + "</div>" + SADI_NAV_JS
     page("sadi/", "Sadi | VitalOps",
          "Sadi is an expert in fast inference that your coding agent talks to. You keep working in the agent you already use, and it asks Sadi how fast your model can run on your GPU and what to change to get there.",
-         "sadi", body, faqs=FAQ_SADI, ctaband=False, bare=True)
+         "sadi", body, faqs=FAQ_SADI, ctaband=False, bare=True, og="og-sadi.png")
 
 # ───────────────────────── other pages ─────────────────────────
 def lab_page():
@@ -1938,7 +1940,7 @@ def write_assets():
     os.makedirs(os.path.join(ROOT, "assets/css"), exist_ok=True)
     css = g["CSS"].replace('url("assets/', 'url("../')
     open(os.path.join(ROOT, "assets/css/vo.css"), "w").write(css)
-    open(os.path.join(ROOT, "assets/css/pages.css"), "w").write(open(os.path.join(HERE, "pages.css")).read() + kc_css())
+    open(os.path.join(ROOT, "assets/css/pages.css"), "w").write(re.sub(r"/\*.*?\*/\n?", "", open(os.path.join(HERE, "pages.css")).read() + kc_css(), flags=re.S))
     open(os.path.join(ROOT, "assets/css/peel.css"), "w").write(open(os.path.join(HERE, "peel.css")).read())
     open(os.path.join(ROOT, "assets/sadi.svg"), "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{SADI_BOX}" role="img" aria-label="Sadi"><defs>{SADI_GRAD}</defs>{SADI_FLAME}</svg>\n')
     open(os.path.join(ROOT, "assets/js/peel.js"), "w").write(open(os.path.join(HERE, "peel.js")).read())
@@ -1950,6 +1952,35 @@ def write_assets():
     open(os.path.join(ROOT, "assets/js/play.js"), "w").write("/* generated by src/pages.py from site.py */\n" + play_js.strip() + "\n")
     k = html.index('<svg width="0" height="0"'); G["DEFS"] = html[k:html.index("</svg>", k) + 6] + "\n"
 
+# On the form pages the mascot watches (the founder, 2026-12-13). While someone types, its eyes rest on the end of
+# what they have typed. Otherwise they follow the pointer, stay on it for two seconds after it stops, then come back
+# to the visitor. A password field is never looked at: the eyes turn up and away, and the script reads neither the
+# field's text nor its length (the sign-in page's rule is that its script never reads the password). The eyes move
+# with the translate property, so the blink (a transform) keeps running. Nothing moves with reduced motion.
+SADI_EYES_JS = """<script>(function(){
+var m=document.querySelector('.sd-form-w .sd-m.big'),f=document.querySelector('.sd-form-w form');
+if(!m||!f||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var eyes=m.querySelector('.sd-eyes'),typed=0,t=null,cv=document.createElement('canvas').getContext('2d');
+function turn(x,y,slow){eyes.style.transitionDuration=slow?'.4s':'.12s';eyes.style.translate=x.toFixed(2)+'px '+y.toFixed(2)+'px';}
+function look(x,y){var r=m.getBoundingClientRect(),k=r.width/120,dx=x-(r.left+58*k),dy=y-(r.top+88*k),d=Math.sqrt(dx*dx+dy*dy)||1,s=Math.min(1,d/130);
+  turn(dx/d*4.6*s,dy/d*(dy<0?5.2:3.4)*s);}
+function back(ms){clearTimeout(t);t=setTimeout(function(){turn(0,0,true);},ms);}
+function end(el){var r=el.getBoundingClientRect(),cs=getComputedStyle(el),pl=parseFloat(cs.paddingLeft)||0,pt=parseFloat(cs.paddingTop)||0,
+    lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.4,inner=Math.max(r.width-pl*2,1),n=null;
+  try{n=el.selectionStart;}catch(e){}
+  var lines=el.value.slice(0,n==null?el.value.length:n).split('\\n'),w;
+  cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;w=cv.measureText(lines[lines.length-1]).width;
+  if(el.tagName==='TEXTAREA')return[r.left+pl+w%inner,Math.min(r.bottom-8,r.top+pt+lh*(lines.length-1+Math.floor(w/inner)+.5))];
+  return[r.left+pl+Math.min(w,inner),r.top+r.height/2];}
+function field(e){var el=e.target;if(!el.matches||!el.matches('input,textarea'))return;typed=Date.now();
+  if(el.type==='password')turn(4.2,-4.8);
+  else if(el.type==='radio'){var b=(el.closest('label')||el).getBoundingClientRect();look(b.left+b.width/2,b.top+b.height/2);}
+  else{var p=end(el);look(p[0],p[1]);}
+  back(2000);}
+f.addEventListener('input',field);f.addEventListener('focusin',field);f.addEventListener('keyup',field);f.addEventListener('change',field);
+document.addEventListener('mousemove',function(e){if(Date.now()-typed<1200)return;look(e.clientX,e.clientY);back(2000);},{passive:true});
+})();</script>"""
+
 def sadi_trial_page():
     """The form behind "Start free trial". A trial starts by onboarding: a person here sets the account up and
     writes back. The form opens the visitor's mail client with their answers (see TRIAL_POST)."""
@@ -1958,11 +1989,17 @@ def sadi_trial_page():
         attrs = f'name="{name}" id="t-{name}"' + (f' autocomplete="{ac}"' if ac else "") + (" required" if req else "") + (f' placeholder="{ph}"' if ph else "")
         box = f'<textarea {attrs} rows="2"></textarea>' if area else f'<input type="{kind}" {attrs}>'
         return f'<label class="sd-f" for="t-{name}"><span>{label}{opt}</span>{box}</label>'
+    # the coding agent: the four the page names, each with its mark, and "Other" with a line to write in (the founder,
+    # 2026-12-13: "a drop down, with popular ones, and their icons", or the icons laid out, with free text for the rest)
+    agents = ('<fieldset class="sd-f sd-pick"><legend>Your coding agent<em>optional</em></legend><div class="sd-pk">'
+              + "".join(f'<label><input type="radio" name="agent" value="{n}"><span>{sadi_mark(m).replace("<svg ", "<svg aria-hidden=\"true\" ")}{n}</span></label>' for m, n in SADI_AGENTS)
+              + '<label><input type="radio" name="agent" value="Other"><span>Other</span></label></div>'
+              '<input class="sd-other" type="text" name="agent_other" id="t-agent_other" placeholder="Which one?" aria-label="Your coding agent, if it is not listed"></fieldset>')
     form = (f'<form class="sd-form" id="trial" method="post" action="{TRIAL_POST or "mailto:" + MAIL}"{"" if TRIAL_POST else " enctype=text/plain"}>'
             + '<div class="sd-f2">' + field("name", "Name", ac="name") + field("company", "Company", ac="organization") + '</div>'
             + field("email", "Work email", kind="email", ac="email")
             + field("setup", "What you run", req=False, area=True, ph="The model, how you serve it, and which GPUs")
-            + field("agent", "Your coding agent", req=False, ph="Claude Code")
+            + agents
             + '<label class="sd-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>'
             + '<button class="sd-btn p" type="submit">Start free trial</button>'
             + ("" if TRIAL_POST else f'<p class="sd-form-note">Opens your mail client addressed to <a href="mailto:{MAIL}">{MAIL}</a>.</p>')
@@ -1971,8 +2008,8 @@ def sadi_trial_page():
                f'<div class="sd-done" hidden tabindex="-1"><h2>One step left</h2><p>An email to {MAIL} with your answers has opened in your mail client. Send it, and we write back to <b></b>, usually within a working day.</p>'
                f'<p>If no email opened, write to <a href="mailto:{MAIL}">{MAIL}</a>.</p></div>'))
     body = SADI_DEFS + f"""<div class="sd"><section class="sd-try"><div class="wrap sd-try-in">
-  <div>
-    <h1>Start your <em>free trial</em></h1>
+  <div class="sd-try-t">
+    <h1>Start your free trial</h1>
     <p class="sd-say">Tell us what you run. We set up your <a href="{{R}}sadi/">Sadi</a> account and write back, usually within a working day.</p>
     <ul class="sd-keeps">
       <li>The trial has every capability, up to a usage limit.</li>
@@ -1980,8 +2017,11 @@ def sadi_trial_page():
       <li>You keep working in the coding agent you already use.</li>
     </ul>
   </div>
-  <div class="sd-form-w">{sadi_flame(big=True)}{form}
-    <p class="sd-alt">Or talk to us first: <a href="{BOOK}" target="_blank" rel="noopener">book a call</a></p>
+  <div class="sd-form-w">{sadi_flame(big=True)}{form}</div>
+  <div class="sd-call">
+    <div><b>Or talk to us first</b>
+    <p>Book 30 minutes. Describe your setup and your target, and we'll say whether we think it's doable and roughly what it would take.</p></div>
+    <a class="sd-btn s" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a>
   </div>
 </div></section></div>
 <script>(function(){{
@@ -1993,6 +2033,7 @@ def sadi_trial_page():
     var d={{}};new FormData(f).forEach(function(v,k){{d[k]=String(v).trim();}});
     if(d.website){{ok(d.email);return;}}
     delete d.website;d.page='sadi/trial';
+    d.agent=(!d.agent||d.agent==='Other')?(d.agent_other||''):d.agent;delete d.agent_other;
     if(f.action.indexOf('mailto:')===0){{
       var b='Name: '+d.name+'\nCompany: '+d.company+'\nWork email: '+d.email+'\nWhat we run: '+d.setup+'\nOur coding agent: '+d.agent+'\n';
       location.href=f.action+'?subject='+encodeURIComponent('Sadi trial: '+d.company)+'&body='+encodeURIComponent(b);
@@ -2006,7 +2047,7 @@ def sadi_trial_page():
 }})();</script>"""
     page("sadi/trial/", "Start a free trial of Sadi | VitalOps",
          "Start a free trial of Sadi, the inference expert your coding agent talks to. Tell us what you run and we set your account up.",
-         "trial", body, ctaband=False, bare=True)
+         "trial", body + SADI_EYES_JS, ctaband=False, bare=True, og="og-sadi.png")
 
 def sadi_signin_page():
     """Where "Sign in" leads: a sign-in form, as the founder asked (2026-12-13). Sadi has no web console yet, and
@@ -2044,7 +2085,7 @@ def sadi_signin_page():
 }})();</script>"""
     page("sadi/signin/", "Sign in to Sadi | VitalOps",
          "Sign in to Sadi.",
-         "signin", body, ctaband=False, bare=True)
+         "signin", body + SADI_EYES_JS, ctaband=False, bare=True, og="og-sadi.png")
 
 def build(g):
     global SCREEN_PLAN_CACHE

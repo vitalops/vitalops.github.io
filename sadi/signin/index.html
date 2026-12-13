@@ -17,16 +17,16 @@
 <meta property="og:title" content="Sign in to Sadi | VitalOps">
 <meta property="og:description" content="Sign in to Sadi.">
 <meta property="og:url" content="https://vitalops.ai/sadi/signin/">
-<meta property="og:image" content="https://vitalops.ai/assets/og.png">
+<meta property="og:image" content="https://vitalops.ai/assets/og-sadi.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@vitalopsai">
-<meta name="twitter:image" content="https://vitalops.ai/assets/og.png">
+<meta name="twitter:image" content="https://vitalops.ai/assets/og-sadi.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://vitalops.ai/#org", "name": "VitalOps", "legalName": "VitalOps Inc", "url": "https://vitalops.ai/", "logo": "https://vitalops.ai/assets/icon-512.png", "email": "hello@vitalops.ai", "sameAs": ["https://github.com/vitalops", "https://x.com/vitalopsai"]}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/css/vo.css?v=26229a5a1b"><link rel="stylesheet" href="../../assets/css/pages.css?v=4948e059a7">
+<link rel="stylesheet" href="../../assets/css/vo.css?v=26229a5a1b"><link rel="stylesheet" href="../../assets/css/pages.css?v=a94cfba8a4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -46,6 +46,28 @@
     e.preventDefault();
     var d=document.querySelector('.sd-done');f.hidden=true;d.hidden=false;d.focus();
   });
+})();</script><script>(function(){
+var m=document.querySelector('.sd-form-w .sd-m.big'),f=document.querySelector('.sd-form-w form');
+if(!m||!f||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var eyes=m.querySelector('.sd-eyes'),typed=0,t=null,cv=document.createElement('canvas').getContext('2d');
+function turn(x,y,slow){eyes.style.transitionDuration=slow?'.4s':'.12s';eyes.style.translate=x.toFixed(2)+'px '+y.toFixed(2)+'px';}
+function look(x,y){var r=m.getBoundingClientRect(),k=r.width/120,dx=x-(r.left+58*k),dy=y-(r.top+88*k),d=Math.sqrt(dx*dx+dy*dy)||1,s=Math.min(1,d/130);
+  turn(dx/d*4.6*s,dy/d*(dy<0?5.2:3.4)*s);}
+function back(ms){clearTimeout(t);t=setTimeout(function(){turn(0,0,true);},ms);}
+function end(el){var r=el.getBoundingClientRect(),cs=getComputedStyle(el),pl=parseFloat(cs.paddingLeft)||0,pt=parseFloat(cs.paddingTop)||0,
+    lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.4,inner=Math.max(r.width-pl*2,1),n=null;
+  try{n=el.selectionStart;}catch(e){}
+  var lines=el.value.slice(0,n==null?el.value.length:n).split('\n'),w;
+  cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;w=cv.measureText(lines[lines.length-1]).width;
+  if(el.tagName==='TEXTAREA')return[r.left+pl+w%inner,Math.min(r.bottom-8,r.top+pt+lh*(lines.length-1+Math.floor(w/inner)+.5))];
+  return[r.left+pl+Math.min(w,inner),r.top+r.height/2];}
+function field(e){var el=e.target;if(!el.matches||!el.matches('input,textarea'))return;typed=Date.now();
+  if(el.type==='password')turn(4.2,-4.8);
+  else if(el.type==='radio'){var b=(el.closest('label')||el).getBoundingClientRect();look(b.left+b.width/2,b.top+b.height/2);}
+  else{var p=end(el);look(p[0],p[1]);}
+  back(2000);}
+f.addEventListener('input',field);f.addEventListener('focusin',field);f.addEventListener('keyup',field);f.addEventListener('change',field);
+document.addEventListener('mousemove',function(e){if(Date.now()-typed<1200)return;look(e.clientX,e.clientY);back(2000);},{passive:true});
 })();</script>
 </main>
 <footer class="vz-foot sd-w"><div class="wrap vz-foot-in">

@@ -131,7 +131,7 @@ Its parts, and where each lives:
     first child, and the `--kc-*` colours. Check that nothing in the panel's top right 250 pixels is cut.
   - Keep it to a few places. The session window and the panels that mock other tools stay plain.
 - **The top bar on Sadi's page stays at the top of the window and lists the page's sections** (`SADI_NAV`,
-  `SADI_NAV_JS`): How it works, Optimizations, Carnot, Results, Security, FAQ. They are the plain names a product
+  `SADI_NAV_JS`): How it works, Optimizations, Carnot, Headroom, Security, FAQ. ("Results" read as a benchmark; the section shows the example session's figures.) They are the plain names a product
   page's bar carries; a first set that repeated the old labels ("What it tunes", "Behind Sadi", "On your
   machines") the founder found cringey. The section in view is
   underlined. The founder asked for it when the small labels over the headings went: with nothing in their
@@ -210,6 +210,36 @@ machine-made page):
 - **No arrow after a link's or a button's words.** "How Sadi works" on the home page's card is a button. Arrows
   stay only where they are the drawing itself: the lines of a diagram, and the order of a model's layers in
   Carnot's panel.
+
+Sadi's page was checked against a list of what reads as machine-made web design (2026-12-13; the list is in the
+hub, `context/ai-slop-web-design.md`). What that changed, and now holds for Sadi's pages:
+
+- **The headline is one colour.** No phrase of it is picked out in the brand colour.
+- **The code face is for commands and machine output only.** Captions and labels in drawings are in the text face.
+- **Whole-pixel type sizes**, and nothing meant to be read is under 12 pixels except the portrait's credit, which
+  the founder asked to be small.
+- **Things rest.** The session is still. The caret blinks six times and stops. The optimizations desk steps
+  through its four numbers once. No easing overshoots, nothing glows or pings, no status lights on made-up
+  machines. The mascot, the picture of Sadi behind bars and Carnot's panel still move: the founder asked for
+  those.
+- **The dark panels are one flat colour.** The Carnot curve is their only ornament. The diagram's boxes sit on
+  the page, not inside another box, and there is no rule between sections.
+- **The steps are the client's real commands** (`commands.py` on Carnot's branch `sadi`): `login` is step 1's
+  second line, `job submit` is step 3's. `install` writes a skill for Claude Code or Codex only, and step 1 says so.
+- **Each claim once.** A heading says what its section is; its lede adds to it.
+- **What ships carries no notes.** The build strips comments from `assets/css/pages.css` and from the scripts in
+  the bare pages. Write notes as before; they stay in `src/`.
+- **Sadi's pages have their own picture for link previews**, `assets/og-sadi.png`, drawn from
+  `src/tools/og-sadi.html` (how is in that file). The site-wide `og.png` still describes older products.
+- **Phone:** things to tap are about 44 pixels tall. At the top of Sadi's page the bar's "Start free trial" is
+  quiet, since the first screen has its own; it fills once the page scrolls.
+
+The trial page (`sadi_trial_page()`): "Or talk to us first" is a card under the left column's text, with a "Book
+a call" button; on a phone it comes after the form. The coding agent is picked from chips with each agent's mark;
+"Other" shows a line to write in. **On both form pages the mascot watches** (`SADI_EYES_JS`): its eyes rest on the
+end of what is being typed, otherwise follow the pointer, stay on it two seconds after it stops, then come back
+to the visitor. **It never looks at a password field** (the eyes turn up and away), and the script reads neither
+that field's text nor its length.
 
 The Studio's page and the pages that are not built keep their older dress.
 
