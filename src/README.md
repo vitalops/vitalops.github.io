@@ -207,7 +207,7 @@ machine-made page):
   or a card. A heading stands on its own. Where a name is needed it is set as a name, in the page's ordinary type
   and in sentence case: "Carnot, in research" on the home page, the captions inside a diagram, "Works with".
   Steps are numbered 1, 2, 3 in the same type.
-- **No arrow after a link's or a button's words.** "How Sadi works" on the home page's card is a button. Arrows
+- **No arrow after a link's or a button's words.** "Try Sadi" on the home page's card is a button. Arrows
   stay only where they are the drawing itself: the lines of a diagram, and the order of a model's layers in
   Carnot's panel.
 

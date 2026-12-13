@@ -1685,7 +1685,7 @@ def sadi_tunes():
              + "".join(f'<i class="ln l{n}"><b></b><s></s></i>' for n in range(2, 8))
              + '<span class="win"><em class="mk">one minute</em></span><span class="usr"><em class="mk">requests on one GPU</em></span>')
     return f"""<section class="sd-sec" id="tunes"><div class="wrap">
-  <h2>The numbers Sadi moves, and the knobs it turns</h2>
+  <h2>What Sadi tunes</h2>
   <p class="sd-lede">Pick a number to see what changes for your requests. Sadi works out the settings for your chip, and your agent applies them.</p>
   <div class="sd-desk" id="sd-desk" data-m="{m0}">
     {KC_DESK}
