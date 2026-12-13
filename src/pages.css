@@ -1089,22 +1089,30 @@ body.nav-open{overflow:hidden}
   .sd-caret{animation:vz-blink 1s steps(1) infinite}
   .sd-m.big .sd-fl,.sd-out .sd-fl{transform-box:fill-box;transform-origin:50% 100%;animation:sd-sway 2.6s ease-in-out infinite alternate}
   .sd-m.big .sd-eyes,.sd-out .sd-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:sd-blink 5.4s infinite}
-  .sd-lock{transform-box:fill-box;transform-origin:50% 0;animation:sd-lock 9s ease-in-out infinite}
-  .sd-jail-m{animation:sd-lean 9s ease-in-out infinite}
-  .sd-bars{animation:sd-clang 9s linear infinite}
-  .sd-doc.go{animation:sd-go 9s ease-in-out infinite}
-  .sd-doc.back{animation:sd-back 9s ease-in-out infinite}
-  .sd-led{animation:sd-led 9s linear infinite}
+  .sd-lock{transform-box:fill-box;transform-origin:50% 0;animation:sd-lock 10s ease-in-out infinite}
+  .sd-jail-m{animation:sd-lean 10s ease-in-out infinite}
+  .sd-bars{animation:sd-clang 10s linear infinite}
+  .sd-ag{animation:sd-ag 10s ease-in-out infinite}
+  .sd-doc.out{animation:sd-out 10s ease-in-out infinite}
+  .sd-doc.cgo{animation:sd-cgo 10s ease-in-out infinite}
+  .sd-doc.cback{animation:sd-cback 10s ease-in-out infinite}
+  .sd-doc.in{animation:sd-in2 10s ease-in-out infinite}
+  .sd-led{animation:sd-led 10s linear infinite}
+}
 }
 @keyframes sd-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @keyframes sd-sway{from{transform:rotate(-1.4deg) scaleY(.985)}to{transform:rotate(1.6deg) scaleY(1.03)}}
-/* one loop of nine seconds: a job goes across, the machines work, the results come back, then Sadi leans on the bars and they hold */
-@keyframes sd-go{0%,4%{opacity:0;transform:translate(196px,160px)}8%{opacity:1;transform:translate(196px,160px)}26%{opacity:1;transform:translate(258px,160px)}30%,100%{opacity:0;transform:translate(258px,160px)}}
-@keyframes sd-led{0%,29%,47%,100%{opacity:1}32%,38%,44%{opacity:.25}35%,41%{opacity:1}}
-@keyframes sd-back{0%,46%{opacity:0;transform:translate(258px,160px)}50%{opacity:1;transform:translate(258px,160px)}68%{opacity:1;transform:translate(196px,160px)}72%,100%{opacity:0;transform:translate(196px,160px)}}
-@keyframes sd-lean{0%,80%,96%,100%{transform:none}84%{transform:translateX(-3px)}88%{transform:translateX(7px)}91%{transform:translateX(5px)}}
-@keyframes sd-clang{0%,87.5%,95%,100%{transform:none}88.5%{transform:translateX(2.2px)}90%{transform:translateX(-1.6px)}91.5%{transform:translateX(1px)}93%{transform:translateX(-.5px)}}
-@keyframes sd-lock{0%,87.5%,100%{transform:none}89%{transform:rotate(-10deg)}91.5%{transform:rotate(8deg)}94%{transform:rotate(-5deg)}97%{transform:rotate(2deg)}}
+/* one loop of ten seconds. Sadi passes a job out through the bars; the customer's agent carries it to the machines;
+   they work; the agent carries the results back and passes them in; then Sadi leans on the bars and they hold */
+@keyframes sd-out{0%,2%{opacity:0;transform:translate(116px,150px)}4%{opacity:1;transform:translate(116px,150px)}10%{opacity:1;transform:translate(189px,122px)}11.5%,100%{opacity:0;transform:translate(189px,122px)}}
+@keyframes sd-ag{0%,11%{transform:translate(172px,136px)}27%,46%{transform:translate(246px,136px)}62%,100%{transform:translate(172px,136px)}}
+@keyframes sd-cgo{0%,10%{opacity:0;transform:translate(17px,-14px)}11%,27%{opacity:1;transform:translate(17px,-14px)}31%,100%{opacity:0;transform:translate(56px,-14px)}}
+@keyframes sd-led{0%,30%,46%,100%{opacity:1}32%,37%,42%{opacity:.2}34.5%,39.5%,44.5%{opacity:1}}
+@keyframes sd-cback{0%,43%{opacity:0;transform:translate(56px,-14px)}46%,62%{opacity:1;transform:translate(17px,-14px)}63.5%,100%{opacity:0;transform:translate(17px,-14px)}}
+@keyframes sd-in2{0%,61.5%{opacity:0;transform:translate(189px,122px)}62.5%{opacity:1;transform:translate(189px,122px)}69%{opacity:1;transform:translate(116px,150px)}71%,100%{opacity:0;transform:translate(116px,150px)}}
+@keyframes sd-lean{0%,70.5%,75%,82%,96%,100%{transform:none}72.5%{transform:translateY(-5px)}85%{transform:translateX(-3px)}88.5%{transform:translateX(7px)}91.5%{transform:translateX(5px)}}
+@keyframes sd-clang{0%,88%,95%,100%{transform:none}89%{transform:translateX(2.2px)}90.5%{transform:translateX(-1.6px)}92%{transform:translateX(1px)}93.5%{transform:translateX(-.5px)}}
+@keyframes sd-lock{0%,88%,100%{transform:none}89.5%{transform:rotate(-10deg)}92%{transform:rotate(8deg)}94.5%{transform:rotate(-5deg)}97%{transform:rotate(2deg)}}
 @keyframes sd-blink{0%,45.5%,50.5%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
 
 /* sections */
@@ -1123,7 +1131,8 @@ body.nav-open{overflow:hidden}
 .sd-box.dark{background:#0b1020;border-color:#0b1020}.sd-box.dark b{color:#fff}.sd-box.dark span{color:#a3aec4}
 .sd-box{position:relative}
 .sd-ics{display:flex;flex-wrap:wrap;align-items:center;gap:11px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
-.sd-ics .lg{width:19px;height:19px;flex:none;color:var(--ink2)}
+.sd-ics{gap:13px}
+.sd-ics .lg{width:21px;height:21px;flex:none}
 .sd-box>.sd-m{position:absolute;right:15px;top:50%;width:40px;height:auto;transform:translateY(-50%)}
 .sd-box.lap{grid-area:2/1}.sd-box.sadi{grid-area:2/3}.sd-box.gpu{grid-area:4/1}
 .sd-link em{font:400 11.5px/1.3 var(--mono);font-style:normal;color:var(--ink3)}
@@ -1172,7 +1181,10 @@ body.nav-open{overflow:hidden}
 .sd-cn .cs-cvs{min-height:260px}
 /* the mascot, locked out of the customer's machines */
 .sd-out{display:block;width:100%;max-width:440px;height:auto;margin-top:clamp(26px,4vw,40px);overflow:visible;font:500 10.5px var(--mono)}
-.sd-doc{transform:translate(227px,160px)}.sd-doc.back{opacity:0}
+.sd-ag-t{font-size:12.5px;font-weight:500}
+/* at rest (and with reduced motion): the agent stands between the window and the machines, the job in its hands */
+.sd-ag{transform:translate(206px,136px)}
+.sd-doc{opacity:0}.sd-doc.cgo{opacity:1;transform:translate(17px,-14px)}
 .sd-out-k{letter-spacing:.14em}
 .sd-keeps{list-style:none;margin:0;padding:0;display:grid}
 .sd-keeps li{padding:18px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.55;color:var(--ink2);text-wrap:pretty}

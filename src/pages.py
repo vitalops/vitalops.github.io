@@ -1372,33 +1372,54 @@ def sadi_flame(big=False, deco=False):
         return f'<svg class="sd-m big" viewBox="{SADI_BOX}" {a11y}>{SADI_FLAME}</svg>'
     return f'<svg class="sd-m" viewBox="{SADI_BOX}" aria-hidden="true"><use href="#sd-flame"/></svg>'
 
+# The marks in the boxes under "How it works", each in its company's own colour (the founder, 2026-12-13).
+# Colours are the ones Simple Icons lists; Azure's and OpenAI's, which that set no longer carries, are the
+# companies' published ones.
+SADI_MARK_HEX = {"claude": "#D97757", "openai": "#000000", "cursor": "#000000", "opencode": "#000000",
+                 "microsoftazure": "#0078D4", "googlecloud": "#4285F4", "modal": "#7FEE64"}
+
+def sadi_mark(slug):
+    if slug == "amazonwebservices":   # two colours: the letters, and the smile under them
+        d = re.search(r'<path d="([^"]+)"', open(os.path.join(HERE, "icons", "brands", slug + ".svg")).read()).group(1)
+        k = d.index("M", 1)           # the smile is the part of the outline that starts with the second "M"
+        return f'<svg class="lg" viewBox="0 0 24 24"><path fill="#232F3E" d="{d[:k]}"/><path fill="#FF9900" d="{d[k:]}"/></svg>'
+    return G["lg"](slug, "", True).replace('<svg class="lg"', f'<svg class="lg" style="color:{SADI_MARK_HEX[slug]}"')
+
 def sadi_locked_out():
-    """The picture for "Sadi has no way in": Sadi behind bars on our side, the customer's machines on theirs, and
-    the customer's agent carrying a job across and the results back. Every so often Sadi leans on the bars and
-    they hold. The machine names are the mock session's. The motion is in pages.css, and stops for reduced motion."""
-    bars = "".join(f'<path d="M{x} 50V192"/>' for x in range(32, 153, 20))
+    """The picture for "Sadi has no way in". One dark room: the customer's side. Sadi is outside it, at a barred
+    window in the wall. Inside are the customer's machines and the customer's agent, drawn as a small prompt.
+    Sadi passes a job through the bars, the agent carries it to the machines and brings the results back to the
+    window, and then Sadi leans on the bars and they hold. The agent is an actor here, never a line between Sadi
+    and the machines (the founder, 2026-12-13). The motion is in pages.css; with reduced motion the picture rests
+    with the job in the agent's hands. The machine names are the mock session's."""
+    bars = "".join(f'<path d="M{x} 38V186"/>' for x in range(30, 151, 20))
     rows = "".join(
-        f'<rect x="284" y="{y}" width="136" height="26" rx="6" fill="#131a33" stroke="#232b45"/>'
-        f'<text x="295" y="{y + 17}" fill="#cbd5e1">h100-prod-0{k + 1}</text><circle class="sd-led" style="--k:{k}" cx="407" cy="{y + 13}" r="3" fill="#4ade80"/>'
-        for k, y in enumerate((70, 104, 138)))
-    doc = lambda cls, ink, mark: (f'<g class="sd-doc {cls}"><rect x="-8" y="-10" width="16" height="20" rx="3" fill="#fff" stroke="{ink}" stroke-width="1.5"/>'
-                                  f'<path d="{mark}" fill="none" stroke="{ink}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>')
-    return ('<svg class="sd-out" viewBox="0 0 440 212" role="img" aria-label="Sadi, the small blue flame, sits behind bars on our side. '
-            'Your agent carries a job across to your machines and brings the results back.">'
-            # our side: the cell
-            '<rect x="4" y="8" width="176" height="196" rx="16" fill="#eff4ff" stroke="#bdcdff" stroke-width="1.5"/>'
-            '<text class="sd-out-k" x="20" y="35" fill="#3f5cf6">SADI</text>'
-            f'<g class="sd-jail-m"><g transform="translate(150 68) scale(-1 1)">{SADI_FLAME}</g></g>'
-            f'<g class="sd-bars" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round"><path d="M20 50H164M20 192H164"/>{bars}</g>'
-            '<g class="sd-lock"><path d="M165 117v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>'
-            '<rect x="160" y="116" width="26" height="21" rx="5" fill="#0f172a"/><circle cx="173" cy="125" r="2.6" fill="#eff4ff"/><path d="M173 126v5" stroke="#eff4ff" stroke-width="2.2" stroke-linecap="round"/></g>'
-            # their side: the machines
-            '<rect x="268" y="30" width="168" height="152" rx="14" fill="#0b1020"/>'
-            '<text class="sd-out-k" x="284" y="56" fill="#8b96ad">YOUR MACHINES</text>' + rows +
-            # between them: the customer's agent, carrying a job one way and the results the other
-            '<path d="M192 160H262" stroke="#3f5cf6" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round"/>'
-            '<text x="227" y="144" text-anchor="middle" fill="#5b687c">your agent</text>'
-            + doc("go", "#3f5cf6", "M-4 -4h8M-4 0h8M-4 4h5") + doc("back", "#16a34a", "M-4 0l3 3 5 -6") + '</svg>')
+        f'<rect x="292" y="{y}" width="130" height="26" rx="6" fill="#131a33" stroke="#232b45"/>'
+        f'<text x="302" y="{y + 17}" fill="#cbd5e1">h100-prod-0{k + 1}</text><circle class="sd-led" cx="409" cy="{y + 13}" r="3" fill="#4ade80"/>'
+        for k, y in enumerate((44, 80, 116)))
+    job, done = ("#3f5cf6", "M-4 -4h8M-4 0h8M-4 4h5"), ("#16a34a", "M-4 0l3 3 5 -6")
+    paper = lambda cls, kind: (f'<g class="sd-doc {cls}"><rect x="-8" y="-10" width="16" height="20" rx="3" fill="#fff" stroke="{kind[0]}" stroke-width="1.5"/>'
+                               f'<path d="{kind[1]}" fill="none" stroke="{kind[0]}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>')
+    return ('<svg class="sd-out" viewBox="0 0 440 214" role="img" aria-label="Sadi, the small blue flame, looks in through a barred window. '
+            'Inside the room, your agent takes a job from Sadi through the bars, carries it to your machines and brings the results back. Sadi stays outside.">'
+            # the light that falls into the room from the window: it fades out before the edges of its own box
+            '<defs><radialGradient id="sd-glow" gradientUnits="userSpaceOnUse" cx="150" cy="112" r="104"><stop offset="0" stop-color="#637fff" stop-opacity=".4"/><stop offset="1" stop-color="#637fff" stop-opacity="0"/></radialGradient></defs>'
+            '<rect width="440" height="214" rx="18" fill="#0b1020"/>'
+            '<rect x="150" y="6" width="110" height="202" fill="url(#sd-glow)"/>'
+            '<text class="sd-out-k" x="24" y="27" fill="#9fbcff">SADI</text>'
+            '<text class="sd-out-k" x="292" y="27" fill="#8b96ad">YOUR MACHINES</text>'
+            # the window, Sadi outside it, and the two papers that pass between the bars
+            '<rect x="22" y="38" width="132" height="148" rx="10" fill="#eff4ff"/>'
+            f'<g class="sd-jail-m"><g transform="translate(148 64) scale(-1 1)">{SADI_FLAME}</g></g>'
+            + paper("out", job) + paper("in", done) +
+            f'<g class="sd-bars" fill="none" stroke="#0b1020" stroke-width="5" stroke-linecap="round">{bars}</g>'
+            '<rect x="22" y="38" width="132" height="148" rx="10" fill="none" stroke="#2a3350" stroke-width="2.5"/>'
+            '<g class="sd-lock"><path d="M163 62v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#e9eeff" stroke-width="4" stroke-linecap="round"/>'
+            '<rect x="158" y="61" width="26" height="21" rx="5" fill="#e9eeff"/><circle cx="171" cy="70" r="2.6" fill="#0b1020"/><path d="M171 71v5" stroke="#0b1020" stroke-width="2.2" stroke-linecap="round"/></g>'
+            + rows +
+            # the customer's agent, which does the carrying
+            '<g class="sd-ag"><rect width="34" height="26" rx="7" fill="#fff"/><text class="sd-ag-t" x="17" y="17.5" text-anchor="middle" fill="#3f5cf6">&gt;_</text>'
+            '<text x="17" y="43" text-anchor="middle" fill="#8b96ad">your agent</text>' + paper("cgo", job) + paper("cback", done) + '</g></svg>')
 
 # One session in the customer's own coding agent. u: what the person typed; a: the agent's own words;
 # t: a command the agent ran, and what Sadi answered. <s> keeps a flag and its value on one line.
@@ -1466,7 +1487,7 @@ def sadi_page():
 </section>"""
     link = lambda cls, a, b: (f'<div class="sd-link {cls}"><span class="sd-ln to"><em>{a}</em><i></i></span>'
                               f'<span class="sd-ln fro"><i></i><em>{b}</em></span></div>')
-    marks = lambda *slugs: '<div class="sd-ics">' + "".join(G["lg"](m, "", True) for m in slugs) + "</div>"
+    marks = lambda *slugs: '<div class="sd-ics">' + "".join(sadi_mark(m) for m in slugs) + "</div>"
     box = lambda cls, name, extra, *lines: f'<div class="sd-box {cls}"><b>{name}</b>' + "".join(f"<span>{l}</span>" for l in lines) + extra + "</div>"
     # three computers: the laptop talks to Sadi, the agent carries jobs to the GPU machine, and no line joins Sadi to that machine
     sdmap = ('<div class="sd-map" role="img" aria-label="Your laptop, with your coding agent (Claude Code, Codex, Cursor, opencode or another) and the vitalops client, exchanges messages with Sadi at VitalOps. '

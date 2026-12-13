@@ -102,12 +102,16 @@ Its parts, and where each lives:
 - **Carnot's panel** (`carnot_stage()`) is the animation from the Studio's "How it works", shared by both pages.
   On the Studio's page `pages.js` steps it through its stages; Sadi's page has a few lines of script of its own
   for that, since it loads no shared script.
-- **The picture under "Sadi has no way in"** (`sadi_locked_out()`): Sadi behind bars on our side, the customer's
-  machines on theirs, and the customer's agent carrying a job across and the results back. Every nine seconds
-  Sadi leans on the bars and they hold. The motion is CSS and stops for reduced motion.
-- **The three computers** under "How it works" carry marks: the coding agents in the laptop's box, the mascot in
-  Sadi's, and AWS, Azure, Google Cloud and Modal in the GPU machine's, as places such a machine may be. The link
-  from the laptop to the GPU machine says "over SSH", as the usual way a coding agent gets there.
+- **The picture under "Sadi has no way in"** (`sadi_locked_out()`) is one dark room, the customer's side. Sadi is
+  outside it, at a barred window. Inside, the customer's agent (a small prompt) takes a job from Sadi through the
+  bars, carries it to the machines and brings the results back; then Sadi leans on the bars and they hold. **The
+  agent is an actor in it, never a line between Sadi and the machines** (the founder). One loop is ten seconds
+  of CSS; with reduced motion it rests with the job in the agent's hands. To look at a moment of it, pause the
+  animations with a negative delay.
+- **The three computers** under "How it works" carry marks in each company's own colour (`sadi_mark()`): the
+  coding agents in the laptop's box, the mascot in Sadi's, and AWS, Azure, Google Cloud and Modal in the GPU
+  machine's, as places such a machine may be. The link from the laptop to the GPU machine says "over SSH", as the
+  usual way a coding agent gets there.
 - **`sadi/trial/`** (`sadi_trial_page()`) is the form behind every "Start free trial". A trial starts by
   onboarding: a person sets the account up and writes back. The form opens the visitor's mail client with an
   email to `hello@vitalops.ai`, their answers filled in, and says so under its button. Cadmium's site does the
