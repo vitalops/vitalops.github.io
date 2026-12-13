@@ -267,8 +267,12 @@ signing in (the founder, 2026-12-13). The rules that hold for it:
   claude app". No cards and no borders. Two flat tones, the side bar and the page. One centred column. A row
   shows a soft background only under the pointer. A session reads as a conversation: the agent's messages in a
   soft bubble at the right, Sadi's as plain text beside the small mascot. The only line drawn is the hairline
-  over a row in Settings. A confirmation is a dialog. The side bar holds three places (Sessions, Set up,
-  Settings), the recent sessions, and the account; it folds away, and on a phone it is a drawer.
+  over a row in Settings. A confirmation is a dialog. The side bar holds two places (Sessions, Set up), the
+  recent sessions, and the account's row at its foot; it folds away, and on a phone it is a drawer.
+- **The account's row opens a menu** (the founder: "instead of the sign out button right there, lets have a
+  proper user menu"): the address, Settings, Contact us (an email to us) and Sign out. Settings is reached from
+  the menu and is not in the side bar's list. The menu closes on a click outside it and on Escape, and the arrow
+  keys move through it.
 - **Nothing in it talks to a server, and no secret is in the code.** The site is static and its source is public,
   so it cannot check a password. The sign-in page lets any address at vitalops.ai through; other addresses get
   the "sign in from your terminal" panel as before. **The sign-in script still never reads the password field.**

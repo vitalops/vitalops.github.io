@@ -2173,13 +2173,26 @@ function $(s,r){return (r||document).querySelector(s);}
 function $$(s,r){return [].slice.call((r||document).querySelectorAll(s));}
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
 var ap=$('#ap'),small=function(){return window.innerWidth<=760;};
-$('#ap-mail').textContent=who;$('#ap-mail2').textContent=who;$('#ap-av').textContent=who.charAt(0);
+$('#ap-mail').textContent=who;$('#ap-mail2').textContent=who;$('#ap-av').textContent=who.charAt(0);$('#ap-name').textContent=who.split('@')[0];
 if(small())ap.classList.add('shut');ap.hidden=false;
 function out(){try{localStorage.removeItem('vo-who');}catch(e){}location.href='../sadi/signin/';}
 $('#ap-out').addEventListener('click',out);$('#ap-out2').addEventListener('click',out);
-$('#ap-fold').addEventListener('click',function(){ap.classList.add('shut');});
+var me=$('#ap-me'),menu=$('#ap-menu');
+function items(){return $$('[role=menuitem]',menu);}
+function pop(on,at){menu.hidden=!on;me.setAttribute('aria-expanded',on?'true':'false');if(on&&at){var it=items();it[at<0?it.length-1:0].focus();}}
+me.addEventListener('click',function(e){pop(menu.hidden,e.detail===0?1:0);});
+me.addEventListener('keydown',function(e){if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();pop(true,e.key==='ArrowUp'?-1:1);}});
+menu.addEventListener('keydown',function(e){var it=items(),i=it.indexOf(document.activeElement),k=e.key;
+  if(k==='Escape'){e.stopPropagation();pop(false);me.focus();}else if(k==='Tab'){pop(false);}
+  else if(k==='ArrowDown'||k==='ArrowUp'||k==='Home'||k==='End'){e.preventDefault();
+    it[k==='Home'?0:k==='End'?it.length-1:(i+(k==='ArrowDown'?1:-1)+it.length)%it.length].focus();}});
+menu.addEventListener('click',function(e){if(e.target.closest('[role=menuitem]'))pop(false);});
+function shut(){pop(false);ap.classList.add('shut');}
+$('#ap-fold').addEventListener('click',shut);
 $('#ap-open').addEventListener('click',function(e){e.stopPropagation();ap.classList.remove('shut');});
-document.addEventListener('click',function(e){if(small()&&!ap.classList.contains('shut')&&!e.target.closest('#ap-side'))ap.classList.add('shut');});
+document.addEventListener('click',function(e){if(!menu.hidden&&!e.target.closest('#ap-who'))pop(false);
+  if(small()&&!ap.classList.contains('shut')&&!e.target.closest('#ap-side'))shut();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){pop(false);me.focus();}});
 var now=Date.now(),M=6e4,H=36e5,D=864e5;
 var sessions=[
  {id:'s_4f1c9a2e7b3d80c5a6e1',created:now-6*D-3*H,last:now-2*H,busy:false,log:[
@@ -2232,7 +2245,7 @@ function keyView(){$('#ap-keysay').textContent=key.set?'Set '+stamp(key.since)+'
   $('#ap-keyrep').textContent=key.set?'Replace':'Add key';$('#ap-keyrm').hidden=!key.set;}
 function show(v){$$('.ap-v').forEach(function(x){x.hidden=x.id!=='v-'+v;});
   $$('.ap-nav a').forEach(function(b){if(b.getAttribute('data-v')===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-  window.scrollTo(0,0);if(small())ap.classList.add('shut');}
+  window.scrollTo(0,0);if(small())shut();}
 function route(){var h=location.hash.slice(1);cur=null;
   sessions.forEach(function(x){if(x.id===h)cur=x;});
   if(cur){detail(cur);show('session');}else{list();keyView();show(h==='setup'||h==='settings'?h:'sessions');}
@@ -2258,7 +2271,9 @@ window.addEventListener('hashchange',route);route();
 def app_page():
     """The app, mocked. Its look follows the founder's word (2026-12-13): "too boxy. we want it to be very minimal
     yet modern. like the claude app". So: no cards and no borders, a quiet side bar with the recent sessions, a
-    centred column, lists as plain rows, a session as a conversation, and confirmations in a dialog."""
+    centred column, lists as plain rows, a session as a conversation, and confirmations in a dialog. The account's
+    row at the foot of the side bar opens a menu (the founder, the same day: "instead of the sign out button right
+    there, lets have a proper user menu"); Settings is reached from it."""
     def step(text, command):
         return (f'<li><p>{text}</p><div class="ap-code"><code>{command}</code>'
                 f'<button type="button" class="ap-ib ap-copy" aria-label="Copy the command">{ic("copy")}{ic("check")}</button></div></li>')
@@ -2269,11 +2284,19 @@ def app_page():
   <nav class="ap-nav" aria-label="Sadi">
     <a href="#sessions" data-v="sessions">{ic("message-square")}Sessions</a>
     <a href="#setup" data-v="setup">{ic("terminal")}Set up</a>
-    <a href="#settings" data-v="settings">{ic("settings")}Settings</a>
   </nav>
   <p class="ap-cap" id="ap-cap">Recents</p>
   <div class="ap-rec" id="ap-rec"></div>
-  <div class="ap-who"><i id="ap-av" aria-hidden="true"></i><span id="ap-mail"></span><button type="button" id="ap-out">Sign out</button></div>
+  <div class="ap-who" id="ap-who">
+    <div class="ap-menu" id="ap-menu" role="menu" aria-label="Account" hidden>
+      <p id="ap-mail"></p>
+      <a role="menuitem" href="#settings">{ic("settings")}Settings</a>
+      <a role="menuitem" href="mailto:{MAIL}">{ic("mail")}Contact us</a>
+      <hr>
+      <button type="button" role="menuitem" id="ap-out">{ic("log-out")}Sign out</button>
+    </div>
+    <button type="button" class="ap-me" id="ap-me" aria-haspopup="menu" aria-expanded="false" aria-controls="ap-menu"><i id="ap-av" aria-hidden="true"></i><span id="ap-name"></span>{ic("chevrons-up-down")}</button>
+  </div>
 </aside>
 <div class="ap-main">
   <button type="button" class="ap-ib ap-open" id="ap-open" aria-label="Open the side bar">{ic("panel-left")}</button>
