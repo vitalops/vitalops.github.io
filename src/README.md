@@ -81,20 +81,32 @@ What was learned doing this:
 ## Sadi's page
 
 `sadi/` is the product's page since 2026-12-13, and the home page's card and footer link to it. The Studio's page
-is still built at `/studio/`, unchanged, and nothing on the home page links to it. `sadi_page()` in `pages.py`
-holds the copy; the mock conversation (`SADI_TURNS`) is shared with the home page's card. The page uses the home
-page's bare header and footer, a little wider (`sd-w`).
+is still built at `/studio/`, unchanged, and nothing on the home page links to it (the founder's choice).
+`sadi_page()` in `pages.py` holds the copy. The page uses the home page's bare header and footer, a little wider
+(`sd-w`).
 
-What Sadi's page may say, beyond the rules below (the hub's `DECISIONS.md`, 2026-12-12, and `sadi/plan.md`):
+Its parts, and where each lives:
 
-- **Nothing of what stands behind Sadi.** No engine name, no repository or compiler behind the answers, and
-  nothing that says our tools change after a customer's session. To the reader Sadi is an expert with methods of
-  its own.
-- **No other company's coding agent by name, and no other company's logo.** The plan recommends none without
-  permission, and the founder has not decided otherwise. "Any agent that can run a shell command" is enough.
+- **The first screen is a mock Claude Code session** (`SADI_SESSION`, `sadi_term()`), with the mascot beside it.
+  The founder asked for it on 2026-12-13, to show that we ship no agent or app of our own and that Sadi talks to
+  whichever coding agent the customer uses. The home page's card shows a shorter cut of the same session.
+- **The mascot** is a small blue flame with a face (`SADI_FLAME`, `sadi_flame()`); Sadi Carnot's one book was on
+  the motive power of fire. The build also writes it to `assets/sadi.svg`. The big one sways and blinks in CSS;
+  the small ones are avatars beside Sadi's answers.
+- **Carnot's panel** (`carnot_stage()`) is the animation from the Studio's "How it works", shared by both pages.
+  On the Studio's page `pages.js` steps it through its stages; Sadi's page has a few lines of script of its own
+  for that, since it loads no shared script.
+
+What Sadi's page may say, beyond the rules below (the hub's `DECISIONS.md`, 2026-12-12 and 2026-12-13, and
+`sadi/plan.md`):
+
+- **Carnot is named** as the compiler Sadi works from (the founder, 2026-12-13). **Still nothing of the rest
+  that stands behind Sadi:** that it works in a repository, or that our tools change after a customer's session.
+- **Claude Code is named and its session is drawn as a mock, in plain text.** No other company's logo or mascot
+  is drawn, and no other coding agent is named. Whether marks may be used is still open in the plan's section 16.
 - **Commands are shown as they will work.** They are the client's commands from the plan. Until the client is
   released they do not run, so the page's buttons lead to a call and an address, never to an install line.
-- **Figures appear only inside the mock conversation**, as sample data. No prices and no console.
+- **Figures appear only inside the mock session and Carnot's panel**, as sample data. No prices and no console.
 
 ## What the copy may say
 

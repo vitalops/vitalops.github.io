@@ -153,7 +153,7 @@ def faq(items, title="Questions", h2="What engineering teams ask us"):
     return f'<section class="faq"><div class="wrap"><span class="k">{title}</span><h2 style="margin:12px 0 20px">{h2}</h2>{qs}</div></section>'
 
 PAGES = []
-BARE = set()   # pages with no scripts: each carries only the icons it shows
+BARE = set()   # pages whose scripts ask for no icons: each carries only the icons it shows
 def page(path, title, desc, cur, body, faqs=(), demos=(), cta_args=None, ctaband=True, bare=False):
     root = "../" * path.count("/") if path else ""
     if bare:   # the vision page: its own light header and footer, no site nav, no scripts
@@ -167,8 +167,8 @@ def page(path, title, desc, cur, body, faqs=(), demos=(), cta_args=None, ctaband
     PAGES.append((path, out))
 
 def own_sprite(sprite, out):
-    """The sprite cut down to the icons and marks this page refers to. Only for pages with no scripts, where
-    nothing can ask for an icon later. It keeps another page's marks out of this page's source."""
+    """The sprite cut down to the icons and marks this page refers to. Only for pages where no script asks for an
+    icon later. It keeps another page's marks out of this page's source."""
     used = set(re.findall(r'href="#([il]-[a-z0-9-]+)"', out))
     cut = re.sub(r'<symbol id="([^"]+)".*?</symbol>', lambda m: m.group(0) if m.group(1) in used else "", sprite, flags=re.S)
     return re.sub(r"\n{2,}", "\n", cut)
@@ -1056,6 +1056,36 @@ FAQ_STUDIO = [
  ("Which GPUs?", "NVIDIA data-centre and workstation GPUs first. Tell us what you run."),
 ]
 
+def carnot_stage(cap):
+    """Carnot at work, as one panel that plays four stages: probe results float as named numbers, morph into the
+    blocks of a chip, a solver runs over it, and machine code comes out. A script sets the class st-0 to st-3
+    (pages.js on the Studio's page, a few lines of its own on Sadi's). Values are sample figures for a GPU of the
+    H100's class. Shared by the Studio's page and Sadi's."""
+    toks = [("hbm.read", "3.2 TB/s", 6, 14, 4, 12, 13, 34), ("hbm.size", "80 GB", 30, 70, 4, 54, 13, 34),
+            ("nvlink", "450 GB/s", 62, 6, 83, 12, 13, 34), ("launch", "2.4 µs", 64, 84, 83, 54, 13, 34),
+            ("l2.read", "9.6 TB/s", 44, 40, 20, 45, 29.5, 10), ("l2.size", "50 MB", 6, 44, 50.5, 45, 29.5, 10),
+            ("sm.count", "132", 52, 14, 20, 11, 14, 31), ("fma", "2 /cy", 26, 28, 35, 11, 14, 31), ("tensor", "1,024 /cy", 40, 58, 50, 11, 14, 31), ("clock", "1.98 GHz", 66, 34, 65, 11, 14, 31),
+            ("smem", "228 KB", 4, 80, 20, 58, 14, 31), ("smem.lat", "29 cy", 46, 88, 35, 58, 14, 31), ("regs", "64 K", 34, 4, 50, 58, 14, 31), ("warps", "64 /SM", 68, 62, 65, 58, 14, 31)]
+    tk = "".join(f'<i class="tk" style="--x:{x};--y:{y};--gx:{gx};--gy:{gy};--gw:{gw};--gh:{gh};--d:{k * .17:.2f}s"><u>{n}</u><b>{v}</b></i>' for k, (n, v, x, y, gx, gy, gw, gh) in enumerate(toks))
+    flow = ('<svg class="cs-sv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
+            '<rect class="die" x="18" y="7" width="64" height="86" rx="2"/>'
+            + "".join(f'<path class="fl" d="{d}"/>' for d in ("M17 29 C19 29 19 50 21 50", "M17 71 C19 71 19 50 21 50", "M35 45 V42", "M65 45 V42", "M35 55 V58", "M65 55 V58", "M83 29 C81 29 81 50 79 50"))
+            + '</svg>')
+    conv = '<svg class="cs-cv" viewBox="0 0 120 44" aria-hidden="true"><path d="M4 6 C20 8 26 30 44 34 S80 38 116 39"/><text x="4" y="42">residual</text></svg>'
+    ptx = "".join(f'<p style="--d:{k * .3:.2f}s">{l}</p>' for k, l in enumerate((
+        '<em>// decode_mlp · sm_90a · 128 threads</em>',
+        '<u>/*0040*/</u> <i>LDGSTS.E.BYPASS.128</i> [R9], desc[UR6][R6.64] ;',
+        '<u>/*0050*/</u> <i>LDG.E.128.CONSTANT</i> R4, desc[UR6][R2.64] ;',
+        '<u>/*0060*/</u> <i>DEPBAR.LE</i> SB0, 0x1 ;',
+        '<u>/*0070*/</u> <i>HMMA.16816.F32.BF16</i> R12, R16, R20, R12 ;',
+        '<u>/*0080*/</u> <i>FFMA</i> R3, R1, R2, R3 ;',
+        '<u>/*0090*/</u> <i>BAR.SYNC.DEFER_BLOCKING</i> 0x0 ;',
+        '<u>/*00a0*/</u> <i>STG.E.128</i> desc[UR6][R8.64], R12 ;',
+        '<u>/*00b0*/</u> <i>EXIT</i> ;')))
+    return ('<div class="cs-stg st-0"><div class="cs-tabs"><span>probe results</span><span>model of the chip</span><span>solve</span><span>compile</span></div>'
+            f'<div class="cs-cvs">{flow}{tk}{conv}<div class="cs-pg"><u>your model</u>matmul → norm → attention → mlp</div><div class="cs-cc"><b>compiler</b><small>model + program in, machine code out</small></div><div class="cs-ptx">{ptx}</div></div>'
+            f'<p class="cs-cap">{cap}</p></div>')
+
 def inference_page():
     g = G
     S = studio_screens()
@@ -1128,27 +1158,6 @@ def inference_page():
         return f'<div class="cs-s {cls}"><span class="cs-m">{mark}</span><span><b>{title}</b><em>{line}</em></span></div>'
     def card(icon, title, line, vis, cls=""):
         return f'<div class="cs-c {cls}"><div class="cs-v">{vis}</div><div class="cs-ct"><b>{ic(icon)}{title}</b><em>{line}</em></div></div>'
-    toks = [("hbm.read", "3.2 TB/s", 6, 14, 4, 12, 13, 34), ("hbm.size", "80 GB", 30, 70, 4, 54, 13, 34),
-            ("nvlink", "450 GB/s", 62, 6, 83, 12, 13, 34), ("launch", "2.4 µs", 64, 84, 83, 54, 13, 34),
-            ("l2.read", "9.6 TB/s", 44, 40, 20, 45, 29.5, 10), ("l2.size", "50 MB", 6, 44, 50.5, 45, 29.5, 10),
-            ("sm.count", "132", 52, 14, 20, 11, 14, 31), ("fma", "2 /cy", 26, 28, 35, 11, 14, 31), ("tensor", "1,024 /cy", 40, 58, 50, 11, 14, 31), ("clock", "1.98 GHz", 66, 34, 65, 11, 14, 31),
-            ("smem", "228 KB", 4, 80, 20, 58, 14, 31), ("smem.lat", "29 cy", 46, 88, 35, 58, 14, 31), ("regs", "64 K", 34, 4, 50, 58, 14, 31), ("warps", "64 /SM", 68, 62, 65, 58, 14, 31)]
-    tk = "".join(f'<i class="tk" style="--x:{x};--y:{y};--gx:{gx};--gy:{gy};--gw:{gw};--gh:{gh};--d:{k * .17:.2f}s"><u>{n}</u><b>{v}</b></i>' for k, (n, v, x, y, gx, gy, gw, gh) in enumerate(toks))
-    flow = ('<svg class="cs-sv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
-            '<rect class="die" x="18" y="7" width="64" height="86" rx="2"/>'
-            + "".join(f'<path class="fl" d="{d}"/>' for d in ("M17 29 C19 29 19 50 21 50", "M17 71 C19 71 19 50 21 50", "M35 45 V42", "M65 45 V42", "M35 55 V58", "M65 55 V58", "M83 29 C81 29 81 50 79 50"))
-            + '</svg>')
-    conv = '<svg class="cs-cv" viewBox="0 0 120 44" aria-hidden="true"><path d="M4 6 C20 8 26 30 44 34 S80 38 116 39"/><text x="4" y="42">residual</text></svg>'
-    ptx = "".join(f'<p style="--d:{k * .3:.2f}s">{l}</p>' for k, l in enumerate((
-        '<em>// decode_mlp · sm_90a · 128 threads</em>',
-        '<u>/*0040*/</u> <i>LDGSTS.E.BYPASS.128</i> [R9], desc[UR6][R6.64] ;',
-        '<u>/*0050*/</u> <i>LDG.E.128.CONSTANT</i> R4, desc[UR6][R2.64] ;',
-        '<u>/*0060*/</u> <i>DEPBAR.LE</i> SB0, 0x1 ;',
-        '<u>/*0070*/</u> <i>HMMA.16816.F32.BF16</i> R12, R16, R20, R12 ;',
-        '<u>/*0080*/</u> <i>FFMA</i> R3, R1, R2, R3 ;',
-        '<u>/*0090*/</u> <i>BAR.SYNC.DEFER_BLOCKING</i> 0x0 ;',
-        '<u>/*00a0*/</u> <i>STG.E.128</i> desc[UR6][R8.64], R12 ;',
-        '<u>/*00b0*/</u> <i>EXIT</i> ;')))
     how = ('<section class="cs" id="how"><div class="wrap"><span class="k">How it works</span>'
            '<h2>Carnot runs on our server. Your code and data stay with you.</h2>'
            '<p class="cs-lede">The VitalOps client sends probe results and a description of what your model computes. Carnot sends back machine code, and your coding agent applies it as a pull request.</p>'
@@ -1161,9 +1170,7 @@ def inference_page():
            + wire("1", "probe results", "up") + wire("2", "what your model computes", "up") + wire("3", "machine code", "down")
            + '<p class="cs-4"><span class="cs-no">4</span>your agent applies it, checks the answers on your GPU and opens a pull request</p>'
            + '</div><div class="cs-side us"><div class="cs-h"><span>VitalOps server</span><em>Carnot stays here</em></div>'
-           '<div class="cs-stg st-0"><div class="cs-tabs"><span>probe results</span><span>model of the chip</span><span>solve</span><span>compile</span></div>'
-           f'<div class="cs-cvs">{flow}{tk}{conv}<div class="cs-pg"><u>your model</u>matmul → norm → attention → mlp</div><div class="cs-cc"><b>compiler</b><small>model + program in, machine code out</small></div><div class="cs-ptx">{ptx}</div></div>'
-           '<p class="cs-cap"><b>Carnot</b> writes the machine code in one pass, with no trial runs on your GPU. It also tells you how fast your model could possibly run there.</p></div></div></div>'
+           + carnot_stage("<b>Carnot</b> writes the machine code in one pass, with no trial runs on your GPU. It also tells you how fast your model could possibly run there.") + '</div></div>'
            '</div></section>')
     body = hero + logo_strip() + tour + how + stack
     body = re.sub(r'((?:href|src)=")(?!https?:|mailto:|#|\{R\}|/|\.\./)', r'\1{R}', body)
@@ -1289,7 +1296,7 @@ def vision_page():
              ("Solve", "A physics-based solver takes the machine definition and your compute graph, and works out how the work maps onto that machine: what runs where, when, and in what form."),
              ("Emit native code", "Carnot writes out an implementation made for that machine. Give it a different machine and it derives a different implementation from the same logic.")]
     lis = "".join(f'<li><figure class="vz-fig">{f}</figure><h3><i>0{i + 1}</i>{t}</h3><p>{p}</p></li>' for i, ((t, p), f) in enumerate(zip(steps, vision_figs())))
-    body = f"""<section class="vz"><div class="wrap">
+    body = SADI_DEFS + f"""<section class="vz"><div class="wrap">
   <h1 class="vz-h1" aria-label="Fast and correct."><span aria-hidden="true"><span class="w1">Fast</span> <span class="w2">and</span> <span class="w3">correct.</span></span></h1>
   <script>(function(){{
     /* the headline plays once per load: Fast slides in, "and" appears, "correct" is typed with a typo that fixes itself */
@@ -1320,7 +1327,7 @@ def vision_page():
   </div>
   <a class="vz-card" href="{{R}}sadi/">
     <span class="vz-card-t"><small>Don't want to wait 5 years?</small><b>Sadi makes your model as fast as your GPU allows, today.</b><span class="vz-card-d">An inference expert that your coding agent talks to.</span><em>How Sadi works <i aria-hidden="true">→</i></em></span>
-    <span class="vz-card-s">{sadi_term(card=True)}</span>
+    <span class="vz-card-s">{sadi_term(card=True)}{sadi_flame(big=True, deco=True)}</span>
   </a>
 </div></section>"""
     page("", "VitalOps · Fast and correct",
@@ -1329,36 +1336,71 @@ def vision_page():
 
 # ───────────────────────── Sadi (the product's page) ─────────────────────────
 # The expert agent that the customer's coding agent talks to. The page says what the product will be, in the
-# present tense. It never says what stands behind Sadi: no engine name, no repository, nothing about our tools
-# changing after a session. It names no other company's coding agent and shows no other company's logo.
-# The guarantee is quoted exactly. Figures appear only inside the mock conversation, as sample data.
-SADI_TURNS = [
- ("a", "your agent", "One decode step of Qwen2.5-7B takes <u>2.69 ms</u> on our H100s. How fast can it go?", "serve.py · profile.json"),
- ("s", "Sadi", "I need one measurement from the GPU machine first. Job j-0142 times memory and compute on one GPU. It takes about 2 minutes.", ""),
- ("a", "your agent", "Ran j-0142 on h100-prod-01 and sent the results.", ""),
- ("s", "Sadi", "On that machine a step cannot go below <u>1.38 ms</u>. Two changes should bring you to <u>1.54 ms</u>. The first is in serve.py.", "changes.md"),
- ("a", "your agent", "Both applied on a branch. Measured <u>1.54 ms</u>, and the same tokens as before.", ""),
+# present tense. Since 2026-12-13 it names Carnot as the compiler Sadi works from (the founder). It still never
+# says that Sadi works in a repository, or that our tools change after a customer's session.
+# The first screen is a mock Claude Code session with Sadi's mascot beside it: we ship no agent or app of our own,
+# and Sadi talks to whichever coding agent the customer uses. Claude Code is named in plain text; no other
+# company's logo or mascot is drawn. The guarantee is quoted exactly. Figures appear only inside the mock session
+# and the Carnot panel, as sample data.
+
+# The mascot: a small blue flame with a face. Sadi Carnot's one book was on the motive power of fire.
+SADI_GRAD = ('<linearGradient id="sd-fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea3ff"/>'
+             '<stop offset=".42" stop-color="#3f5cf6"/><stop offset="1" stop-color="#2737bd"/></linearGradient>')
+SADI_FLAME = ('<path class="sd-fl" fill="url(#sd-fg)" d="M68 3C67 20 84 30 94 50C104 69 107 84 100 99C94 112 80 118 60 118C40 118 26 112 20 99C14 86 17 72 25 59C27 54 28 48 27 42C34 46 39 51 42 58C46 44 62 30 64 16C65 10 66 6 68 3Z"/>'
+              '<path fill="#e9eeff" d="M62 46C64 57 78 64 85 78C91 91 87 104 76 109C69 112 51 112 44 109C33 104 29 91 35 78C42 65 59 58 62 46Z"/>'
+              '<g class="sd-eyes"><ellipse cx="48" cy="88" rx="4.8" ry="6.4" fill="#0f172a"/><ellipse cx="68" cy="88" rx="4.8" ry="6.4" fill="#0f172a"/>'
+              '<circle cx="46.6" cy="85.4" r="1.7" fill="#fff"/><circle cx="66.6" cy="85.4" r="1.7" fill="#fff"/></g>')
+SADI_BOX = "0 0 120 124"
+# once per page that shows the mascot: the gradient, and the flame as a symbol for the small avatars
+SADI_DEFS = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{SADI_GRAD}<symbol id="sd-flame" viewBox="{SADI_BOX}">{SADI_FLAME}</symbol></defs></svg>'
+
+def sadi_flame(big=False, deco=False):
+    """The mascot. Small: a reference to the symbol, for an avatar. Big: drawn in full, so its flame can sway and
+    its eyes blink. deco: decoration only, hidden from a screen reader (inside the home page's card)."""
+    if big:
+        a11y = 'aria-hidden="true"' if deco else 'role="img" aria-label="Sadi, a small blue flame with a face"'
+        return f'<svg class="sd-m big" viewBox="{SADI_BOX}" {a11y}>{SADI_FLAME}</svg>'
+    return f'<svg class="sd-m" viewBox="{SADI_BOX}" aria-hidden="true"><use href="#sd-flame"/></svg>'
+
+# One session in the customer's own coding agent. u: what the person typed; a: the agent's own words;
+# t: a command the agent ran, and what Sadi answered. <s> keeps a flag and its value on one line.
+SADI_SESSION = [
+ ("u", "Decode on the H100s takes <u>2.69 ms</u> a step. Can it go faster?"),
+ ("a", "I'll ask Sadi how fast this model can run on that machine."),
+ ("t", 'vitalops sadi ask "One decode step of <s>Qwen2.5-7B</s> takes 2.69 ms on our H100s. How fast can it go?" <s>--attach serve.py</s>',
+       "I need one measurement from the GPU machine first. Job j-0142 times memory and compute on one GPU. It takes about 2 minutes."),
+ ("a", "Ran j-0142 on h100-prod-01 and sent Sadi the results."),
+ ("t", 'vitalops sadi ask "the results are in"',
+       "On that machine a step cannot go below <u>1.38 ms</u>. Two changes should bring you to <u>1.54 ms</u>. The first is in serve.py."),
+ ("a", "Both changes are on a branch. A step now takes <u>1.54 ms</u>, and the tokens match the reference."),
 ]
-SADI_NUMS = [("today", "2.69 ms"), ("predicted", "1.54 ms"), ("measured", "1.54 ms"), ("fastest possible", "1.38 ms")]
 
 def sadi_term(card=False):
-    """The mock conversation, as `vitalops sadi log` prints it. Phrasing elements only, so the home page's card
-    (a link) can hold it. The card shows a shorter cut and is decorative."""
-    turns = [SADI_TURNS[0], SADI_TURNS[3], SADI_TURNS[4]] if card else SADI_TURNS
-    rows = "".join(f'<span class="sd-t {c}" style="--i:{i}"><b>{who}</b><span>{text}{f"<small>{att}</small>" if att else ""}</span></span>'
-                   for i, (c, who, text, att) in enumerate(turns))
-    nums = "".join(f"<span>{n}<b>{v}</b></span>" for n, v in SADI_NUMS)
-    inner = (f'<span class="sd-term-bar"><i></i><i></i><i></i><em>chat-prod · vitalops sadi log</em></span>'
-             f'<span class="sd-term-b">{rows}</span><span class="sd-term-f">{nums}</span>')
+    """The mock session. Phrasing elements only, so the home page's card (a link) can hold it. The card shows a
+    shorter cut and is decorative."""
+    turns = [SADI_SESSION[0], ("t", 'vitalops sadi ask "..." <s>--attach serve.py</s>', SADI_SESSION[4][2]), SADI_SESSION[5]] if card else SADI_SESSION
+    rows = []
+    for i, t in enumerate(turns):
+        if t[0] == "u":
+            rows.append(f'<span class="sd-l u" style="--i:{i}"><b>&gt;</b><span>{t[1]}</span></span>')
+        elif t[0] == "a":
+            rows.append(f'<span class="sd-l a" style="--i:{i}"><b>●</b><span>{t[1]}</span></span>')
+        else:
+            rows.append(f'<span class="sd-l t" style="--i:{i}"><b>●</b><span><i>Bash</i>({t[1]})</span></span>'
+                        f'<span class="sd-l r" style="--i:{i}"><b>⎿</b><span class="sd-re">{sadi_flame()}<em>Sadi</em>{t[2]}</span></span>')
+    inner = (f'<span class="sd-term-bar"><i></i><i></i><i></i><em><b>Claude Code</b> · ~/chat-prod</em></span>'
+             f'<span class="sd-term-b">{"".join(rows)}</span><span class="sd-in"><b>&gt;</b><i class="sd-caret"></i></span>')
     if card:
         return f'<span class="sd-term" aria-hidden="true">{inner}</span>'
-    label = ("A conversation between a coding agent and Sadi. The agent asks how fast its model can go. Sadi asks for one "
-             "measurement from the GPU machine, then gives the fastest possible time and two changes. The agent applies them and reports the measured time.")
+    label = ("A Claude Code session. The developer asks whether decode can go faster than 2.69 milliseconds a step. Claude Code asks Sadi, "
+             "runs one measurement job on the GPU machine at Sadi's request, and applies the two changes Sadi names. "
+             "A step then takes 1.54 milliseconds. Sadi puts the limit for that machine at 1.38.")
     return f'<figure class="sd-term play" role="img" aria-label="{label}">{inner}</figure>'
 
 FAQ_SADI = [
- ("How is this different from letting our coding agent tune the model on its own?", "An agent on its own improves code by trial: change something, time it, try again. It cannot tell how much faster the model could still go. Sadi works out the fastest your model can run on your GPU from measurements of that machine, tells your agent what to change, and says what each change should give before any GPU time goes into it."),
- ("Which coding agents does it work with?", "Any agent that can run a shell command. For an agent whose shell has no network access, the client also runs as a local MCP server: <code>vitalops sadi mcp</code>."),
+ ("How is this different from letting our coding agent tune the model on its own?", "An agent on its own improves code by trial: change something, time it, try again. It cannot tell how much faster the model could still go. Sadi works from Carnot, our compiler built on the physics of the chip. Carnot takes probes of your GPU, builds a model of how it behaves, and works out the fastest your model can run there, with no trial runs on your hardware. So Sadi can tell your agent what to change, and what each change should give before any GPU time goes into it."),
+ ("Do we have to learn a new tool?", "No. Sadi has no app and no chat window of its own. Your team keeps working in the coding agent it already uses, and that agent talks to Sadi."),
+ ("Which coding agents does it work with?", "Claude Code, and any other agent that can run a shell command. For an agent whose shell has no network access, the client also runs as a local MCP server: <code>vitalops sadi mcp</code>."),
  ("What does our agent send to Sadi?", "Its messages, the files it chooses to attach, and the results file of each job. The skill tells your agent never to send a password, a key or a token."),
  ("Does Sadi log in to our GPU machine?", "No. Sadi cannot reach it. Every measurement there is a job that your own agent chose to run."),
  ("How do we know a faster version gives the same answers?", "Each change is checked on your own GPU against the code it replaces, before your agent commits it. Sadi tells the agent how to run the check."),
@@ -1372,11 +1414,11 @@ def sadi_page():
   <div class="sd-hero-t">
     <p class="sd-label">Sadi</p>
     <h1>Your model, as fast as <em>your GPU allows</em></h1>
-    <p class="sd-say">Sadi is an expert in fast inference that your coding agent talks to in plain English. It works out how fast your model can run on your GPU, and tells your agent what to change to get there.</p>
+    <p class="sd-say">Sadi is an expert in fast inference that your coding agent talks to in plain English. You keep working in Claude Code, or whichever agent you use. It asks Sadi how fast your model can run on your GPU, and what to change to get there.</p>
     <div class="sd-cta"><a class="sd-btn p" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a><a class="sd-btn s" href="#how">How it works{ic("arrow-down")}</a></div>
     <p class="sd-pledge">If we don't beat your baseline, you don't pay.</p>
   </div>
-  {sadi_term()}
+  <div class="sd-stage">{sadi_term()}{sadi_flame(big=True)}</div>
 </div></section>"""
     link = lambda cls, a, b: (f'<div class="sd-link {cls}"><span class="sd-ln to"><em>{a}</em><i></i></span>'
                               f'<span class="sd-ln fro"><i></i><em>{b}</em></span></div>')
@@ -1387,7 +1429,7 @@ def sadi_page():
              '<span class="sd-cap you">Your side</span><span class="sd-cap us">VitalOps</span>'
              + box("lap", "Your laptop", "your coding agent", "the vitalops client")
              + link("h", "questions, files, job results", "answers, jobs")
-             + box("sadi dark", "Sadi", "answers your agent", "runs on our server")
+             + box("sadi dark", "Sadi", "answers your agent", "works from Carnot")
              + link("v", "job", "results")
              + box("gpu", "Your GPU machine", "your model and its server", "jobs run here")
              + '<p class="sd-none">Sadi has no line to this machine. Your agent carries each job there and brings the results back.</p>'
@@ -1419,7 +1461,7 @@ def sadi_page():
      ("now", "Today", "What your agent measured before any change."),
      ("pre", "Predicted", "What Sadi expects a change to give. It says so before your agent spends GPU time on it."),
      ("mea", "Measured", "What the change gave on your GPU. When it differs from the prediction, Sadi says so."),
-     ("lim", "Fastest possible", "The limit for your model on that GPU. Sadi works it out from measurements of your machine."),
+     ("lim", "Fastest possible", "The limit for your model on that GPU. Carnot works it out from probes of your machine."),
     ]
     nl = "".join(f'<li>{trk(k)}<h3>{t}</h3><p>{p}</p></li>' for k, t, p in nums)
     numbers = f"""<section class="sd-sec" id="numbers"><div class="wrap">
@@ -1448,9 +1490,28 @@ def sadi_page():
     <div class="sd-cta"><a class="sd-btn w" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a><a class="sd-btn g" href="mailto:{MAIL}">{ic("send")}{MAIL}</a></div>
   </div>
 </div></section>"""
-    body = '<div class="sd">' + hero + how + numbers + trust + faq(FAQ_SADI) + end + "</div>"
+    # Carnot, named, with the panel from the Studio's page. A few lines of script step it through its four stages
+    # while it is on screen; with reduced motion it rests on the model of the chip.
+    carnot = f"""<section class="sd-sec" id="carnot"><div class="wrap sd-two sd-cn">
+  <div><p class="sd-label">Behind Sadi</p>
+  <h2>Carnot, the compiler that knows your chip</h2>
+  <p class="sd-lede">An agent on its own tunes by trial. Sadi works from Carnot. Carnot takes probes of a GPU, builds a model of how that chip behaves, and solves for the code that fits it, with no trial runs on your hardware.</p>
+  <p class="sd-lede">The same model gives the fastest your model could run there. It is why Sadi can say what a change will give before your agent spends GPU time on it.</p></div>
+  <div class="cs-side us"><div class="cs-h"><span>Carnot</span><em>runs on our server</em></div>{carnot_stage("<b>Carnot</b> turns probe results into a model of your chip, solves over it, and writes code for that chip.")}</div>
+</div></section>
+<script>(function(){{
+  var s=document.querySelector('.cs-stg');if(!s||!('IntersectionObserver' in window))return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){{s.className='cs-stg st-1';return;}}
+  var k=0,t=null,dur=[3200,3000,3800,7000];
+  function set(n){{s.className='cs-stg st-'+n;}}
+  function next(){{k=(k+1)%4;set(k);t=setTimeout(next,dur[k]);}}
+  function go(){{if(t)return;k=0;set(0);t=setTimeout(next,dur[0]);}}
+  function stop(){{clearTimeout(t);t=null;set(0);}}
+  new IntersectionObserver(function(es){{es.forEach(function(e){{e.isIntersecting?go():stop();}});}},{{threshold:.25}}).observe(s);
+}})();</script>"""
+    body = SADI_DEFS + '<div class="sd">' + hero + how + carnot + numbers + trust + faq(FAQ_SADI) + end + "</div>"
     page("sadi/", "Sadi | VitalOps",
-         "Sadi is an expert in fast inference that your coding agent talks to. It works out how fast your model can run on your GPU, and tells your agent what to change to get there.",
+         "Sadi is an expert in fast inference that your coding agent talks to. You keep working in the agent you already use, and it asks Sadi how fast your model can run on your GPU and what to change to get there.",
          "sadi", body, faqs=FAQ_SADI, ctaband=False, bare=True)
 
 # ───────────────────────── other pages ─────────────────────────
@@ -1555,6 +1616,7 @@ def write_assets():
     open(os.path.join(ROOT, "assets/css/vo.css"), "w").write(css)
     open(os.path.join(ROOT, "assets/css/pages.css"), "w").write(open(os.path.join(HERE, "pages.css")).read())
     open(os.path.join(ROOT, "assets/css/peel.css"), "w").write(open(os.path.join(HERE, "peel.css")).read())
+    open(os.path.join(ROOT, "assets/sadi.svg"), "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{SADI_BOX}" role="img" aria-label="Sadi"><defs>{SADI_GRAD}</defs>{SADI_FLAME}</svg>\n')
     open(os.path.join(ROOT, "assets/js/peel.js"), "w").write(open(os.path.join(HERE, "peel.js")).read())
     html = g["HTML"]
     i = html.index("</footer>") + len("</footer>"); j = html.index("</body>")
