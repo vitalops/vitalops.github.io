@@ -1356,7 +1356,7 @@ def vision_page():
     <p class="vz-note">Carnot's first target is AI inference, on GPUs and CPUs. If you run your own, <a class="vz-u" href="mailto:{MAIL}">write to us</a>.</p>
   </div>
   <a class="vz-card" href="{{R}}sadi/">
-    <span class="vz-card-t"><small>Don't want to wait 5 years?</small><b>Sadi makes your model as fast as your GPU allows, today.</b><span class="vz-card-d">An inference expert that your coding agent talks to.</span><em>How Sadi works</em></span>
+    <span class="vz-card-t"><small>Don't want to wait 5 years?</small><b>Sadi makes your model as fast as your GPU allows, today.</b><span class="vz-card-d">An inference expert that your coding agent talks to.</span><em>Try Sadi</em></span>
     <span class="vz-card-s">{sadi_term(card=True)}{sadi_flame(big=True, deco=True)}</span>
   </a>
 </div></section>"""
