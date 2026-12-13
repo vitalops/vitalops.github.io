@@ -125,7 +125,8 @@ Its parts, and where each lives:
   of CSS; with reduced motion it rests with the job in the agent's hands. To look at a moment of it, pause the
   animations with a negative delay.
 - **"What you see"** is one card: a track drawn to scale with the four numbers on it (today, predicted, measured,
-  fastest possible), and the four named under it with their values. The figures are the hero session's, and the
+  fastest possible), and the four named under it with their values. The measured mark is the mascot (the
+  founder): it travels from today and comes to rest inside the predicted ring. The figures are the hero session's, and the
   build fails if they stop matching it. The track plays when it scrolls into view; without the script it shows
   where things ended.
 - **The three computers** under "How it works" carry marks in each company's own colour (`sadi_mark()`): the

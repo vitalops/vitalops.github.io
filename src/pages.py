@@ -1551,7 +1551,7 @@ def sadi_page():
 </div></section>"""
     # the four numbers, drawn once on one track and named under it. The figures are the ones in the session at the
     # top of the page, and the track is to scale: today at its left end, the limit as a wall at its right end, and
-    # the measured dot inside the predicted ring where the change landed
+    # the mascot, which is the measured mark, inside the predicted ring where the change landed
     f_now, f_got, f_lim = "2.69", "1.54", "1.38"
     assert all(f"{v} ms" in str(SADI_SESSION) for v in (f_now, f_got, f_lim)), "the track's figures are the session's"
     at = round((float(f_now) - float(f_got)) / (float(f_now) - float(f_lim)) * 100, 1)
@@ -1561,11 +1561,12 @@ def sadi_page():
      ("mea", "Measured", f_got, "What the change gave on your GPU. When it differs from the prediction, Sadi says so."),
      ("lim", "Fastest possible", f_lim, "The limit for your model on that GPU. Carnot works it out from probes of your machine."),
     ]
-    nl = "".join(f'<li class="{k}"><h3><i class="sd-k {k}"></i>{t}</h3><b class="sd-v">{v}<small> ms</small></b><p>{p}</p></li>' for k, t, v, p in nums)
+    # the measured mark is the mascot, on the track and in the list under it (the founder, 2026-12-13)
+    nl = "".join(f'<li class="{k}"><h3><i class="sd-k {k}">{sadi_flame() if k == "mea" else ""}</i>{t}</h3><b class="sd-v">{v}<small> ms</small></b><p>{p}</p></li>' for k, t, v, p in nums)
     gap = (f'<div class="sd-gap" id="sd-gap" style="--p:{at}%"><div class="sd-gap-t"><p class="sd-gap-h">Time for one decode step</p>'
            f'<div class="sd-gt" role="img" aria-label="One decode step takes {f_now} milliseconds today. Sadi predicted {f_got} after the change, and {f_got} was measured. '
            f'The fastest possible on this GPU is {f_lim}.">'
-           '<s></s><b></b><i class="now"></i><i class="lim"></i><i class="pre"></i><i class="mea"></i><em class="g1">gained</em><em class="g2">left</em></div></div>'
+           '<s></s><b></b><i class="now"></i><i class="lim"></i><i class="pre"></i><i class="mea">' + sadi_flame() + '</i><em class="g1">gained</em><em class="g2">left</em></div></div>'
            f'<ol class="sd-nums">{nl}</ol></div>'
            # the track plays when it comes into view: the measured dot travels from today to the predicted ring.
            # Without the script, and with reduced motion, the track simply shows where things ended
