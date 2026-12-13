@@ -277,11 +277,24 @@ signing in (the founder, 2026-12-13). The rules that hold for it:
   so it cannot check a password. The sign-in page lets any address at vitalops.ai through; other addresses get
   the "sign in from your terminal" panel as before. **The sign-in script still never reads the password field.**
   The browser keeps the address only (`localStorage`, `vo-who`); "Sign out" removes it.
-- **The model key's field is never read either.** "Save" empties the field and flips the status.
-- **Its screens hold only what the server's calls can give a customer's page** (the hub's `sadi/plan.md`, "The
-  wire"): sessions with when each began and was last used, a session's log, whether a model key is set and since
-  when, and the two deletions with the 30-day promise. The sample data has those shapes; a session's title is
-  the first message of its log, since the server's list has no name for a session.
+- **A key's box is never read either.** The dialog that adds a key reads the name and the provider. It empties
+  the key's box without reading it.
+- **Sessions and deletions hold only what the server's calls can give a customer's page** (the hub's
+  `sadi/plan.md`, "The wire"): sessions with when each began and was last used, a session's log, and the two
+  deletions with the 30-day promise. A session's title is the first message of its log, since the server's list
+  has no name for a session.
+- **The API keys page runs ahead of the server**, at the founder's word (2026-12-13): several keys, each from a
+  provider (Anthropic is the only one), a subset of them active, tried from the top down when a call fails; and a
+  record of what each was used for, with cost, tokens, calls, errors and refusals, by key, by provider and over
+  time. The server holds one key and no such record today. The work it needs is in the hub's `sadi/plan.md`. The
+  page's script is `src/app_keys.js`, which `pages.py` puts inside the app's script. Its numbers are sample data
+  made in the browser from a fixed seed; the cost uses $4 and $20 a million tokens for input and output, the
+  list price of Claude Opus 5.5 as Anthropic's API reference gave it on 2026-12-13.
+- **The chart's rules**: one stacked bar a period, colours in a fixed order that stay with
+  a key whatever its place, a legend whose entries switch a series off, a tooltip on hover and on the arrow keys,
+  the same numbers as a table, and a download. The eight colours passed the colour check against a white page
+  (run 2026-12-13); four of them are below 3:1 against white, which is why the legend, the table and the tooltip
+  name every series. A provider's logo is not shown: its name is.
 - **It is not for search engines**: `noindex`, out of the sitemap, and linked from nowhere but the sign-in.
 - An icon the script draws must also appear in the page's HTML, or the build leaves it out of the page's sprite.
 - The real page is to live at `sadi.vitalops.ai`, with a real sign-in.

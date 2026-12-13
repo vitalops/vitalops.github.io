@@ -2177,22 +2177,26 @@ $('#ap-mail').textContent=who;$('#ap-mail2').textContent=who;$('#ap-av').textCon
 if(small())ap.classList.add('shut');ap.hidden=false;
 function out(){try{localStorage.removeItem('vo-who');}catch(e){}location.href='../sadi/signin/';}
 $('#ap-out').addEventListener('click',out);$('#ap-out2').addEventListener('click',out);
-var me=$('#ap-me'),menu=$('#ap-menu');
-function items(){return $$('[role=menuitem]',menu);}
-function pop(on,at){menu.hidden=!on;me.setAttribute('aria-expanded',on?'true':'false');if(on&&at){var it=items();it[at<0?it.length-1:0].focus();}}
-me.addEventListener('click',function(e){pop(menu.hidden,e.detail===0?1:0);});
-me.addEventListener('keydown',function(e){if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();pop(true,e.key==='ArrowUp'?-1:1);}});
-menu.addEventListener('keydown',function(e){var it=items(),i=it.indexOf(document.activeElement),k=e.key;
-  if(k==='Escape'){e.stopPropagation();pop(false);me.focus();}else if(k==='Tab'){pop(false);}
-  else if(k==='ArrowDown'||k==='ArrowUp'||k==='Home'||k==='End'){e.preventDefault();
-    it[k==='Home'?0:k==='End'?it.length-1:(i+(k==='ArrowDown'?1:-1)+it.length)%it.length].focus();}});
-menu.addEventListener('click',function(e){if(e.target.closest('[role=menuitem]'))pop(false);});
-function shut(){pop(false);ap.classList.add('shut');}
+var openM=null;
+function closeMenu(back){var m=openM;if(!m)return;openM=null;m.menu.hidden=true;m.btn.setAttribute('aria-expanded','false');if(back)m.btn.focus();}
+function mitems(menu){return $$('[role=menuitem]',menu).filter(function(x){return !x.disabled;});}
+function showMenu(btn,menu,at){closeMenu();openM={btn:btn,menu:menu};menu.hidden=false;btn.setAttribute('aria-expanded','true');
+  if(at){var it=mitems(menu);if(it.length)it[at<0?it.length-1:0].focus();}}
+function bindMenu(btn,menu){
+  btn.addEventListener('click',function(e){if(openM&&openM.menu===menu)closeMenu();else showMenu(btn,menu,e.detail===0?1:0);});
+  btn.addEventListener('keydown',function(e){if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();showMenu(btn,menu,e.key==='ArrowUp'?-1:1);}});
+  menu.addEventListener('keydown',function(e){var it=mitems(menu),i=it.indexOf(document.activeElement),k=e.key;
+    if(k==='Escape'){e.stopPropagation();closeMenu(true);}else if(k==='Tab'){closeMenu();}
+    else if(k==='ArrowDown'||k==='ArrowUp'||k==='Home'||k==='End'){e.preventDefault();
+      it[k==='Home'?0:k==='End'?it.length-1:(i+(k==='ArrowDown'?1:-1)+it.length)%it.length].focus();}});
+  menu.addEventListener('click',function(e){if(e.target.closest('[role=menuitem]'))closeMenu();});}
+bindMenu($('#ap-me'),$('#ap-menu'));
+function shut(){closeMenu();ap.classList.add('shut');relayout();}
 $('#ap-fold').addEventListener('click',shut);
-$('#ap-open').addEventListener('click',function(e){e.stopPropagation();ap.classList.remove('shut');});
-document.addEventListener('click',function(e){if(!menu.hidden&&!e.target.closest('#ap-who'))pop(false);
+$('#ap-open').addEventListener('click',function(e){e.stopPropagation();ap.classList.remove('shut');relayout();});
+document.addEventListener('click',function(e){if(openM&&!e.target.closest('.ap-pop'))closeMenu();
   if(small()&&!ap.classList.contains('shut')&&!e.target.closest('#ap-side'))shut();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){pop(false);me.focus();}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&openM)closeMenu(true);});
 var now=Date.now(),M=6e4,H=36e5,D=864e5;
 var sessions=[
  {id:'s_4f1c9a2e7b3d80c5a6e1',created:now-6*D-3*H,last:now-2*H,busy:false,log:[
@@ -2208,7 +2212,7 @@ var sessions=[
  {id:'s_9a6c1f04e8b25d73c0af',created:now-18*M,last:now-3*M,busy:true,log:[
   {t:now-18*M,who:'you',files:['engine.py'],text:'We are moving this model to L4s. What should change in the batching?'}]}
 ];
-var key={set:true,since:now-6*D-4*H},cur=null;
+var cur=null;
 function p2(n){return (n<10?'0':'')+n;}
 function stamp(t){var d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes());}
 function ago(t){var m=Math.round((now-t)/M);if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');var d=Math.round(h/24);return d+(d===1?' day ago':' days ago');}
@@ -2241,31 +2245,25 @@ function detail(s){$('#ap-st').textContent=title(s);$('#ap-sid').textContent=s.i
   if(s.busy){var li=el('li','ap-m sadi'),fc=el('span','ap-face'),d=el('p','ap-dots');fc.appendChild(face());d.setAttribute('aria-label','Sadi is working on this message');
     d.appendChild(el('i'));d.appendChild(el('i'));d.appendChild(el('i'));li.appendChild(fc);li.appendChild(d);log.appendChild(li);}
   var del=$('#ap-del');del.disabled=s.busy;del.title=s.busy?'Sadi is still working on the last message. Delete the session when its reply is in.':'Delete this session';}
-function keyView(){$('#ap-keysay').textContent=key.set?'Set '+stamp(key.since)+'. Sadi works on your messages with it, and Anthropic bills you for what it uses.':'Not set. Sadi cannot work on a message until one is.';
-  $('#ap-keyrep').textContent=key.set?'Replace':'Add key';$('#ap-keyrm').hidden=!key.set;}
 function show(v){$$('.ap-v').forEach(function(x){x.hidden=x.id!=='v-'+v;});
   $$('.ap-nav a').forEach(function(b){if(b.getAttribute('data-v')===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   window.scrollTo(0,0);if(small())shut();}
-function route(){var h=location.hash.slice(1);cur=null;
+function route(){var h=location.hash.slice(1),v;cur=null;
   sessions.forEach(function(x){if(x.id===h)cur=x;});
-  if(cur){detail(cur);show('session');}else{list();keyView();show(h==='setup'||h==='settings'?h:'sessions');}
+  if(cur){detail(cur);show('session');}
+  else{v=h==='setup'||h==='settings'||h==='keys'?h:'sessions';list();show(v);if(v==='keys')keysView();}
   side();}
 function go(h){if(location.hash!=='#'+h)location.hash=h;else route();}
 $('#ap-del').addEventListener('click',function(){var s=cur;if(!s||s.busy)return;
   ask('Delete this session?','Its files, jobs and results go with it. It is gone from Sadi at once, and from older copies and backups within 30 days.','Delete',
     function(){sessions=sessions.filter(function(x){return x!==s;});go('sessions');});});
 $('#ap-wipe').addEventListener('click',function(){
-  ask('Delete everything?','Every session, with its files, jobs and results, and your Anthropic API key. It is gone from Sadi at once, and from older copies and backups within 30 days. Your account stays.','Delete everything',
-    function(){sessions=[];key={set:false,since:0};route();});});
-var kf=$('#ap-keyform');
-$('#ap-keyrep').addEventListener('click',function(){kf.hidden=false;$('#ap-keyin').focus();});
-$('#ap-keyno').addEventListener('click',function(){kf.reset();kf.hidden=true;});
-kf.addEventListener('submit',function(e){e.preventDefault();kf.reset();kf.hidden=true;key={set:true,since:Date.now()};keyView();});
-$('#ap-keyrm').addEventListener('click',function(){key={set:false,since:0};keyView();});
+  ask('Delete everything?','Every session, with its files, jobs and results, your API keys, and the record of their use. It is gone from Sadi at once, and from older copies and backups within 30 days. Your account stays.','Delete everything',
+    function(){sessions=[];keys=[];gone=[];use={};route();});});
 $$('.ap-copy').forEach(function(b){b.addEventListener('click',function(){var t=b.parentNode.querySelector('code').textContent;
   function ok(){b.classList.add('ok');setTimeout(function(){b.classList.remove('ok');},1300);}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){});});});
-window.addEventListener('hashchange',route);route();
+""" + open(os.path.join(HERE, "app_keys.js")).read() + """window.addEventListener('hashchange',route);route();
 })();</script>"""
 
 def app_page():
@@ -2283,11 +2281,12 @@ def app_page():
     <button type="button" class="ap-ib" id="ap-fold" aria-label="Close the side bar">{ic("panel-left")}</button></div>
   <nav class="ap-nav" aria-label="Sadi">
     <a href="#sessions" data-v="sessions">{ic("message-square")}Sessions</a>
+    <a href="#keys" data-v="keys">{ic("key")}API keys</a>
     <a href="#setup" data-v="setup">{ic("terminal")}Set up</a>
   </nav>
   <p class="ap-cap" id="ap-cap">Recents</p>
   <div class="ap-rec" id="ap-rec"></div>
-  <div class="ap-who" id="ap-who">
+  <div class="ap-who ap-pop" id="ap-who">
     <div class="ap-menu" id="ap-menu" role="menu" aria-label="Account" hidden>
       <p id="ap-mail"></p>
       <a role="menuitem" href="#settings">{ic("settings")}Settings</a>
@@ -2310,6 +2309,35 @@ def app_page():
       <button type="button" class="ap-ib" id="ap-del" aria-label="Delete this session">{ic("trash-2")}</button></header>
     <ol class="ap-log" id="ap-log"></ol>
   </section>
+  <section class="ap-v" id="v-keys" hidden>
+    <header class="ap-hd"><h1>API keys</h1><button type="button" class="ap-b solid" id="ap-kadd">{ic("plus")}Add key</button></header>
+    <p class="ap-lede" id="ap-klede">Sadi uses the first active key. When a call with it fails, it tries the next one down.</p>
+    <p class="ap-kwarn" id="ap-kwarn" hidden>{ic("triangle-alert")}No key is active. Sadi cannot work on a message until one is.</p>
+    <p class="ap-none" id="ap-knone" hidden>No keys yet. Sadi works on your messages with your own key, and the provider bills you for what it uses.</p>
+    <ol class="ap-keys" id="ap-keys"></ol>
+    <div class="ap-use" id="ap-use">
+      <h2>Usage</h2>
+      <div class="ap-ubar">
+        <select id="ap-urange" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="month">This month</option><option value="last">Last month</option><option value="custom">Custom</option></select>
+        <span class="ap-udates" id="ap-udates" hidden><input type="date" id="ap-ufrom" aria-label="From"><input type="date" id="ap-uto" aria-label="To"></span>
+        <select id="ap-usplit" aria-label="Split"><option value="key" selected>By key</option><option value="prov">By provider</option><option value="type">By kind</option><option value="none">Total</option></select>
+        <select id="ap-ustep" aria-label="Interval"><option value="auto" selected>Auto</option><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select>
+        <span class="ap-uend"><button type="button" class="ap-ib" id="ap-uchart" aria-label="Chart" title="Chart" aria-pressed="true">{ic("bar-chart-3")}</button><button type="button" class="ap-ib" id="ap-utable" aria-label="Table" title="Table" aria-pressed="false">{ic("table")}</button><button type="button" class="ap-ib" id="ap-ucsv" aria-label="Download as CSV" title="Download as CSV">{ic("download")}</button></span>
+      </div>
+      <div class="ap-tiles" id="ap-tiles" role="group" aria-label="What the chart shows">
+        <button type="button" data-m="cost"><span>Cost</span><b></b><small></small></button>
+        <button type="button" data-m="tokens"><span>Tokens</span><b></b><small></small></button>
+        <button type="button" data-m="calls"><span>Calls</span><b></b><small></small></button>
+        <button type="button" data-m="errors"><span>Errors</span><b></b><small></small></button>
+        <button type="button" data-m="refusals"><span>Refusals</span><b></b><small></small></button>
+      </div>
+      <p class="ap-ucap" id="ap-ucap"></p>
+      <div class="ap-plot" id="ap-plot"></div>
+      <div class="ap-leg" id="ap-leg"></div>
+      <div class="ap-tw"><table class="ap-t" id="ap-ubreak"></table></div>
+      <p class="ap-note">Cost is our estimate at the provider's list prices. The provider's invoice is the bill.</p>
+    </div>
+  </section>
   <section class="ap-v" id="v-setup" hidden>
     <h1>Set up</h1>
     <p class="ap-lede">On the laptop where your coding agent runs. The client needs Python 3.9 or later and nothing else.</p>
@@ -2322,16 +2350,8 @@ def app_page():
   </section>
   <section class="ap-v" id="v-settings" hidden>
     <h1>Settings</h1>
-    <div class="ap-set"><h2>Model key</h2>
-      <div class="ap-rowx"><div><b>Anthropic API key</b><p id="ap-keysay"></p></div>
-        <div class="ap-btns"><button type="button" class="ap-b" id="ap-keyrep">Replace</button><button type="button" class="ap-b" id="ap-keyrm">Remove</button></div></div>
-      <form class="ap-keyform" id="ap-keyform" autocomplete="off" hidden>
-        <input type="password" id="ap-keyin" aria-label="Anthropic API key" autocomplete="off" required>
-        <button class="ap-b solid" type="submit">Save</button><button class="ap-b" type="button" id="ap-keyno">Cancel</button>
-        <p>Sadi tries the key with one call that spends no tokens, and stores it only if Anthropic accepts it.</p>
-      </form></div>
     <div class="ap-set"><h2>Your data</h2>
-      <div class="ap-rowx"><div><b>Delete everything</b><p>Every session, with its files, jobs and results, and your Anthropic API key. One session is deleted on its own page.</p></div>
+      <div class="ap-rowx"><div><b>Delete everything</b><p>Every session, with its files, jobs and results, your API keys, and the record of their use. One session is deleted on its own page.</p></div>
         <div class="ap-btns"><button type="button" class="ap-b redt" id="ap-wipe">Delete</button></div></div></div>
     <div class="ap-set"><h2>Account</h2>
       <div class="ap-rowx"><div><b id="ap-mail2"></b><p>VitalOps account</p></div>
@@ -2341,6 +2361,27 @@ def app_page():
 </div>
 <dialog class="ap-dlg" id="ap-dlg"><h2></h2><p></p>
   <div><button type="button" class="ap-b" id="ap-no">Cancel</button><button type="button" class="ap-b red" id="ap-yes">Delete</button></div></dialog>
+<dialog class="ap-dlg" id="ap-kdlg"><form id="ap-kform" autocomplete="off"><h2></h2>
+  <label class="ap-fl" id="ap-kprov-l">Provider<select id="ap-kprov"><option value="anthropic">Anthropic</option></select></label>
+  <label class="ap-fl">Name<input type="text" id="ap-kname" maxlength="40" placeholder="Production" required></label>
+  <label class="ap-fl" id="ap-kkey-l">API key<input type="password" id="ap-kkey" autocomplete="off"></label>
+  <p id="ap-knote">Sadi tries the key with one call that spends no tokens, and adds it only if the provider accepts it.</p>
+  <div><button type="button" class="ap-b" id="ap-kcancel">Cancel</button><button type="submit" class="ap-b solid" id="ap-kok">Add key</button></div></form></dialog>
+<template id="ap-krow"><li class="ap-k">
+  <button type="button" class="ap-grip" tabindex="-1" aria-hidden="true" title="Drag to change the order">{ic("grip-vertical")}</button>
+  <span class="ap-rank"></span>
+  <div class="ap-kn"><b></b><p><span class="ap-kp"></span><span class="ap-kh">{ic("triangle-alert")}{ic("circle-x")}<span></span></span></p></div>
+  <span class="ap-kst"></span>
+  <label class="ap-sw"><input type="checkbox" role="switch"><i></i></label>
+  <div class="ap-pop"><button type="button" class="ap-ib" aria-haspopup="menu" aria-expanded="false">{ic("ellipsis")}</button>
+    <div class="ap-menu" role="menu" hidden>
+      <button type="button" role="menuitem" data-a="rename">{ic("pencil")}Rename</button>
+      <button type="button" role="menuitem" data-a="up">{ic("arrow-up")}Move up</button>
+      <button type="button" role="menuitem" data-a="down">{ic("arrow-down")}Move down</button>
+      <hr>
+      <button type="button" role="menuitem" data-a="remove">{ic("trash-2")}Remove</button>
+    </div></div>
+</li></template>
 <template id="ap-face">{sadi_flame()}</template>
 </div>
 <noscript><p style="padding:24px">The app needs JavaScript.</p></noscript>"""
