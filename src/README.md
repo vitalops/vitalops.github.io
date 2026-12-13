@@ -243,7 +243,8 @@ The trial page (`sadi_trial_page()`), as the founder asked for it on 2026-12-13:
   sizes. Anything added to the form or the left column has to be paid for: measure the page at 1280 by 600.
 - **"Or talk to us first"** is a card under the left column's text, with a "Book a call" button; on a phone it
   comes after the form. Its first row carries Abhijith's photo (the founder, 2026-12-13; the booking link is
-  his): `assets/abhijith-sm.webp`, cut from `assets/abhijith.jpeg`, the photo the old About page used.
+  his): `assets/abhijith-face.webp`, cut from the portrait the founder gave a link to. A first try, cut from the
+  talk photo on the old About page, he called a bad photo.
 - **The coding agent** is picked from chips with each agent's mark (`SADI_AGENTS`, the same list as the "Works
   with" row), and another one can be written in the "Other" field beside them. Picking a chip clears the field,
   typing in the field clears the chips, and a second click on a chip clears it.
