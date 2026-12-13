@@ -132,5 +132,6 @@ What Sadi's pages may say, beyond the rules below (the hub's `DECISIONS.md`, 202
 
 The site sells the product as it will be, in the present tense. Engine names behind the product (vLLM, SGLang),
 build status, and "today / planned" splits stay in the hub (`vitalops/hq`, OFFERING.md). No invented results,
-figures or customers; sample data inside a mock screen is fine. The guarantee line is quoted exactly: "If we don't
-beat your baseline, you don't pay." Write copy through the checklist in `src/tools/llm_tells_checklist.md`.
+figures or customers; sample data inside a mock screen is fine. The guarantee line ("If we don't beat your baseline, you
+don't pay.") is off the site since 2026-12-13: the founder took it down, since there is no longer a discovery phase
+in which a baseline is agreed. Do not bring it back without his word. Write copy through the checklist in `src/tools/llm_tells_checklist.md`.

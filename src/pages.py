@@ -138,7 +138,7 @@ def cta(h2=None, lede=None):
   <ol class="cta2-steps">
     <li><b>{ic("calendar")}Walkthrough</b><span>A 30-minute call. We show the Studio and you tell us what you run.</span></li>
     <li><b>{ic("cpu")}Connect</b><span>One machine and one model. You see where the time goes.</span></li>
-    <li><b>{ic("package")}Build</b><span>Your agent applies the first build. If we don't beat your baseline, you don't pay.</span></li>
+    <li><b>{ic("package")}Build</b><span>Your agent applies the first build.</span></li>
   </ol>
 </div></section>"""
 
@@ -1349,7 +1349,7 @@ def vision_page():
 # says that Sadi works in a repository, or that our tools change after a customer's session.
 # The first screen is a mock Claude Code session with Sadi's mascot beside it: we ship no agent or app of our own,
 # and Sadi talks to whichever coding agent the customer uses. Claude Code is named in plain text; no other
-# company's logo or mascot is drawn. The guarantee is quoted exactly. Figures appear only inside the mock session
+# company's logo or mascot is drawn. Figures appear only inside the mock session
 # and the Carnot panel, as sample data.
 
 # The mascot: a small blue flame with a face. Sadi Carnot's one book was on the motive power of fire.
@@ -1447,7 +1447,6 @@ def sadi_page():
     <h1>Your model, as fast as <em>your GPU allows</em></h1>
     <p class="sd-say">Sadi is an inference expert that your coding agent talks to. You keep working in Claude Code, or whichever agent you use. It asks Sadi how fast your model can run on your GPU, and what to change to get there.</p>
     <div class="sd-cta"><a class="sd-btn p" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn s" href="#how">How it works{ic("arrow-down")}</a></div>
-    <p class="sd-pledge">If we don't beat your baseline, you don't pay.</p>
   </div>
   <div class="sd-stage">{sadi_term()}{sadi_flame(big=True)}</div>
 </div>
@@ -1518,9 +1517,9 @@ def sadi_page():
   <ul class="sd-keeps">{kl}</ul>
 </div></section>"""
     end = f"""<section class="sd-sec sd-last"><div class="wrap">
-  <div class="sd-end"><p class="sd-end-k">The guarantee</p>
-    <h2>If we don't beat your baseline, you don't pay.</h2>
-    <p>Start a trial with your own model on your own GPU. Or book 30 minutes first. Describe your setup and your target, and we'll say whether we think it's doable and roughly what it would take.</p>
+  <div class="sd-end"><p class="sd-end-k">Get started</p>
+    <h2>Try Sadi on your own model and your own GPU</h2>
+    <p>Start a free trial with the coding agent you already use. Or book 30 minutes first. Describe your setup and your target, and we'll say whether we think it's doable and roughly what it would take.</p>
     <div class="sd-cta"><a class="sd-btn w" href="{{R}}sadi/trial/">Start free trial</a><a class="sd-btn g" href="{BOOK}" target="_blank" rel="noopener">{ic("calendar")}Book a call</a></div>
   </div>
 </div></section>"""
@@ -1690,7 +1689,6 @@ def sadi_trial_page():
       <li>Sadi's agent runs on your own Anthropic API key. Anthropic bills you for what it uses.</li>
       <li>You keep working in the coding agent you already use.</li>
     </ul>
-    <p class="sd-pledge">If we don't beat your baseline, you don't pay.</p>
   </div>
   <div class="sd-form-w">{sadi_flame(big=True)}{form}
     <p class="sd-alt">Or talk to us first: <a href="{BOOK}" target="_blank" rel="noopener">book a call</a></p>
