@@ -2366,7 +2366,8 @@ def app_page():
   <label class="ap-fl">Name<input type="text" id="ap-kname" maxlength="40" placeholder="Production" required></label>
   <label class="ap-fl" id="ap-kkey-l">API key<input type="password" id="ap-kkey" autocomplete="off"></label>
   <p id="ap-knote">Sadi tries the key with one call that spends no tokens, and adds it only if the provider accepts it.</p>
-  <div><button type="button" class="ap-b" id="ap-kcancel">Cancel</button><button type="submit" class="ap-b solid" id="ap-kok">Add key</button></div></form></dialog>
+  <div><button type="submit" class="ap-b solid" id="ap-kok">Add key</button></div>
+  <button type="button" class="ap-ib ap-x" id="ap-kclose" aria-label="Close">{ic("x")}</button></form></dialog>
 <template id="ap-krow"><li class="ap-k">
   <button type="button" class="ap-grip" tabindex="-1" aria-hidden="true" title="Drag to change the order">{ic("grip-vertical")}</button>
   <span class="ap-rank"></span>

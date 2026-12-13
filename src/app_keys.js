@@ -120,7 +120,7 @@ kform.addEventListener('submit',function(e){e.preventDefault();var n=$('#ap-knam
     keys.push({id:'k_'+hex(20),name:n,prov:p,added:Date.now(),active:true,slot:s});}
   if(kd.close)kd.close();else kd.removeAttribute('open');keysView();});
 kd.addEventListener('close',function(){kform.reset();});
-$('#ap-kcancel').addEventListener('click',function(){kform.reset();if(kd.close)kd.close();else kd.removeAttribute('open');});
+$('#ap-kclose').addEventListener('click',function(){kform.reset();if(kd.close)kd.close();else kd.removeAttribute('open');});
 $('#ap-kadd').addEventListener('click',function(){keyDialog(null);});
 
 /* ---- what the keys were used for ---- */

@@ -1575,8 +1575,10 @@ body:has(.sd-try)>main{flex:1 0 auto}
 .ap-fl input,.ap-fl select{box-sizing:border-box;width:100%;padding:8px 12px;border:0;border-radius:8px;background:#f1f3f7;font:400 15px/1.4 var(--font);color:var(--ink)}
 .ap-fl input:focus,.ap-fl select:focus{outline:2px solid var(--brand);outline-offset:0}
 .ap-dlg #ap-knote{margin-top:12px;font-size:13px;color:var(--ink3)}
-.ap-dlg{width:min(400px,calc(100vw - 40px));box-sizing:border-box;padding:22px;border:0;border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 24px 70px -20px rgba(15,23,42,.45)}
+.ap-dlg{width:min(400px,calc(100vw - 40px));box-sizing:border-box;margin:auto;padding:22px;border:0;border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 24px 70px -20px rgba(15,23,42,.45)}
 .ap-dlg::backdrop{background:rgba(15,23,42,.3)}
+.ap-x{position:absolute;top:14px;right:14px}
+#ap-kdlg h2{padding-right:36px}
 .ap-dlg h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .ap-dlg p{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--ink2)}
 .ap-dlg div{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
