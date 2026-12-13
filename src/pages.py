@@ -2190,63 +2190,101 @@ def sadi_trial_page():
          "Start a free trial of Sadi, the inference expert your coding agent talks to. Tell us what you run and we set your VitalOps account up.",
          "trial", body + SADI_TRIAL_JS + SADI_EYES_JS, ctaband=False, bare=True, og="og-sadi.png")
 
+# Sadi's server and the page's sign-in (DECISIONS.md in the hub, 2026-12-13: one deployment, prod; Cognito). None of
+# these is a secret: the app client is a public one, made for a page, with no secret of its own.
+SADI_API = "https://lark.13.203.120.82.sslip.io"
+SADI_COGNITO = {"region": "ap-south-1", "client": "jel9g446bvttnb65q700gmau3"}
+SADI_CFG_JS = ("<script>window.VO_SADI=" + json.dumps({"api": SADI_API, **SADI_COGNITO}) + ";</script>")
+# Cognito's own API, from the browser: no library. Shared by the sign-in page and the app.
+SADI_COG_JS = """function cog(op,b){var C=window.VO_SADI;return fetch('https://cognito-idp.'+C.region+'.amazonaws.com/',{method:'POST',
+  headers:{'Content-Type':'application/x-amz-json-1.1','X-Amz-Target':'AWSCognitoIdentityProviderService.'+op},body:JSON.stringify(b)})
+  .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok){var e=new Error(j.message||'');e.code=(j.__type||'').split('#').pop();throw e;}return j;});});}
+"""
+
 def sadi_signin_page():
-    """Where "Sign in" leads: a sign-in form, as the founder asked (2026-12-13). Sadi has no web console yet, and
-    an account is a token that goes into the client from a terminal. So the form sends nothing and keeps nothing:
-    its fields have no names, and the script never reads the password. When someone presses "Sign in" the page
-    says that signing in on the web is not open yet, and shows the terminal sign-in with the client's own prompt.
-    It never says that a password was wrong."""
-    def row(k, t):
-        return f'<span class="sd-l {k}"><b>{"$" if k == "c" else ""}</b><span>{t}</span></span>'
-    term = ('<figure class="sd-term" role="img" aria-label="A terminal: pip install vitalops, then vitalops sadi login, which asks for the token from VitalOps and does not show it.">'
-            '<span class="sd-term-bar"><i></i><i></i><i></i><em>terminal</em></span><span class="sd-term-b">'
-            + row("c", "pip install vitalops") + row("c", "vitalops sadi login")
-            + row("o", 'Token from VitalOps (it is not shown): <i class="sd-caret"></i>') + '</span></figure>')
+    """Where "Sign in" leads: the page's real sign-in, through Amazon Cognito (the hub's DECISIONS.md, 2026-12-13).
+    Email and password go to Cognito alone, never to us. A first sign-in with the temporary password from the
+    invitation asks for a password of one's own. Only Cognito's refresh token is kept, in this tab's session
+    storage; the app page trades it for a short-lived ID token, held in memory."""
     reset = f"mailto:{MAIL}?subject=" + quote("Sadi: reset my password")
     form = ('<form class="sd-form" id="signin">'
             '<h1>Sign in to Sadi</h1>'
             '<label class="sd-f" for="s-email"><span>Email</span><input type="email" id="s-email" autocomplete="username" required></label>'
-            f'<div class="sd-f"><span><label for="s-pass">Password</label><a class="sd-forgot" href="{reset}">Forgot password?</a></span>'
-            '<input type="password" id="s-pass" autocomplete="off" required></div>'
+            f'<div class="sd-f" id="s-pass-f"><span><label for="s-pass">Password</label><a class="sd-forgot" href="{reset}">Forgot password?</a></span>'
+            '<input type="password" id="s-pass" autocomplete="current-password" required></div>'
+            '<div class="sd-f" id="s-new-f" hidden><span><label for="s-new">Choose your password</label></span>'
+            '<input type="password" id="s-new" autocomplete="new-password" minlength="12">'
+            '<span class="sd-form-note">At least 12 characters. This replaces the password in your invitation.</span></div>'
             '<button class="sd-btn p" type="submit">Sign in</button>'
-            '<p class="sd-form-note">No account? <a href="{R}sadi/trial/">Start a free trial</a></p></form>'
-            '<div class="sd-done" hidden tabindex="-1"><h2>Sign in from your terminal</h2>'
-            '<p>Signing in on the web is not open yet. Your account signs in from a terminal, with the token VitalOps gave you.</p>'
-            + term +
-            f'<p>Without a token, <a href="{{R}}sadi/trial/">start a free trial</a>. If you lost yours, write to <a href="mailto:{MAIL}">{MAIL}</a>.</p></div>')
+            '<p class="sd-form-msg" id="s-msg" role="status" aria-live="polite"></p>'
+            '<p class="sd-form-note">No account? <a href="{R}sadi/trial/">Start a free trial</a></p></form>')
     body = SADI_DEFS + f"""<div class="sd"><section class="sd-try"><div class="wrap sd-sign">
   <div class="sd-form-w">{sadi_flame(big=True)}{form}</div>
 </div></section></div>
 <script>(function(){{
+  {SADI_COG_JS}
   var f=document.getElementById('signin');if(!f)return;
+  var C=window.VO_SADI,msg=document.getElementById('s-msg'),btn=f.querySelector('button'),challenge=null;
+  function say(t){{msg.className='sd-form-msg'+(t?' err':'');msg.textContent=t||'';}}
+  function done(r){{try{{sessionStorage.setItem('vo-rt',r.AuthenticationResult.RefreshToken);}}catch(x){{}}location.href='{{R}}app/';}}
+  var WORDS={{NotAuthorizedException:'That email and password do not match.',
+    PasswordResetRequiredException:'Your password has to be reset. Use "Forgot password?" above.',
+    InvalidPasswordException:'Choose a password of at least 12 characters.',
+    TooManyRequestsException:'Too many tries. Wait a minute and try again.',
+    LimitExceededException:'Too many tries. Wait a minute and try again.'}};
   f.addEventListener('submit',function(e){{
-    e.preventDefault();
-    var m=document.getElementById('s-email').value.trim().toLowerCase();
-    if(/^[^@\\s]+@vitalops\\.ai$/.test(m)){{try{{localStorage.setItem('vo-who',m);}}catch(x){{}}location.href='{{R}}app/';return;}}
-    var d=document.querySelector('.sd-done');f.hidden=true;d.hidden=false;d.focus();
+    e.preventDefault();say('');btn.disabled=true;
+    var m=document.getElementById('s-email').value.trim().toLowerCase(),p;
+    if(challenge){{p=document.getElementById('s-new').value;
+      p=cog('RespondToAuthChallenge',{{ChallengeName:'NEW_PASSWORD_REQUIRED',ClientId:C.client,Session:challenge,
+        ChallengeResponses:{{USERNAME:m,NEW_PASSWORD:p}}}});}}
+    else p=cog('InitiateAuth',{{AuthFlow:'USER_PASSWORD_AUTH',ClientId:C.client,
+        AuthParameters:{{USERNAME:m,PASSWORD:document.getElementById('s-pass').value}}}});
+    p.then(function(r){{
+      if(r.AuthenticationResult)return done(r);
+      if(r.ChallengeName==='NEW_PASSWORD_REQUIRED'){{challenge=r.Session;btn.disabled=false;
+        document.getElementById('s-pass-f').hidden=true;var n=document.getElementById('s-new-f');n.hidden=false;
+        n.querySelector('input').required=true;n.querySelector('input').focus();btn.textContent='Set password and sign in';return;}}
+      throw new Error('');
+    }}).catch(function(x){{btn.disabled=false;say(WORDS[x.code]||'Signing in did not work. Try again, or write to {MAIL}.');}});
   }});
 }})();</script>"""
     page("sadi/signin/", "Sign in to Sadi | VitalOps",
          "Sign in to Sadi.",
-         "signin", body + SADI_EYES_JS, ctaband=False, bare=True, og="og-sadi.png")
+         "signin", SADI_CFG_JS + body + SADI_EYES_JS, ctaband=False, bare=True, og="og-sadi.png")
 
 # ───────────────────────── the app: what a customer sees after signing in ─────────────────────────
-# A mock, for working on the app's UI (the founder, 2026-12-13). Nothing here talks to a server. The sign-in page
-# lets any address at vitalops.ai through without reading the password, and keeps only that address in the
-# browser. The screens hold what the server's calls can give a customer's page (sadi/plan.md in the hub, "The
-# wire"): the sessions with when each began and was last used, a session's log, whether a model key is set and
-# since when, and the two deletions. The sample data has those shapes. The real page is to live at
-# sadi.vitalops.ai (DECISIONS.md in the hub, 2026-12-13).
-APP_JS = """<script>(function(){
-var who=null;try{who=localStorage.getItem('vo-who');}catch(e){}
-if(!who){location.replace('../sadi/signin/');return;}
+# Hooked up to Sadi's server (the hub's DECISIONS.md, 2026-12-13: one deployment, prod; sign-in through Cognito).
+# The screens hold what the server's calls give a customer's page (sadi/plan.md in the hub, "The wire"): the
+# sessions with when each began and was last used, a session's log, the token, the keys and their use, and the
+# two deletions.
+APP_JS = SADI_CFG_JS + """<script>(function(){
+""" + SADI_COG_JS + """
+/* The sign-in (phase 13): Cognito's refresh token, from the sign-in page, in this tab's session storage; the ID
+   token it buys, in memory only, sent to Sadi's server on each call. A call the server refuses sends the person back
+   to sign in. */
+var C=window.VO_SADI,rt=null,idt=null,idUntil=0,who=null;try{rt=sessionStorage.getItem('vo-rt');}catch(e){}
+if(!rt){location.replace('../sadi/signin/');return;}
+function claims(t){var b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(b))));}
+function idToken(){if(idt&&Date.now()<idUntil)return Promise.resolve(idt);
+  return cog('InitiateAuth',{AuthFlow:'REFRESH_TOKEN_AUTH',ClientId:C.client,AuthParameters:{REFRESH_TOKEN:rt}}).then(function(r){
+    idt=r.AuthenticationResult.IdToken;idUntil=Date.now()+(r.AuthenticationResult.ExpiresIn-120)*1000;return idt;},
+    function(e){gone_();throw e;});}
+function gone_(){try{sessionStorage.removeItem('vo-rt');}catch(e){}location.replace('../sadi/signin/');}
+function api(m,path,body){return idToken().then(function(t){var h={'Authorization':'Bearer '+t};if(body!==undefined)h['Content-Type']='application/json';
+  return fetch(C.api+path,{method:m,headers:h,body:body===undefined?undefined:JSON.stringify(body)});}).then(function(r){
+  return r.json().catch(function(){return {};}).then(function(j){
+    if(r.status===401){gone_();throw new Error('signed out');}
+    if(!r.ok){var e=new Error(typeof j.error==='string'&&j.error.indexOf(' ')>0?j.error:'');e.status=r.status;e.code=j.error;throw e;}return j;});});}
+function oops(e){note(e&&e.message?e.message:'That did not go through. Try again in a moment.');}
+function note(t){var n=document.getElementById('ap-note');if(!n)return;n.textContent=t;n.hidden=!t;clearTimeout(note.t);note.t=setTimeout(function(){n.hidden=true;},8000);}
 function $(s,r){return (r||document).querySelector(s);}
 function $$(s,r){return [].slice.call((r||document).querySelectorAll(s));}
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
 var ap=$('#ap'),small=function(){return window.innerWidth<=760;};
-$('#ap-mail').textContent=who;$('#ap-mail2').textContent=who;$('#ap-av').textContent=who.charAt(0);$('#ap-name').textContent=who.split('@')[0];
-if(small())ap.classList.add('shut');ap.hidden=false;
-function out(){try{localStorage.removeItem('vo-who');}catch(e){}location.href='../sadi/signin/';}
+function me(){$('#ap-mail').textContent=who;$('#ap-mail2').textContent=who;$('#ap-av').textContent=who.charAt(0);$('#ap-name').textContent=who.split('@')[0];
+  if(small())ap.classList.add('shut');ap.hidden=false;}
+function out(){var t=rt;cog('RevokeToken',{Token:t,ClientId:C.client}).catch(function(){}).then(gone_);}
 $('#ap-out').addEventListener('click',out);$('#ap-out2').addEventListener('click',out);
 var openM=null;
 function closeMenu(back){var m=openM;if(!m)return;openM=null;m.menu.hidden=true;m.btn.setAttribute('aria-expanded','false');if(back)m.btn.focus();}
@@ -2269,24 +2307,20 @@ document.addEventListener('click',function(e){if(openM&&!e.target.closest('.ap-p
   if(small()&&!ap.classList.contains('shut')&&!e.target.closest('#ap-side'))shut();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&openM)closeMenu(true);});
 var now=Date.now(),M=6e4,H=36e5,D=864e5;
-var sessions=[
- {id:'s_4f1c9a2e7b3d80c5a6e1',created:now-6*D-3*H,last:now-2*H,busy:false,log:[
-  {t:now-6*D-3*H,who:'you',files:['serve.py'],text:'One decode step takes 2.69 ms on our H100s. How fast can it go?'},
-  {t:now-6*D-3*H+4*M,who:'Sadi',files:[],text:'I need one measurement from the GPU machine first. Job j-0142 takes about 2 minutes.'},
-  {t:now-6*D-2*H,who:'you',files:['j-0142-results.zip'],text:'The results of job j-0142.'},
-  {t:now-6*D-2*H+6*M,who:'Sadi',files:[],text:'A step cannot go below 1.38 ms on that machine. Two changes should bring you to 1.54 ms.'},
-  {t:now-2*H,who:'you',files:[],text:'Both changes are applied. A step now takes 1.54 ms, with the same tokens.'}]},
- {id:'s_b07d3e915c2a4f68d1e9',created:now-2*D-5*H,last:now-1*D-1*H,busy:false,log:[
-  {t:now-2*D-5*H,who:'you',files:['serve.py','load.log'],text:'Time to first token doubles when the server is busy. Where does the time go?'},
-  {t:now-2*D-5*H+5*M,who:'Sadi',files:[],text:'I need the timings of one busy minute from the GPU machine. Job j-0157 collects them.'},
-  {t:now-1*D-1*H,who:'you',files:['j-0157-results.zip'],text:'The results of job j-0157.'}]},
- {id:'s_9a6c1f04e8b25d73c0af',created:now-18*M,last:now-3*M,busy:true,log:[
-  {t:now-18*M,who:'you',files:['engine.py'],text:'We are moving this model to L4s. What should change in the batching?'}]}
-];
+/* The sessions, from GET /v1/sessions; each one's log, from GET /v1/sessions/<id>/log, gives its title (the first
+   message) and whether Sadi is working on it. Times come in seconds. */
+var sessions=[],LOGS=40;
+function logOf(s){return api('GET','/v1/sessions/'+s.id+'/log').then(function(r){
+  s.log=r.log.map(function(e){return {t:e.time*1000,who:e.who==='you'?'you':'Sadi',files:e.files||[],text:e.text||'',working:!!e.working};});
+  s.busy=s.log.some(function(e){return e.working;});s.log=s.log.filter(function(e){return !e.working;});return s;});}
+function loadSessions(){now=Date.now();return api('GET','/v1/sessions').then(function(r){
+  var list=r.sessions.map(function(x){return {id:x.id,created:x.created*1000,last:(x.last_used||x.created)*1000,busy:false,log:[]};});
+  list.sort(function(a,b){return b.last-a.last;});
+  return Promise.all(list.slice(0,LOGS).map(function(s){return logOf(s).catch(function(){return s;});})).then(function(){sessions=list;});});}
 var cur=null;
 function p2(n){return (n<10?'0':'')+n;}
 function stamp(t){var d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes());}
-function ago(t){var m=Math.round((now-t)/M);if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');var d=Math.round(h/24);return d+(d===1?' day ago':' days ago');}
+function ago(t){var m=Math.round((Date.now()-t)/M);if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');var d=Math.round(h/24);return d+(d===1?' day ago':' days ago');}
 function title(s){return s.log.length?s.log[0].text:'No messages yet';}
 function face(){return $('#ap-face').content.firstElementChild.cloneNode(true);}
 function files(e){if(!e.files.length)return null;var f=el('div','ap-files');
@@ -2321,31 +2355,31 @@ function show(v){$$('.ap-v').forEach(function(x){x.hidden=x.id!=='v-'+v;});
   window.scrollTo(0,0);if(small())shut();}
 function route(){var h=location.hash.slice(1),v;cur=null;if(h!=='setup')hideTok();
   sessions.forEach(function(x){if(x.id===h)cur=x;});
-  if(cur){detail(cur);show('session');}
+  if(cur){detail(cur);show('session');logOf(cur).then(function(s){if(cur===s){detail(s);side();}},function(){});}
   else{v=h==='setup'||h==='settings'||h==='keys'?h:'sessions';list();show(v);if(v==='keys')keysView();if(v==='setup')tokMeta();}
   side();}
 function go(h){if(location.hash!=='#'+h)location.hash=h;else route();}
 $('#ap-del').addEventListener('click',function(){var s=cur;if(!s||s.busy)return;
   ask('Delete this session?','Its files, jobs and results go with it. It is gone from Sadi at once, and from older copies and backups within 30 days.','Delete',
-    function(){sessions=sessions.filter(function(x){return x!==s;});go('sessions');});});
+    function(){api('DELETE','/v1/sessions/'+s.id).then(function(){sessions=sessions.filter(function(x){return x!==s;});go('sessions');},oops);});});
 $('#ap-wipe').addEventListener('click',function(){
   ask('Delete everything?','Every session, with its files, jobs and results, your API keys, and the record of their use. It is gone from Sadi at once, and from older copies and backups within 30 days. Your account stays.','Delete everything',
-    function(){sessions=[];keys=[];gone=[];use={};route();});});
-/* The client's token, made here. One lives at a time: making one ends the last (the founder, 2026-12-13). It is
-   shown once, until the person leaves this view. ?mint=off shows an account whose token making the staff turned off. */
-var canMint=!/[?&]mint=off/.test(location.search),tok={};
-function tokMeta(){var m=$('#ap-tmeta'),b=$('#ap-tnew'),a;if(tok.at===undefined){tok.at=dateOf(47);tok.used=true;}
+    function(){api('DELETE','/v1/data').then(function(){sessions=[];keys=[];gone=[];use={};route();},oops);});});
+/* The client's token, made here by POST /v1/token. One lives at a time: making one ends the last (the founder,
+   2026-12-13). It is shown once, until the person leaves this view; the page keeps no copy. */
+var canMint=true,tok={};
+function loadTok(){return api('GET','/v1/token').then(function(r){canMint=r.may_make;tok.at=r.made?new Date(r.made*1000):null;
+  tok.usedAt=r.used?new Date(r.used*1000):null;});}
+function tokMeta(){var m=$('#ap-tmeta'),b=$('#ap-tnew'),a;
   m.textContent='';b.hidden=!canMint;
   if(!canMint){m.appendChild(document.createTextNode('Making tokens is turned off for this account. '));
     a=el('a','','Write to us');a.href='mailto:hello@vitalops.ai';m.appendChild(a);m.appendChild(document.createTextNode('.'));return;}
   b.textContent=tok.at?'Generate new token':'Generate token';
   if(!tok.at)m.textContent='No token yet.';
   else if(!$('#ap-tshow').hidden)m.textContent='Made just now.'+(tok.old?' The old one no longer works.':'');
-  else m.textContent='Your token was made on '+dl(tok.at)+'. '+(tok.used?'Last used today.':'Not used yet.');}
-function mint(){var a=new Uint8Array(32),c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',s='vo_',i;
-  crypto.getRandomValues(a);for(i=0;i<a.length;i++)s+=c.charAt(a[i]&63);return s;}
-function makeTok(){tok.old=!!tok.at;tok.at=new Date();tok.used=false;$('#ap-tval').textContent=mint();$('#ap-tshow').hidden=false;
-  tokMeta();$('#ap-tshow .ap-copy').focus();}
+  else m.textContent='Your token was made on '+dl(tok.at)+'. '+(tok.usedAt?'Last used '+ago(tok.usedAt.getTime())+'.':'Not used yet.');}
+function makeTok(){api('POST','/v1/token',{}).then(function(r){tok.old=!!tok.at;tok.at=new Date(r.made*1000);tok.usedAt=null;
+  $('#ap-tval').textContent=r.token;$('#ap-tshow').hidden=false;tokMeta();$('#ap-tshow .ap-copy').focus();},oops);}
 function hideTok(){$('#ap-tval').textContent='';$('#ap-tshow').hidden=true;}
 $('#ap-tnew').addEventListener('click',function(){if(!canMint)return;
   if(tok.at)ask('Generate a new token?','Your current token stops working at once. Sign in again with the new one wherever you use Sadi.','Generate',makeTok,true);
@@ -2353,7 +2387,9 @@ $('#ap-tnew').addEventListener('click',function(){if(!canMint)return;
 $$('.ap-copy').forEach(function(b){b.addEventListener('click',function(){var t=b.parentNode.querySelector('code').textContent;
   function ok(){b.classList.add('ok');setTimeout(function(){b.classList.remove('ok');},1300);}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){});});});
-""" + open(os.path.join(HERE, "app_keys.js")).read() + """window.addEventListener('hashchange',route);route();
+""" + open(os.path.join(HERE, "app_keys.js")).read() + """window.addEventListener('hashchange',route);
+idToken().then(function(t){who=claims(t).email;me();
+  return Promise.all([loadSessions(),loadTok(),loadKeys()]);}).then(route,function(e){if(who){route();oops(e);}});
 })();</script>"""
 
 def app_page():
@@ -2452,6 +2488,7 @@ def app_page():
   </section>
   </div>
 </div>
+<p class="ap-toast" id="ap-note" role="status" hidden></p>
 <dialog class="ap-dlg" id="ap-dlg"><h2></h2><p></p>
   <div><button type="button" class="ap-b" id="ap-no">Cancel</button><button type="button" class="ap-b red" id="ap-yes">Delete</button></div></dialog>
 <dialog class="ap-dlg" id="ap-kdlg"><form id="ap-kform" autocomplete="off"><h2></h2>

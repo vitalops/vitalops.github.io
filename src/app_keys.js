@@ -1,44 +1,36 @@
 /* The app's API keys page: the keys in their order, and what each was used for.
    A fragment: pages.py puts it inside the app's script (APP_JS), so $, $$, el, ask, p2, D, small and bindMenu
-   are in scope. Sample data only. Nothing here talks to a server, and the key's box is never read. */
+   are in scope, and api() calls Sadi's server. The keys come from GET /v1/keys and their use from GET /v1/usage,
+   by key and day at the viewer's midnight. A key's text goes to the server when it is added, and the page keeps no
+   copy: the box is emptied as it is sent. */
 var day0=(function(){var d=new Date();d.setHours(0,0,0,0);return d.getTime();})();
 var DAYS=150,MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 /* The series colours, in a fixed order. A key keeps its colour whatever its place in the list. */
 var PAL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
 var PROV={anthropic:'Anthropic'};
-/* Dollars a token, for the sample's cost: the list price of the model a customer's sessions run on. */
-var PIN=4e-6,POUT=20e-6;
 var MN={cost:'Cost',tokens:'Tokens',calls:'Calls',errors:'Failed calls',refusals:'Refused calls'};
-var TY={cost:['Input','Output'],tokens:['Input','Output'],calls:['Answered','Failed','Refused'],
-  errors:['Key rejected','Billing','Rate limited','Provider failed']};
-var MOSTLY=['rejected keys','billing','rate limits','provider failures'];
-var keys=[
- {id:'k_3e9a41c07d52b8f6a01c',name:'Production',prov:'anthropic',added:day0-47*D,active:true,slot:0},
- {id:'k_a8d2f6103b7c59e4d27f',name:'Backup',prov:'anthropic',added:day0-30*D,active:true,slot:1},
- {id:'k_51c7e2940af8d36b9e45',name:'Old team key',prov:'anthropic',added:day0-149*D,active:false,slot:2}
-],gone=[],use={};
-/* use[key id][days ago] = {c: calls, i: input tokens, o: output tokens, e: failed calls by kind, r: refused calls} */
-(function(){var seed=20261213;
-  function r(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
-  function some(calls,rate){return Math.min(calls,Math.round(calls*rate*(0.5+r())));}
-  function rec(calls,n,w,rrate){var e=[0,0,0,0],k,j,x,a;
-    for(k=0;k<n;k++){x=r();a=0;for(j=0;j<4;j++){a+=w[j];if(x<a||j===3){e[j]++;break;}}}
-    var ok=calls-n,ref=0;for(k=0;k<ok;k++)if(r()<rrate)ref++;
-    return {c:calls,i:Math.round((ok-ref)*(52000+r()*46000)),o:Math.round((ok-ref)*(700+r()*900)),e:e,r:ref};}
-  var a=[],b=[],c=[],i,wd,busy,spill;
-  for(i=DAYS-1;i>=0;i--){wd=dateOf(i).getDay();
-    busy=Math.round((wd===0||wd===6?0.18:1)*(90+r()*150)*(1+(DAYS-i)/DAYS*0.6));
-    if(i>47)c[i]=rec(busy,some(busy,0.006),[0,0,0.6,0.4],0.002);
-    else if(i>=45){spill=Math.max(1,Math.round(busy*(i===47?0.5:0.1)));c[i]=rec(spill,spill,[1,0,0,0],0);}
-    if(i<=47){a[i]=rec(busy,some(busy,i===12||i===11?0.22:0.02),i===12||i===11?[0,0,0.9,0.1]:[0,0,0.55,0.45],0.0015);
-      spill=a[i].e[2]+a[i].e[3];
-      if(i<=30&&spill)b[i]=rec(spill,Math.round(spill*0.3),[0,0,1,0],0);}}
-  use[keys[0].id]=a;use[keys[1].id]=b;use[keys[2].id]=c;})();
-
+/* The cost comes whole from the server (its estimate at list prices), so it has no split by kind. */
+var TY={tokens:['Input','Output'],calls:['Answered','Failed','Refused'],
+  errors:['Key rejected','Billing','Rate limited','Other']};
+var MOSTLY=['rejected keys','billing','rate limits','other failures'];
+var EK={key:0,billing:1,rate:2,provider:3,request:3};
+var keys=[],gone=[],use={};
+/* use[key id][days ago] = {c: calls, i: input tokens, o: output tokens, u: dollars, e: failed calls by kind, r: refused calls} */
+function slots(){var all=keys.concat(gone).slice().sort(function(a,b){return a.added-b.added;});all.forEach(function(k,i){k.slot=i%PAL.length;});}
+function setKeys(list){keys=list.map(function(k){return {id:k.id,name:k.name,prov:k.provider,added:k.added*1000,active:k.active};});slots();}
+function loadKeys(){var to=Date.now()/1000,from=day0/1000-(DAYS-1)*86400;
+  return Promise.all([api('GET','/v1/keys'),api('GET','/v1/usage?from='+from+'&to='+to+'&step=day&by=key&tz='+(-new Date().getTimezoneOffset()))]).then(function(r){
+    var live={};use={};gone=[];r[0].keys.forEach(function(k){live[k.id]=1;});
+    r[1].rows.forEach(function(x){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(x.period),i,e=[0,0,0,0],f,c,t=x.tokens;if(!m)return;
+      i=Math.round((day0-new Date(+m[1],+m[2]-1,+m[3]).getTime())/D);
+      for(f in x.calls.failed)e[EK[f]===undefined?3:EK[f]]+=x.calls.failed[f];
+      c=x.calls.ok+x.calls.refused+e[0]+e[1]+e[2]+e[3];
+      (use[x.key]=use[x.key]||[])[i]={c:c,i:t.input+t.cache_write+t.cache_read,o:t.output,u:x.cost_usd,e:e,r:x.calls.refused};
+      if(!live[x.key]&&!gone.some(function(g){return g.id===x.key;}))gone.push({id:x.key,name:x.name||'A removed key',prov:x.provider||'anthropic',added:0,active:false,removed:true});});
+    setKeys(r[0].keys);});}
 function dateOf(i){var d=new Date(day0);d.setDate(d.getDate()-i);return d;}
 function dl(d,y){return d.getDate()+' '+MON[d.getMonth()]+(y?' '+d.getFullYear():'');}
 function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
-function hex(n){var s='',i;for(i=0;i<n;i++)s+=Math.floor(Math.random()*16).toString(16);return s;}
 function c3(x){return x>=100?Math.round(x):x>=10?Math.round(x*10)/10:Math.round(x*100)/100;}
 function compact(n){n=Math.round(n);return n<1e4?n.toLocaleString('en-US'):n<1e6?c3(n/1e3)+'K':n<1e9?c3(n/1e6)+'M':c3(n/1e9)+'B';}
 function money(v){return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -46,10 +38,10 @@ function pct(a,b){if(!b)return '–';var p=a/b*100;return p===0?'0%':p<0.05?'<0.
 function fmt(v,m){return m==='cost'?money(v):compact(v);}
 function allKeys(){return keys.concat(gone);}
 function errs(t){return t.e[0]+t.e[1]+t.e[2]+t.e[3];}
-function sum(id,a,b){var t={c:0,i:0,o:0,e:[0,0,0,0],r:0},u=use[id]||[],k,x,j;
-  for(k=b;k<=a;k++){x=u[k];if(!x)continue;t.c+=x.c;t.i+=x.i;t.o+=x.o;t.r+=x.r;for(j=0;j<4;j++)t.e[j]+=x.e[j];}return t;}
-function add2(t,s){var j;t.c+=s.c;t.i+=s.i;t.o+=s.o;t.r+=s.r;for(j=0;j<4;j++)t.e[j]+=s.e[j];return t;}
-function parts(x,m){var e=errs(x);return m==='cost'?[x.i*PIN,x.o*POUT]:m==='tokens'?[x.i,x.o]:m==='calls'?[x.c-e-x.r,e,x.r]:m==='errors'?x.e:[x.r];}
+function sum(id,a,b){var t={c:0,i:0,o:0,u:0,e:[0,0,0,0],r:0},u=use[id]||[],k,x,j;
+  for(k=b;k<=a;k++){x=u[k];if(!x)continue;t.c+=x.c;t.i+=x.i;t.o+=x.o;t.u+=x.u;t.r+=x.r;for(j=0;j<4;j++)t.e[j]+=x.e[j];}return t;}
+function add2(t,s){var j;t.c+=s.c;t.i+=s.i;t.o+=s.o;t.u+=s.u;t.r+=s.r;for(j=0;j<4;j++)t.e[j]+=s.e[j];return t;}
+function parts(x,m){var e=errs(x);return m==='cost'?[x.u]:m==='tokens'?[x.i,x.o]:m==='calls'?[x.c-e-x.r,e,x.r]:m==='errors'?x.e:[x.r];}
 function mval(x,m){var p=parts(x,m),t=0,i;for(i=0;i<p.length;i++)t+=p[i];return t;}
 
 /* ---- the keys, in their order ---- */
@@ -67,7 +59,8 @@ function health(k){var u=use[k.id]||[],i,last=-1,x,first;
   var bad=e/t.c>=0.05;
   return {lvl:bad?1:0,text:pct(e,t.c)+' errors'+(bad?', mostly '+MOSTLY[top]:'')+' · '+pct(t.r,t.c)+' refusals, last 7 days'};}
 function rankOf(k){var n=0,i;for(i=0;i<keys.length;i++){if(keys[i].active)n++;if(keys[i]===k)return k.active?n:0;}return 0;}
-function move(from,to,sel){if(to<0||to>=keys.length||to===from)return;var k=keys.splice(from,1)[0];keys.splice(to,0,k);keysList(k.id,sel);}
+function move(from,to,sel){if(to<0||to>=keys.length||to===from)return;var k=keys.splice(from,1)[0];keys.splice(to,0,k);keysList(k.id,sel);
+  api('PUT','/v1/keys/order',{order:keys.map(function(x){return x.id;})}).then(function(r){setKeys(r.keys);keysList(k.id,sel);},function(e){oops(e);loadKeys().then(keysView);});}
 var dragId=null;
 function drag(li,idx){var g=$('.ap-grip',li);
   function clear(){$$('.ap-k').forEach(function(x){x.classList.remove('ot','ob');});}
@@ -95,30 +88,31 @@ function keysList(focusId,sel){var box=$('#ap-keys'),tpl=$('#ap-krow').content.f
     hh.classList.add('l'+h.lvl);$('span',hh).textContent=h.text;
     $('.ap-kst',li).textContent=r===1?'In use':r?'Fallback':'Off';
     sw.checked=k.active;sw.setAttribute('aria-label','Use '+k.name);
-    sw.addEventListener('change',function(){k.active=sw.checked;keysList(k.id,'input');});
+    sw.addEventListener('change',function(){k.active=sw.checked;keysList(k.id,'input');
+      api('PATCH','/v1/keys/'+k.id,{active:sw.checked}).then(function(r){setKeys(r.keys);keysList(k.id,'input');},function(e){oops(e);loadKeys().then(keysView);});});
     pb.setAttribute('aria-label','More for '+k.name);bindMenu(pb,pm);
     $('[data-a=up]',pm).disabled=idx===0;$('[data-a=down]',pm).disabled=idx===keys.length-1;
     pm.addEventListener('click',function(e){var b=e.target.closest('[data-a]'),a=b&&b.getAttribute('data-a');
       if(a==='up'||a==='down')move(idx,idx+(a==='up'?-1:1),'.ap-pop button');
       else if(a==='rename')keyDialog(k);
       else if(a==='remove')ask('Remove '+k.name+'?','Sadi stops using it at once. What it was used for stays in the record.','Remove',
-        function(){keys=keys.filter(function(x){return x!==k;});k.removed=true;gone.push(k);keysView();});});
+        function(){api('DELETE','/v1/keys/'+k.id).then(function(r){k.removed=true;k.active=false;gone.push(k);setKeys(r.keys);keysView();},oops);});});
     drag(li,idx);box.appendChild(li);});
   if(focusId&&sel){var f=$('[data-id="'+focusId+'"] '+sel,box);if(f)f.focus();}}
 var kd=$('#ap-kdlg'),kform=$('#ap-kform'),kedit=null;
-function keyDialog(k){kedit=k||null;kform.reset();
+var KNOTE=$('#ap-knote').textContent;
+function keyDialog(k){kedit=k||null;kform.reset();$('#ap-knote').textContent=KNOTE;
   $('h2',kd).textContent=k?'Rename key':'Add key';$('#ap-kok').textContent=k?'Save':'Add key';
   $('#ap-kprov-l').hidden=$('#ap-kkey-l').hidden=$('#ap-knote').hidden=!!k;$('#ap-kkey').required=!k;
   if(k)$('#ap-kname').value=k.name;
   if(kd.showModal)kd.showModal();else kd.setAttribute('open','');
   $('#ap-kname').focus();}
-/* The key's box is emptied here without being read. Only the name and the provider are. */
-kform.addEventListener('submit',function(e){e.preventDefault();var n=$('#ap-kname').value.trim(),p=$('#ap-kprov').value,used={},s=0;
-  kform.reset();if(!n)return;
-  if(kedit)kedit.name=n;
-  else{allKeys().forEach(function(x){used[x.slot]=1;});while(used[s]&&s<PAL.length-1)s++;
-    keys.push({id:'k_'+hex(20),name:n,prov:p,added:Date.now(),active:true,slot:s});}
-  if(kd.close)kd.close();else kd.removeAttribute('open');keysView();});
+/* The key goes to the server, which tries it with the provider before keeping it; the box is emptied as it is sent. */
+kform.addEventListener('submit',function(e){e.preventDefault();var n=$('#ap-kname').value.trim(),p=$('#ap-kprov').value,kb=$('#ap-kkey'),key=kb.value,k=kedit,ok=$('#ap-kok'),q;
+  kb.value='';if(!n)return;ok.disabled=true;
+  q=k?api('PATCH','/v1/keys/'+k.id,{name:n}):api('POST','/v1/keys',{provider:p,name:n,key:key});key='';
+  q.then(function(r){ok.disabled=false;kform.reset();setKeys(r.keys);if(kd.close)kd.close();else kd.removeAttribute('open');keysView();},
+    function(x){ok.disabled=false;var m=$('#ap-knote');m.hidden=false;m.textContent=x.message||(x.code==='keys_name'?'A name of letters, digits, spaces and . _ - only.':'That key did not work. Check it and try again.');});});
 kd.addEventListener('close',function(){kform.reset();});
 $('#ap-kclose').addEventListener('click',function(){kform.reset();if(kd.close)kd.close();else kd.removeAttribute('open');});
 $('#ap-kadd').addEventListener('click',function(){keyDialog(null);});
@@ -200,9 +194,9 @@ function periods(B){var box=$('#ap-plot'),S=shown(B),m=U.metric,t=el('table','ap
   box.textContent='';th(h,'Period');S.forEach(function(s){th(h,s.name);});if(many)th(h,'Total');
   B.bk.list.forEach(function(k,i){var r=b.insertRow(),tot=0;td(r,k.long);S.forEach(function(s){td(r,fmt(s.v[i],m));tot+=s.v[i];});if(many)td(r,fmt(tot,m));});
   w.appendChild(t);box.appendChild(w);}
-function breakdown(B){var t=$('#ap-ubreak'),m=U.metric,ks=allKeys(),rows=[],all={c:0,i:0,o:0,e:[0,0,0,0],r:0},h,b,f,sumAll=0;
+function breakdown(B){var t=$('#ap-ubreak'),m=U.metric,ks=allKeys(),rows=[],all={c:0,i:0,o:0,u:0,e:[0,0,0,0],r:0},h,b,f,sumAll=0;
   t.textContent='';h=t.createTHead().insertRow();b=t.createTBody();
-  function line(body,nm,color,x){var r=body.insertRow(),e=errs(x);named(r,nm,color);td(r,money(x.i*PIN+x.o*POUT));
+  function line(body,nm,color,x){var r=body.insertRow(),e=errs(x);named(r,nm,color);td(r,money(x.u));
     td(r,compact(x.i),null,x.i.toLocaleString('en-US')+' tokens');td(r,compact(x.o),null,x.o.toLocaleString('en-US')+' tokens');td(r,compact(x.c));
     td(r,compact(e),pct(e,x.c),TY.errors.map(function(n,j){return n+' '+x.e[j];}).join(', '));td(r,compact(x.r),pct(x.r,x.c));}
   if(B.split==='type'){th(h,'Kind');th(h,MN[m]);th(h,'Share');B.S.forEach(function(s){sumAll+=s.total;});
@@ -211,15 +205,15 @@ function breakdown(B){var t=$('#ap-ubreak'),m=U.metric,ks=allKeys(),rows=[],all=
   th(h,B.split==='key'?'Key':B.split==='prov'?'Provider':'');
   ['Cost','Input','Output','Calls','Errors','Refusals'].forEach(function(x){th(h,x);});
   if(B.split==='key')ks.forEach(function(k){var x=sum(k.id,B.sp.a,B.sp.b);if(x.c||!k.removed)rows.push([k.name+(k.removed?' (removed)':''),PAL[k.slot],x]);});
-  else if(B.split==='prov')Object.keys(PROV).forEach(function(p,n){var x={c:0,i:0,o:0,e:[0,0,0,0],r:0},any=false;
+  else if(B.split==='prov')Object.keys(PROV).forEach(function(p,n){var x={c:0,i:0,o:0,u:0,e:[0,0,0,0],r:0},any=false;
     ks.forEach(function(k){if(k.prov===p){any=true;add2(x,sum(k.id,B.sp.a,B.sp.b));}});if(any)rows.push([PROV[p],PAL[n%PAL.length],x]);});
   ks.forEach(function(k){add2(all,sum(k.id,B.sp.a,B.sp.b));});
   rows.forEach(function(r){line(b,r[0],r[1],r[2]);});
   if(rows.length!==1)line(rows.length?t.createTFoot():b,rows.length?'Total':'All keys',null,all);}
 function tile(m,v,s){var b=$('#ap-tiles [data-m='+m+']');$('b',b).textContent=v;$('small',b).textContent=s;b.setAttribute('aria-pressed',m===U.metric?'true':'false');}
 function usage(){var has=allKeys().length>0;$('#ap-use').hidden=!has;if(!has)return;
-  var B=build(),t={c:0,i:0,o:0,e:[0,0,0,0],r:0},nd=B.sp.a-B.sp.b+1,e,cost;
-  allKeys().forEach(function(k){add2(t,sum(k.id,B.sp.a,B.sp.b));});e=errs(t);cost=t.i*PIN+t.o*POUT;
+  var B=build(),t={c:0,i:0,o:0,u:0,e:[0,0,0,0],r:0},nd=B.sp.a-B.sp.b+1,e,cost;
+  allKeys().forEach(function(k){add2(t,sum(k.id,B.sp.a,B.sp.b));});e=errs(t);cost=t.u;
   tile('cost',money(cost),money(cost/nd)+' a day');
   tile('tokens',compact(t.i+t.o),compact(t.i)+' in · '+compact(t.o)+' out');
   tile('calls',compact(t.c),compact(t.c/nd)+' a day');
@@ -233,7 +227,7 @@ function cell(s){s=String(s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.repl
 function csv(B){var rows=[['period_start','period_end','key','provider','cost_usd','input_tokens','output_tokens','calls',
     'errors_key_rejected','errors_billing','errors_rate_limited','errors_provider_failed','refusals']];
   B.bk.list.forEach(function(b){allKeys().forEach(function(k){var t=sum(k.id,b.a,b.b);if(!t.c)return;
-    rows.push([iso(dateOf(b.a)),iso(dateOf(b.b)),cell(k.name),cell(PROV[k.prov]),(t.i*PIN+t.o*POUT).toFixed(2),t.i,t.o,t.c,t.e[0],t.e[1],t.e[2],t.e[3],t.r]);});});
+    rows.push([iso(dateOf(b.a)),iso(dateOf(b.b)),cell(k.name),cell(PROV[k.prov]),t.u.toFixed(2),t.i,t.o,t.c,t.e[0],t.e[1],t.e[2],t.e[3],t.r]);});});
   return rows.map(function(r){return r.join(',');}).join('\n')+'\n';}
 function keysView(){keysList();usage();}
 function relayout(){if(!$('#v-keys').hidden&&U.view==='chart')usage();}

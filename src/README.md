@@ -260,8 +260,9 @@ The trial page (`sadi_trial_page()`), as the founder asked for it on 2026-12-13:
   sentence on later services was cut as too much talk (the founder, 2026-12-13).
 - **The bar** says "Already have an account? Sign in".
 
-**The app** (`app_page()`, `/app/`, styles prefixed `ap-`) is a mock for working on what a customer sees after
-signing in (the founder, 2026-12-13). The rules that hold for it:
+**The app** (`app_page()`, `/app/`, styles prefixed `ap-`) is what a customer sees after signing in. It began as a
+mock (2026-12-13) and was hooked up to Sadi's server the same day, when the server went up as one deployment,
+prod (the hub's DECISIONS.md, 2026-12-13). The rules that hold for it:
 
 - **Its look is minimal**, at the founder's word: "too boxy. we want it to be very minimal yet modern. like the
   claude app". No cards and no borders. Two flat tones, the side bar and the page. One centred column. A row
@@ -273,27 +274,28 @@ signing in (the founder, 2026-12-13). The rules that hold for it:
   proper user menu"): the address, Settings, Contact us (an email to us) and Sign out. Settings is reached from
   the menu and is not in the side bar's list. The menu closes on a click outside it and on Escape, and the arrow
   keys move through it.
-- **Nothing in it talks to a server, and no secret is in the code.** The site is static and its source is public,
-  so it cannot check a password. The sign-in page lets any address at vitalops.ai through; other addresses get
-  the "sign in from your terminal" panel as before. **The sign-in script still never reads the password field.**
-  The browser keeps the address only (`localStorage`, `vo-who`); "Sign out" removes it.
+- **Sign-in is Amazon Cognito's, called from the browser with no library** (`SADI_COG_JS` in `pages.py`). The
+  sign-in page sends the address and password to Cognito alone. A first sign-in with the invitation's temporary
+  password asks for a password of one's own. Only Cognito's refresh token is kept, in the tab's session storage
+  (`vo-rt`); the app trades it for an ID token held in memory and sends that to the server. "Sign out" revokes the
+  refresh token. A person signs in only if the staff added them (`admin.py person add` on the server).
+- **No secret is in the code.** The page's settings (`SADI_API`, `SADI_COGNITO` in `pages.py`) are the server's
+  address and Cognito's public app client, which has no secret of its own.
 - **The client's token is made on the set-up view**, at the founder's word (2026-12-13): one token lives at a
-  time, and making one ends the last, after a confirmation. The token is made in the browser at random, shown
-  once, and dropped when the person leaves the view; nothing keeps it. `?mint=off` in the address shows an
-  account whose token making the staff have turned off. The server side is in the hub's `sadi/plan.md`.
-- **A key's box is never read either.** The dialog that adds a key reads the name and the provider. It empties
-  the key's box without reading it.
+  time, and making one ends the last, after a confirmation. The server makes it (`POST /v1/token`); the page shows
+  it once and drops it when the person leaves the view.
+- **A key goes to the server and nowhere else.** The dialog sends the name, the provider and the key in one call;
+  the server tries the key before keeping it. The box is emptied as it is sent and the page keeps no copy.
 - **Sessions and deletions hold only what the server's calls can give a customer's page** (the hub's
   `sadi/plan.md`, "The wire"): sessions with when each began and was last used, a session's log, and the two
   deletions with the 30-day promise. A session's title is the first message of its log, since the server's list
   has no name for a session.
-- **The API keys page runs ahead of the server**, at the founder's word (2026-12-13): several keys, each from a
-  provider (Anthropic is the only one), a subset of them active, tried from the top down when a call fails; and a
-  record of what each was used for, with cost, tokens, calls, errors and refusals, by key, by provider and over
-  time. The server holds one key and no such record today. The work it needs is in the hub's `sadi/plan.md`. The
-  page's script is `src/app_keys.js`, which `pages.py` puts inside the app's script. Its numbers are sample data
-  made in the browser from a fixed seed; the cost uses $4 and $20 a million tokens for input and output, the
-  list price of Claude Opus 5.5 as Anthropic's API reference gave it on 2026-12-13.
+- **The API keys page** shows several keys, each from a provider (Anthropic is the only one), a subset of them
+  active, tried from the top down when a call fails; and a record of what each was used for, with cost, tokens,
+  calls, errors and refusals, by key, by provider and over time. The script is `src/app_keys.js`, which
+  `pages.py` puts inside the app's script. Its numbers come from `GET /v1/keys` and `GET /v1/usage` (by key, by
+  day at the viewer's midnight, 150 days). The cost is the server's estimate at list prices, whole, so the chart
+  has no split of cost by kind.
 - **`/carnot/`** (2026-12-13, the founder: "need vitalops.ai/carnot - lift copy and content from studio page + be
   creative") is `carnot_page()`: the Studio's panel of Carnot at work, the home page's three drawings, the lines
   on cimo and scramjit, the story of the name with the computed Carnot cycle, and four questions. It says Carnot is
@@ -304,8 +306,9 @@ signing in (the founder, 2026-12-13). The rules that hold for it:
   (run 2026-12-13); four of them are below 3:1 against white, which is why the legend, the table and the tooltip
   name every series. A provider's logo is not shown: its name is.
 - **It is not for search engines**: `noindex`, out of the sitemap, and linked from nowhere but the sign-in.
+- **The server accepts the page's calls from `https://vitalops.ai` alone** (CORS), so the app works only from the
+  live site; a copy served from `localhost` is refused.
 - An icon the script draws must also appear in the page's HTML, or the build leaves it out of the page's sprite.
-- The real page is to live at `sadi.vitalops.ai`, with a real sign-in.
 
 **The mascot's eyes** (`SADI_EYES_JS`, on every page that draws the mascot in full: the home page, Sadi's page and
 the two form pages). They follow the pointer, stay on it two seconds after it stops, then come back to the
