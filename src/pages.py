@@ -1193,9 +1193,10 @@ CIMO, SCRAMJIT = "https://www.cimo.dev", "https://www.scramjit.dev"
 SD_PAGES = ("sadi", "trial", "signin")
 
 # The sections of Sadi's page, as its top bar lists them. The bar stays at the top of the window and marks the
-# section in view. These are the names the small labels over the headings had (the founder, 2026-12-13: with the
-# labels gone and nothing in their place, "the site reads like a flat text file").
-SADI_NAV = [("how", "How it works"), ("tunes", "What it tunes"), ("carnot", "Behind Sadi"), ("numbers", "What you see"), ("yours", "On your machines"), ("questions", "Questions")]
+# section in view (the founder, 2026-12-13: with the small labels over the headings gone and nothing in their
+# place, "the site reads like a flat text file"). The names are the plain ones a product page's bar carries. The
+# first set repeated the old labels ("What it tunes", "Behind Sadi", "On your machines"); he found them cringey.
+SADI_NAV = [("how", "How it works"), ("tunes", "Optimizations"), ("carnot", "Carnot"), ("numbers", "Results"), ("yours", "Security"), ("questions", "FAQ")]
 
 def bare_top(root, cur=""):
     # Sadi's pages are wider than the home page and carry their actions in the top bar
@@ -1489,64 +1490,80 @@ FAQ_SADI = [
  ("Which chips does it work on?", "Any chip. Carnot has no list of supported hardware. It probes the machine you have and builds its model of that chip from what it measures. That holds for GPUs and CPUs from any maker."),
 ]
 
-# "What it tunes": the numbers a customer can name, what on the chip holds each back, and what Sadi has their agent
-# change. The founder asked for the section and named most of the entries (2026-12-13): tokens per minute, time to
-# first token, occupancy, HBM, prefill, the KV cache, kernels. The rest, and which rows go with which number, were
-# drafted from what is generally known about serving a model on a GPU, not from a Carnot document: each number's
-# rows are "where Sadi looks first", not a promise. No figures here.
-SADI_METRICS = [   # id, abbreviation, name, one line
- ("tpm", "TPM", "Tokens per minute", "What one machine serves when it is full."),
- ("ttft", "TTFT", "Time to first token", "How long a user waits before the reply starts."),
- ("tpt", "", "Time per token", "How fast the reply streams once it has started."),
- ("users", "", "Users per GPU", "How many requests one machine holds inside your latency limit."),
+# "What it tunes": a desk. On top, a few requests drawn as lanes: each reads its prompt (prefill) and then streams
+# tokens. Picking a number changes the picture the way that number improves: the prompt is read sooner, the tokens
+# come closer together, more of them fall inside a minute, more requests fit. Under the picture is a row of dials,
+# one for each thing Sadi has the customer's agent change; the ones that move the picked number turn up. One line
+# of words shows at a time. (The first try was three columns of boxes with a sentence in each; the founder:
+# "big table of walls of text. do better.") He named most of the entries (2026-12-13): tokens per minute, time to
+# first token, occupancy, HBM, prefill, the KV cache, kernels. Which dial goes with which number was drafted from
+# what is generally known about serving a model on a GPU, not from a Carnot document. The picture has no scale
+# and no figures.
+SADI_METRICS = [   # id, abbreviation, name, the one line shown when it is picked
+ ("tpm", "TPM", "Tokens per minute", "More tokens out of the same machine every minute."),
+ ("ttft", "TTFT", "Time to first token", "The reply starts sooner."),
+ ("tpt", "", "Time per token", "Once it has started, the reply streams faster."),
+ ("users", "", "Users per GPU", "More requests fit on one GPU, inside your latency limit."),
 ]
-SADI_LIMITS = [    # name, one line, the numbers it goes with
- ("Memory bandwidth", "How fast weights and cache come out of the GPU's memory, its HBM.", "tpm tpt users"),
- ("Memory size", "What is left for the cache once the weights are loaded.", "users"),
- ("Occupancy", "How many threads each core of the GPU keeps running at once.", "tpm tpt"),
- ("Tensor cores", "How fast the chip multiplies once the data has arrived.", "tpm ttft"),
- ("Kernel launches", "The fixed cost of starting each piece of GPU code.", "ttft tpt"),
-]
-SADI_KNOBS = [
+SADI_KNOBS = [     # name, the one line shown when it is pointed at, the numbers it moves
  ("Kernels", "The GPU code for each operation, written by Carnot for your chip.", "tpm tpt"),
- ("Fusion", "Operations merged into fewer kernels, so the data is read once.", "tpm tpt"),
- ("Memory layout", "Where weights and cache sit, so each step reads them in order.", "tpt"),
+ ("Fusion", "Operations merged into fewer kernels, so the data is read once.", "tpt"),
+ ("Occupancy", "How many threads each core of the GPU keeps running at once.", "tpm tpt"),
+ ("HBM traffic", "What each step reads from the GPU's memory, and in what order.", "tpm tpt"),
  ("Batching", "How many requests share a step, and when a new one joins.", "tpm ttft users"),
  ("Prefill", "How the prompt is read, and how it shares the GPU with replies in progress.", "ttft"),
  ("KV cache", "Its layout, and what requests with the same opening can share.", "ttft users"),
- ("Server settings", "The settings of the server you already run.", "users"),
 ]
 
 def sadi_tunes():
-    low = lambda t: t if t.startswith("KV") else t[0].lower() + t[1:]
-    said = lambda rows, m: ", ".join(low(t) for t, _, f in rows if m in f.split())
-    btn = "".join(
-        f'<button type="button" data-m="{m}" aria-label="{name}. Sadi looks first at: {said(SADI_LIMITS, m)}. It changes: {said(SADI_KNOBS, m)}.">'
-        f'<b>{name}{f"<abbr>{ab}</abbr>" if ab else ""}</b><span>{line}</span></button>' for m, ab, name, line in SADI_METRICS)
-    col = lambda rows: "<ul>" + "".join(f'<li data-for="{f}"><b>{t}</b><span>{line}</span></li>' for t, line, f in rows) + "</ul>"
+    m0 = SADI_METRICS[0][0]
+    turns = lambda m: ", ".join(t for t, _, f in SADI_KNOBS if m in f.split())
+    tabs = "".join(
+        f'<button type="button" class="sd-tab" data-m="{m}" data-say="{say}" aria-pressed="{"true" if m == m0 else "false"}" '
+        f'aria-label="{name}. {say} Sadi turns: {turns(m)}.">{name}{f"<abbr>{ab}</abbr>" if ab else ""}</button>' for m, ab, name, say in SADI_METRICS)
+    dial = ('<svg viewBox="0 0 56 56" aria-hidden="true"><circle class="tr" cx="28" cy="28" r="23"/><circle class="va" cx="28" cy="28" r="23"/>'
+            '<g class="cp"><circle cx="28" cy="28" r="15.5"/><path d="M28 24V15.5"/></g></svg>')
+    knobs = "".join(
+        f'<li><button type="button" class="sd-kn{" on" if m0 in f.split() else ""}" data-for="{f}" data-say="{t}. {line}" aria-label="{t}. {line}">{dial}<span>{t}</span></button></li>'
+        for t, line, f in SADI_KNOBS)
+    # seven places on the GPU. Four hold a request today; the others are drawn empty, and fill when the picked
+    # number is one that puts more requests on the machine
+    lanes = ('<i class="ln l1"><b><u>prefill</u></b><s></s><span class="dm"></span><span class="gh"></span><span class="one"></span>'
+             '<em class="mk ttft">time to first token</em><em class="mk tpt">time per token</em></i>'
+             + "".join(f'<i class="ln l{n}"><b></b><s></s></i>' for n in range(2, 8))
+             + '<span class="win"><em class="mk">one minute</em></span><span class="usr"><em class="mk">requests on one GPU</em></span>')
     return f"""<section class="sd-sec" id="tunes"><div class="wrap">
   <h2>Name the number. Sadi works back to the change.</h2>
-  <p class="sd-lede">You set the target. Carnot's model of your chip shows what holds that number back, and Sadi tells your agent which changes move it.</p>
-  <div class="sd-tune" id="sd-tune">
-    <div class="sd-tc m"><h3>The number you name</h3>{btn}</div>
-    <div class="sd-tc"><h3>What holds it back on your chip</h3>{col(SADI_LIMITS)}</div>
-    <div class="sd-tc"><h3>What Sadi has your agent change</h3>{col(SADI_KNOBS)}</div>
+  <p class="sd-lede">Pick the number you want to move. Sadi works out which knobs move it on your chip, and your agent turns them.</p>
+  <div class="sd-desk" id="sd-desk" data-m="{m0}">
+    <div class="sd-tabs">{tabs}</div>
+    <div class="sd-rq" aria-hidden="true"><div class="sd-lanes">{lanes}</div><span class="ax">time</span></div>
+    <ul class="sd-kns">{knobs}</ul>
+    <p class="sd-say2">{SADI_METRICS[0][3]}</p>
   </div>
-  <p class="sd-tune-n">Pick a number. The rows that stay lit are where Sadi looks first.</p>
 </div></section>
-<script>(function(){{var t=document.getElementById('sd-tune');if(!t)return;
-var bs=[].slice.call(t.querySelectorAll('button')),rows=[].slice.call(t.querySelectorAll('li')),i=0,auto=null,mine=false;
-function pick(k){{i=k;var m=bs[k].getAttribute('data-m');t.setAttribute('data-m',m);
-  bs.forEach(function(b,j){{b.setAttribute('aria-pressed',j===k?'true':'false');}});
-  rows.forEach(function(r){{r.classList.toggle('on',(' '+r.getAttribute('data-for')+' ').indexOf(' '+m+' ')>=0);}});}}
+<script>(function(){{var t=document.getElementById('sd-desk');if(!t)return;
+var tabs=[].slice.call(t.querySelectorAll('.sd-tab')),kn=[].slice.call(t.querySelectorAll('.sd-kn')),cap=t.querySelector('.sd-say2'),
+    still=matchMedia('(prefers-reduced-motion: reduce)').matches,i=0,auto=null,mine=false,tm=0;
+function show(k){{var m=tabs[k].getAttribute('data-m');t.setAttribute('data-m',m);
+  kn.forEach(function(b){{b.classList.toggle('on',(' '+b.getAttribute('data-for')+' ').indexOf(' '+m+' ')>=0);}});
+  cap.textContent=tabs[k].getAttribute('data-say');}}
+/* the picture goes back to how things are today for a moment, then the change plays */
+function pick(k){{i=k;tabs.forEach(function(b,j){{b.setAttribute('aria-pressed',j===k?'true':'false');}});clearTimeout(tm);
+  if(still)return show(k);
+  t.setAttribute('data-m','');kn.forEach(function(b){{b.classList.remove('on');}});cap.textContent=tabs[k].getAttribute('data-say');
+  tm=setTimeout(function(){{show(k);}},460);}}
 function stop(){{if(auto){{clearInterval(auto);auto=null;}}}}
-function take(k){{mine=true;stop();pick(k);}}
-bs.forEach(function(b,k){{b.addEventListener('click',function(){{take(k);}});b.addEventListener('mouseenter',function(){{take(k);}});}});
-pick(0);
-/* until someone picks, it steps through the numbers while it is in view */
-if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+tabs.forEach(function(b,k){{b.addEventListener('click',function(){{mine=true;stop();pick(k);}});}});
+kn.forEach(function(b){{
+  function say(){{mine=true;stop();cap.textContent=b.getAttribute('data-say');}}
+  function back(){{cap.textContent=tabs[i].getAttribute('data-say');}}
+  b.addEventListener('mouseenter',say);b.addEventListener('focus',say);b.addEventListener('click',say);
+  b.addEventListener('mouseleave',back);b.addEventListener('blur',back);}});
+/* until someone touches it, it steps through the numbers while it is in view */
+if(still||!('IntersectionObserver' in window))return;
 new IntersectionObserver(function(es){{es.forEach(function(e){{
-  if(e.isIntersecting&&!auto&&!mine)auto=setInterval(function(){{pick((i+1)%bs.length);}},3400);else if(!e.isIntersecting)stop();}});}},{{threshold:.3}}).observe(t);
+  if(e.isIntersecting&&!auto&&!mine)auto=setInterval(function(){{pick((i+1)%tabs.length);}},4200);else if(!e.isIntersecting)stop();}});}},{{threshold:.35}}).observe(t);
 }})();</script>"""
 
 # The top bar's script on Sadi's page: a line under the bar once the page has moved, and a mark on the link of the
