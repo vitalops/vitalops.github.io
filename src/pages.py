@@ -2193,7 +2193,7 @@ def sadi_trial_page():
 # Sadi's sign-in and app moved to Carnot's repository, sadi/frontend, served by CloudFront (the hub's DECISIONS.md,
 # 2026-12-14). The site keeps the "Sign in" link to it, and the old addresses sadi/signin/ and app/ are hand-written
 # redirect pages, as inference/ is.
-SADI_APP = "https://d3cjazt90imy4r.cloudfront.net"
+SADI_APP = "https://sadi.vitalops.ai"
 
 
 def build(g):
